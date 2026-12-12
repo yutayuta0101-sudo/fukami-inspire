@@ -2430,7 +2430,7 @@
               <li><b>怪しい行商人</b>：<span class="nw">ランダムな1匹</span>の持ち物が<span class="nw">ランダムな別の持ち物</span>に変わる。<span class="nw">対象は選べない</span>。</li>
               <li><b>鍛錬する兄弟子</b>：選んだ1匹の構成が、同じ種族の別の構成のどれかに<span class="nw">切り替わる</span>。切り替え先は、今いるステージで登場する構成の範囲内から<span class="nw">選ばれる</span>。</li>
               <li><b>毒沼の怪しいキノコ</b>：選んだ1匹のこうげきかとくこうのどちらかが×1.25、最大HPが×0.90に<span class="nw">なる</span>（そのステージ内のみ）。ステージが変わって選び直すときは、効果は<span class="nw">引き継がれない</span>。</li>
-              <li><b>技の巻物</b>：選んだ1匹の技1つが、威力60以上の攻撃技の中からランダムな技に<span class="nw">書き換わる</span>（この挑戦中のみ）。</li>
+              <li><b>技の巻物</b>：選んだ1匹の技1つが、その子と<span class="nw">タイプ一致</span>で、まだ覚えていない威力60以上の攻撃技の中からランダムな技に<span class="nw">書き換わる</span>（この挑戦中のみ）。<span class="nw">タイプ一致の候補が</span>ない場合は、タイプを問わず威力60以上の攻撃技から<span class="nw">選ばれる</span>。</li>
               <li><b>落雷</b>：ランダムな1匹の持ち物が壊れて「なし」に<span class="nw">なる</span>。</li>
             </ul>
           </div>
@@ -5182,7 +5182,8 @@
         'ペッチの特性を「じゅうなん」から「せいでんき」に変更しました',
         '命中・回避の計算を修正しました',
         '腐神の登場カットインを追加しました',
-        'レンタル選択で、選んだ順番（1体目・2体目・3体目）が表示されるようになりました'
+        'レンタル選択で、選んだ順番（1体目・2体目・3体目）が表示されるようになりました',
+        '技の巻物で書き換わる技が、そのモンスターとタイプ一致で、まだ覚えていない技になりました'
       ] },
       { id: '2026-12-11', date: '2026年12月11日', items: [
         'フカミインスパイアをリリースしました'
@@ -11928,7 +11929,7 @@
           {label:'キノコを 食べさせる', gold:true, disabled:(G.evSel===null || !G.evStat), onClick:doEvMushroom}
         ]);
       } else if (G.evKind==='scroll'){
-        desc.innerHTML='「<b>技の巻物</b>」が 落ちている。手持ち1匹と、その技1つを選ぶと、その技が <b>威力60以上の 攻撃技の中から ランダムな技に 書き換わる</b>という（効果は この塔の攻略中のみ）。';
+        desc.innerHTML='「<b>技の巻物</b>」が 落ちている。手持ち1匹と、その技1つを選ぶと、その技が <b>その子と タイプ一致で、まだ覚えていない 威力60以上の 攻撃技の中から ランダムな技に 書き換わる</b>という（効果は この塔の攻略中のみ）。';
         body.appendChild(evMakeGrid('選ぶ'));
         if (G.evSel!==null){
           var wb=G.team[G.evSel], wv=document.createElement('div');
@@ -11984,6 +11985,11 @@
         if (mv.fx && mv.fx.fixedLevel) return false;
         return true;
       });
+      /* 書き換え先は、そのモンスターとタイプ一致で、まだ覚えていない攻撃技から選ぶ。
+         タイプ一致の候補がない場合だけ、従来通りタイプを問わず全体から選ぶ */
+      var myTypes=(b.baseTypes && b.baseTypes.length) ? b.baseTypes : (b.types || []);
+      var stabPool=pool.filter(function(mn){ return myTypes.indexOf(MOVES[mn].t)>=0; });
+      if (stabPool.length) pool=stabPool;
       if (!pool.length) return;
       var nn=pool[Math.floor(Math.random()*pool.length)];
       var old=b.moveSet[G.evSelMove].name;

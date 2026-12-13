@@ -75,7 +75,7 @@
       .mono{ font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-variant-numeric:tabular-nums; }
       .wrap{ max-width:520px; width:100%; margin:0 auto; padding:8px 10px 88px; min-width:0; }
       /* overflow-x:hidden はスクロールコンテナを作って position:sticky
-         （マップ右上の交換回数バッジ・下部固定ボタン）を無効化するため、
+         （下部固定ボタン）を無効化するため、
          対応ブラウザでは clip（横はみ出しだけを切り取る）に上書きする */
       html,body{ overflow-x:hidden; overflow-x:clip; max-width:100%; }
       /* プルリフレッシュ（下スワイプで更新）抑止：画面端からの引っ張りでページが
@@ -119,6 +119,26 @@
       .btn:disabled{ opacity:.45; cursor:not-allowed; }
       .btn-ghost{ background:transparent; }
       .title-actions{ display:grid; gap:10px; margin-top:16px; }
+      /* ===== モード選択（通常／ハード） ===== */
+      .mode-select{ margin-top:14px; padding:12px 14px; }
+      .mode-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .mode-head b{ font-size:.95rem; }
+      .mode-lock-note{ font-size:.72rem; font-weight:800; color:var(--ink-dim); white-space:nowrap; }
+      .mode-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+      .mode-btn{ font:inherit; cursor:pointer; border:1.5px solid var(--line-strong); background:var(--panel2); color:var(--ink); border-radius:6px; padding:10px 8px; min-height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-weight:900; font-size:1rem; line-height:1.3; }
+      .mode-btn span{ font-size:.68rem; font-weight:700; color:var(--ink-dim); line-height:1.4; }
+      .mode-btn.selected{ border-color:var(--gold-bright); background:var(--gold-soft); box-shadow:0 0 0 1px var(--gold-bright) inset; }
+      .mode-btn.selected span{ color:var(--ink); }
+      .mode-btn.hard.selected{ border-color:var(--brick); box-shadow:0 0 0 1px var(--brick) inset; }
+      .mode-btn:disabled{ opacity:.45; cursor:not-allowed; }
+      .mode-desc{ margin:10px 0 0; font-size:.8rem; line-height:1.7; color:var(--ink-dim); }
+      .hard-badge{ display:inline-block; font-size:.66rem; font-weight:900; color:#fff; background:var(--brick); border-radius:999px; padding:1px 8px; line-height:1.6; white-space:nowrap; vertical-align:1px; }
+      /* ランキングのモード切替 */
+      .rank-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+      .rank-tab{ font:inherit; cursor:pointer; border:1.5px solid var(--line-strong); background:var(--panel2); color:var(--ink); border-radius:6px; padding:10px 8px; min-height:48px; font-weight:900; font-size:.95rem; }
+      .rank-tab.selected{ border-color:var(--gold-bright); background:var(--gold-soft); box-shadow:0 0 0 1px var(--gold-bright) inset; }
+      .rank-tab.hard.selected{ border-color:var(--brick); box-shadow:0 0 0 1px var(--brick) inset; }
+      .ph-mode{ font-size:.62rem; font-weight:900; color:#fff; background:var(--brick); border-radius:999px; padding:0 6px; line-height:1.7; white-space:nowrap; }
       .best-line{ text-align:center; margin-top:12px; color:var(--ink-dim); font-size:.9rem; }
       .best-line b{ color:var(--brick); font-size:1.1rem; }
       .howto-open{ display:flex; align-items:center; gap:12px; width:100%; margin-top:14px; padding:14px 16px; text-align:left; font:inherit; color:var(--ink); cursor:pointer; }
@@ -1133,14 +1153,6 @@
       .diff-badge.rebel rect{ fill:#7c1d10; stroke:#ffb3a3; }
       .diff-badge.rebel text{ fill:#ffe1d9; }
       .map-svg.zoom .pref-hit{ stroke-width:0; }
-      .mode-select{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
-      .mode-btn{ font:inherit; text-align:left; border:1.5px solid var(--line-strong); background:var(--panel2); border-radius:8px; padding:10px 11px; cursor:pointer; min-height:64px; color:var(--ink); }
-      .mode-btn > b{ display:block; font-size:1rem; line-height:1.3; }
-      .mode-btn > b .nw{ font:inherit; color:inherit; }
-      .mode-btn > span{ display:block; font-size:.72rem; color:var(--ink-dim); line-height:1.5; margin-top:3px; }
-      .mode-btn.active{ border:2.5px solid var(--brick); background:var(--gold-soft); box-shadow:0 0 0 2px rgba(160,61,45,.15); }
-      .mode-btn.active b{ color:var(--brick); }
-      @media (max-width:380px){ .mode-select{ grid-template-columns:1fr; } }
       .diff-chip{ display:inline-block; font-size:.74rem; font-weight:900; border-radius:4px; padding:2px 9px; margin-left:6px; vertical-align:2px; letter-spacing:.06em; white-space:nowrap; background:#2b241c; color:#ffd94d; border:1.5px solid var(--gold-bright); }
       /* ===== バトル画面の持ち物表示 =====
          アリーナの情報列は幅が狭く、「持ち物：」ラベルと名前の間で改行してしまうため、
@@ -1486,18 +1498,20 @@
       .rg-flabel.cur{ fill:var(--brick); }
       .rg-ftick{ stroke:#8d8168; stroke-width:1.4; }
       .rg-boss-name{ font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:15px; font-weight:800; fill:var(--gold-bright); text-anchor:middle; letter-spacing:.18em; }
+      /* ボスマスの基本タイプ表示（フ=カミ＝タイプが変わる前の姿） */
+      .rg-boss-type{ font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:11.5px; font-weight:800; fill:#fff; text-anchor:middle; letter-spacing:.04em; }
       .rg-start-lbl{ font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:11px; font-weight:900; fill:var(--gold); text-anchor:middle; letter-spacing:.08em; }
       .rg-legend{ display:flex; flex-wrap:wrap; gap:5px 12px; margin-top:10px; font-size:.74rem; color:var(--ink-dim); line-height:1.6; align-items:center; }
       .rg-legend svg{ vertical-align:-3px; margin-right:3px; }
-      /* マップ右上の交換回数バッジ：マップをスクロールしても右上に貼り付いて常時見える。
-         下のマスを隠しすぎないよう小さく半透明にし、タップは透過させる */
-      .rg-swap-badge{ position:sticky; top:8px; z-index:6; width:fit-content; max-width:64%;
-        margin:0 6px -62px auto; padding:6px 10px 7px; text-align:right; pointer-events:none;
+      /* マップ上部の交換回数バッジ：マップ（ボスマス）に重ねず、地図の上に
+         通常配置のバーとして置く。左に回数、右に格上げまでの目標 */
+      .rg-swap-badge{ display:flex; align-items:center; justify-content:space-between; gap:12px;
+        margin:2px 8px 10px; padding:7px 12px;
         background:rgba(18,14,32,.82); border:1px solid rgba(216,178,90,.55); border-radius:6px;
         box-shadow:0 2px 8px rgba(0,0,0,.45); }
-      .rg-swap-badge .rsb-main{ display:block; font-size:.88rem; font-weight:800; line-height:1.35; color:#f4ecd9; white-space:nowrap; }
+      .rg-swap-badge .rsb-main{ flex:0 0 auto; font-size:.88rem; font-weight:800; line-height:1.35; color:#f4ecd9; white-space:nowrap; }
       .rg-swap-badge .rsb-main b{ color:var(--gold-bright); font-size:1.02rem; }
-      .rg-swap-badge .rsb-sub{ display:block; margin-top:1px; font-size:.68rem; font-weight:700; line-height:1.5; color:#cfc4a6; }
+      .rg-swap-badge .rsb-sub{ flex:1 1 auto; text-align:right; font-size:.68rem; font-weight:700; line-height:1.5; color:#cfc4a6; }
       /* キノコイベント：カードごとの「上がる能力」表示 */
       .ev-mush-note{ margin-top:7px; padding:6px 8px; border:1px solid rgba(183,154,255,.5);
         background:rgba(80,50,120,.24); border-radius:6px; font-size:.76rem; line-height:1.6;
@@ -1508,6 +1522,17 @@
       .rg-detail h3{ margin:0 0 4px; font-size:1.12rem; }
       .rg-detail p{ margin:4px 0; font-size:.86rem; line-height:1.6; color:var(--ink-dim); }
       .rg-detail p b{ color:var(--ink); }
+      /* ボスマス詳細：フ=カミ（タイプが変わる前の姿）を見せる */
+      .rg-boss-god{ display:flex; gap:12px; align-items:center; margin:8px 0 10px; padding:8px 10px;
+        border:1.5px solid rgba(216,178,90,.55); border-radius:6px; background:rgba(28,15,30,.55); }
+      .rg-boss-god-face{ width:88px; height:88px; flex:0 0 88px; }
+      .rg-boss-god-face .monster-art{ width:100%; height:100%; }
+      .rg-boss-god-main{ flex:1; min-width:0; text-align:left; }
+      .rg-boss-god-lab{ display:block; font-size:.7rem; font-weight:900; letter-spacing:.08em; color:var(--gold-bright); }
+      .rg-boss-god-name{ display:block; font-size:1.15rem; font-weight:800; line-height:1.3; white-space:nowrap; }
+      .rg-boss-god-type{ display:flex; align-items:center; gap:6px; margin-top:3px; font-size:.78rem; font-weight:800; color:#cfc4a6; white-space:nowrap; }
+      .rg-detail .rg-boss-god-note{ margin:3px 0 0; font-size:.8rem; }
+      .rg-boss-art{ pointer-events:none; }
 
       /* ===== タイトル画面の登場演出（金の放射光・炎・火の粉／あらすじは「塔を登る」の後に挿絵で出す） ===== */
       #screen-title{ position:relative; }
@@ -2196,18 +2221,27 @@
           <button class="btn pl-btn" id="btn-name-open" type="button">変更する</button>
         </div>
         <button class="panel howto-open" id="btn-howto-open" type="button"><span class="howto-open-ic" aria-hidden="true">📖</span><span class="howto-open-main"><b>あそびかた</b><span>図解4ページで塔の登り方を<span class="nw">説明します</span></span></span></button>
+        <div class="panel mode-select" id="mode-select">
+          <div class="mode-head"><b>モード</b><span class="mode-lock-note" id="mode-lock-note"></span></div>
+          <div class="mode-btns" role="group" aria-label="モード選択">
+            <button class="mode-btn selected" id="btn-mode-normal" type="button" aria-pressed="true">通常<span>プレイヤー補正 +10</span></button>
+            <button class="mode-btn hard" id="btn-mode-hard" type="button" aria-pressed="false" disabled>🔒 ハード<span id="mode-hard-sub">完全クリアで解禁</span></button>
+          </div>
+          <p class="mode-desc" id="mode-desc"></p>
+        </div>
         <div class="title-actions">
           <button class="btn btn-gold btn-big" id="btn-start" disabled>▶ 塔を 登る</button>
           <button class="btn btn-big" id="btn-title-restart" disabled style="color:var(--brick);">最初から やり直す</button>
           <button class="btn js-audio-toggle" id="btn-audio-title" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button>
         </div>
         <p class="cq-progress" id="cq-title-progress">全36フロア（3ステージ）を登り、ステージ3のボス（36F）を<span class="nw">倒せば完全クリア</span>。<span class="nw">負けたらステージ1から</span>。</p>
+        <!-- ハードボス戦テストの入口は一時非表示（hiddenを外せば復帰） -->
+        <button class="panel howto-open hidden" id="btn-bosstest-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">👑</span><span class="howto-open-main"><b><span class="hard-badge">ハード</span> ボス戦テスト</b><span>ハードモードのボス戦を<span class="nw">ステージ1・2・3</span>で対戦できる<span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
         <button class="panel howto-open" id="btn-ranking-open" type="button"><span class="howto-open-ic" aria-hidden="true">🏆</span><span class="howto-open-main"><b>ランキング</b><span><span class="nw">みんなの最高到達と</span><span class="nw">最終パーティを</span><span class="nw">一覧で確認できます</span></span></span></button>
         <button class="panel howto-open" id="btn-history-open" type="button"><span class="howto-open-ic" aria-hidden="true">📒</span><span class="howto-open-main"><b><span class="nw">あなたの挑戦記録</span></b><span><span class="nw">各挑戦で到達したフロアを</span><span class="nw">新しい順に確認できます</span></span></span></button>
         <button class="panel howto-open" id="btn-dex-open" type="button"><span class="howto-open-ic" aria-hidden="true">🔍</span><span class="howto-open-main"><b><span class="nw">モンスター図鑑</span></b><span>全75種＋特別枠の<span class="nw">イラスト</span>・種族値・特性・<span class="nw">覚える技</span>を<span class="nw">いつでも確認できます</span></span></span></button>
         <button class="panel howto-open" id="btn-changelog-open" type="button"><span class="howto-open-ic" aria-hidden="true">📜</span><span class="howto-open-main"><b><span class="nw">アップデート履歴</span></b><span>公開ごとの<span class="nw">更新内容を</span><span class="nw">新しい順に確認できます</span></span></span><span class="update-badge hidden" id="update-new-badge">NEW</span></button>
-        <!-- テスト系入口は一時非表示（hiddenを外せば復帰） -->
-        <button class="panel howto-open hidden" id="btn-bosstest-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">👑</span><span class="howto-open-main"><b>ボス戦テスト</b><span>各ステージのボス戦だけを対戦できる<span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
+        <!-- ステージ3／エンディングのテスト入口は一時非表示（hiddenを外せば復帰） -->
         <button class="panel howto-open hidden" id="btn-stage3test-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">🗼</span><span class="howto-open-main"><b>ステージ3テスト</b><span>ステージ3（25F〜36F）だけを通して遊べる<span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
         <button class="panel howto-open hidden" id="btn-endingtest-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">🌅</span><span class="howto-open-main"><b>エンディングテスト</b><span>完全クリア時のエンディング画面を<span class="nw">そのまま再生できる</span><span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
         <div class="intro-flash" aria-hidden="true"></div>
@@ -2234,7 +2268,11 @@
           <h2>🏆 ランキング</h2>
           <button class="btn rank-refresh" id="btn-ranking-refresh" type="button">🔄 更新</button>
         </div>
-        <p class="sec-note"><span class="nw">みんなのランキングです</span>。<span class="nw">ニックネーム・最高到達・</span><span class="nw">完全クリア回数と、</span><span class="nw">最高到達時の</span><span class="nw">最終パーティが</span><span class="nw">オンラインランキングに送信され</span>、<span class="nw">URLから遊んだ人同士で</span><span class="nw">比べられます</span>。</p>
+        <p class="sec-note" id="ranking-note"><span class="nw">みんなのランキングです</span>。<span class="nw">通常とハードは</span><span class="nw">分けて集計されます</span>。<span class="nw">ニックネーム・最高到達・</span><span class="nw">完全クリア回数と、</span><span class="nw">最高到達時の</span><span class="nw">最終パーティが</span><span class="nw">オンラインランキングに送信され</span>、<span class="nw">URLから遊んだ人同士で</span><span class="nw">比べられます</span>。</p>
+        <div class="rank-tabs" role="group" aria-label="ランキングのモード">
+          <button class="rank-tab selected" id="btn-rank-normal" type="button" aria-pressed="true">通常ランキング</button>
+          <button class="rank-tab hard" id="btn-rank-hard" type="button" aria-pressed="false">ハードランキング</button>
+        </div>
         <div class="rank-list" id="ranking-list"></div>
         <p class="rank-status" id="ranking-status"></p>
         <button class="btn btn-big" id="btn-ranking-name" type="button" style="width:100%; margin-top:12px;">👤 ニックネームを 登録・変更する</button>
@@ -2245,7 +2283,7 @@
         <div class="ht-head">
           <h2>📒 <span class="nw">あなたの挑戦記録</span></h2>
         </div>
-        <p class="sec-note"><span class="nw">この端末だけの記録です</span>。<span class="nw">1戦目が始まった挑戦から数え</span>、<span class="nw">各挑戦で到達したフロアを</span><span class="nw">新しい順に残します</span>。</p>
+        <p class="sec-note"><span class="nw">この端末だけの記録です</span>。<span class="nw">1戦目が始まった挑戦から数え</span>、<span class="nw">各挑戦で到達したフロアを</span><span class="nw">新しい順に残します</span>。ハードモードの挑戦には「ハード」と表示されます。</p>
         <section class="panel personal-history" aria-label="挑戦の履歴">
           <div class="ph-head">
             <h3 class="ph-title">挑戦の履歴</h3>
@@ -2336,8 +2374,8 @@
               <li>各ステージの開始時に、<b>候補6匹から3匹</b>を選びます。全モンスター<b>Lv.50固定</b>です。</li>
               <li>各種族には複数の<b>構成</b>（技・ステータスの振り方・持ち物の組み合わせ）があり、<b>上位の構成ほど<span class="nw">技構成と配分が最適化されています</span></b>。最初のレンタルでもらえるのは控えめな構成で、敵の構成はステージが進むほど上位になり、エリートやボスは<span class="nw">さらに上位の構成を連れています</span>。どの技を<span class="nw">覚えるかは図鑑で確認できます</span>。</li>
               <li>特性は種族ごとに<b>2種類</b>あり、個体ごとに<span class="nw">どちらか1つがランダムで決まります</span>（<span class="nw">図鑑には両方表示されます</span>）。</li>
-              <li><b>ステージ1の1F</b>の敵チームは<b>弱い種族の控えめな構成から選ばれた異なる3種</b>で<span class="nw">構成されます</span>。レンタルを選ぶ前に、その敵チーム<b>3匹すべての<span class="nw">名前・イラスト・タイプ</span></b>が<span class="nw">表示されます</span>。</li>
-              <li>敵チームに<b>同じ種が2匹以上出ることはありません</b>（ボスの3体目を除く）。</li>
+              <li><b>ステージ1の1F</b>の敵チームは<b>弱い種族の控えめな構成から選ばれた異なる3種</b>で<span class="nw">構成されます</span>。レンタルを選ぶ前に、その敵チーム<b>3匹すべての<span class="nw">名前・イラスト・タイプ</span></b>が<span class="nw">表示されます</span>（ハードモードでは3匹目が「？」になります）。</li>
+              <li>敵チームに<b>同じ種が2匹以上出ることはありません</b>。</li>
               <li><b>ステージ2から登場する種族</b>：種族値合計535以上の8種（ピザラドン、ミカンパドラ、ブレッドレオ、パルスコーン、ナミュール、ノミコミグチ、グランディオス、ドラゴニャント）は<b>ステージ1には<span class="nw">登場しません</span></b>。ステージ1で出会えるのは残りの67種だけで、ステージ2以降は<span class="nw">全75種が登場します</span>（ステージ2とステージ3の序盤では、この8種の敵としての出現率は抑えめになっています。ナミュールはステージ3でも<span class="nw">出現率が抑えめです</span>）。なお、種族値合計は種族ごとに460〜560の幅で<span class="nw">設定されています</span>。</li>
             </ul>
           </div>
@@ -2378,7 +2416,7 @@
             <ul>
               <li>相手の<b>技</b>は最初すべて「？？？」で、<span class="nw">使われた時点で1つずつ判明します</span>。</li>
               <li>相手の<b>持ち物</b>は、<span class="nw">発動するまで分かりません</span>。相手の<b>特性</b>は、モンスターをタップした詳細で<span class="nw">最初から確認できます</span>。</li>
-              <li>相手の<b>手持ちのタイプ</b>は、ステージごとに<span class="nw">分かる範囲が変わります</span>。交換画面（次の相手）とバトル画面（相手側の「相手の手持ち」ボタン）で、相手の3匹が<b>1・2・3の縦一列</b>で<span class="nw">表示され</span>、分かる所はタイプチップ、分からない所は<b>「？」</b>に<span class="nw">なります</span>。<b>ステージ1では3匹全員</b>のタイプ、<b>ステージ2では1匹目と2匹目</b>のタイプまで分かり、<b>ステージ3では全て「？」</b>です。<b>ボス戦だけは例外</b>で、ステージ1では1匹目と2匹目、ステージ2では1匹目までが分かり、ステージ3では全て「？」です。ボスの3匹目は常に「？」です（登場した後は、現在のタイプと弱点が<span class="nw">表示されます</span>）。</li>
+              <li>相手の<b>手持ちのタイプ</b>は、ステージごとに<span class="nw">分かる範囲が変わります</span>。交換画面（次の相手）とバトル画面（相手側の「相手の手持ち」ボタン）で、相手の3匹が<b>1・2・3の縦一列</b>で<span class="nw">表示され</span>、分かる所はタイプチップ、分からない所は<b>「？」</b>に<span class="nw">なります</span>。<b>ステージ1では3匹全員</b>のタイプ、<b>ステージ2では1匹目と2匹目</b>のタイプまで分かり、<b>ステージ3では全て「？」</b>です。<b>ボス戦だけは例外</b>で、ステージ1では1匹目と2匹目、ステージ2では1匹目までが分かり、ステージ3では全て「？」です。ボスの3匹目は常に「？」です（登場した後は、現在のタイプと弱点が<span class="nw">表示されます</span>）。<b>ハードモードでは分かる範囲が1匹分狭くなります</b>。通常・エリートはステージ1で1匹目と2匹目まで、ステージ2で1匹目まで、ステージ3では全て「？」です。ボス戦はステージ1で1匹目まで、ステージ2・3では全て「？」です。ステージ1の1Fの敵チーム表示も、3匹目は「？」になります。</li>
               <li>タイプが分かっている相手については、その<b>弱点タイプ</b>（効果抜群になるタイプ。×4弱点はその旨も）と<b>耐性タイプ</b>（いまひとつ／無効になるタイプ）も各画面に<span class="nw">表示されます</span>。</li>
               <li><span class="nw">種名や技までは分からないので</span>、タイプから<span class="nw">相手を推理して戦うことになります</span>。</li>
             </ul>
@@ -2392,8 +2430,20 @@
               <li>バトルに勝つとまず<b>マップ</b>に戻ります。<b>次のマスを選んで進もうとすると、その前に交換画面が開き</b>、倒した相手の3匹の中から<b>1匹</b>を、自分の1匹と<b>交換</b>できます（任意・スキップ可）。相手は<b>戦ったときの構成のまま</b><span class="nw">手に入ります</span>。</li>
               <li>交換画面の上部には、選択済みの次のマスがバトルマスの場合、その相手のタイプが1・2・3匹目の縦一列で表示されるので、<span class="nw">それを見てから</span>交換するかどうか・<span class="nw">誰と交換するかを決められます</span>（表示ルールは「相手の情報の開示範囲」と同じ）。</li>
               <li>交換で加入したモンスターは、<span class="nw">HPが全回復し</span>、<span class="nw">持ち物は未使用の状態に戻り</span>、<span class="nw">技・持ち物の公開状態もリセットされます</span>。</li>
-              <li>交換自体にステータスボーナスは付きません。その代わり、<b>ラン中の交換回数は累計で記録</b>され、回数が多いほど<b>次のステージ開始時のレンタル候補の一部が、通常より1段上の構成</b>になります（<b><span class="nw">累計4回以上で1匹</span>、<span class="nw">7回以上で2匹</span>、<span class="nw">10回以上で3匹</span></b>が<span class="nw">格上げされます</span>）。現在の累計交換回数はマップ右上と交換画面に表示されます。</li>
+              <li>交換自体にステータスボーナスは付きません。その代わり、<b>ラン中の交換回数は累計で記録</b>され、回数が多いほど<b>次のステージ開始時のレンタル候補の一部が、通常より1段上の構成</b>になります（<b><span class="nw">累計4回以上で1匹</span>、<span class="nw">7回以上で2匹</span>、<span class="nw">10回以上で3匹</span></b>が<span class="nw">格上げされます</span>）。現在の累計交換回数はマップ上部と交換画面に表示されます。</li>
               <li>モンスターの交換ができるのは、この<b>バトル勝利後の交換だけ</b>です。どのステージのボス戦でも、<span class="nw">勝利後の交換はありません</span>。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel rules-sec">
+          <h3>ハードモード</h3>
+          <div class="rules-body">
+            <ul>
+              <li>完全クリア（36Fのボスを倒す）すると、タイトル画面で<b>ハードモード</b>を選べるようになります。進行中の挑戦がある間はモードを変えられません。</li>
+              <li>ハードでは<b>プレイヤー補正がありません</b>。敵は技を少し賢く選び、相手の手持ちタイプが分かる範囲も狭くなります。</li>
+              <li>ハードのボス戦の編成は通常と同じで、全ステージ<b>1・2体目がランダム編成、3体目がフ=カミ</b>です。フ=カミの通常技2つは、弱い技が出ないよう厳選された中から選ばれます。<b>ステージ2のフ=カミは</b>ステージ1より強くなり、<b>ステージ3では</b>種族値と通常技の厳選がさらに上がって、<span class="nw">すばやさも</span><span class="nw">大きく上がります</span>。</li>
+              <li>最高到達・完全クリア回数・最終パーティとランキングは、<b>通常とハードで分けて</b>記録されます。</li>
             </ul>
           </div>
         </div>
@@ -2404,6 +2454,7 @@
             <ul>
               <li><b>全ステージ（ステージ1〜3）</b>を通して、自チーム全員に<b>こうげき・ぼうぎょ・とくこう・とくぼう +10</b>の補正が<span class="nw">常時適用されます</span>（<b>HP・すばやさは対象外</b>）。<span class="nw">ステージが進んでも増えず</span>、<span class="nw">一律で+10です</span>。</li>
               <li>ステージ開始時に選び直した3匹や、道中で交換加入したモンスターにも<span class="nw">同じく適用されます</span>。モンスターのカードと詳細には「プレイヤー補正 +10」の<span class="nw">行で表示されます</span>。</li>
+              <li><b>ハードモードではプレイヤー補正はありません</b>。カードと詳細には「プレイヤー補正 なし」と表示されます。</li>
             </ul>
           </div>
         </div>
@@ -2416,6 +2467,7 @@
               <li><b>エリート</b>のチームは、<b>上位の構成1匹</b>と、それに次ぐ構成2匹の3匹編成です。倒して交換すれば、<span class="nw">その構成のまま手持ちに入れられます</span>。</li>
               <li>敵が技を<b>ランダムに選ぶ割合</b>：ステージ1（1F〜12F）では一般敵・エリートとも全フロアで<b>約90%</b>、ボスは<b>約半分</b>です。ステージ2（13F〜24F）では<span class="nw">13〜17F</span>が<b>約60%</b>、<span class="nw">18〜23F</span>が<b>約30%</b>で、ボス（24F）は<b>約半分</b>です。ステージ3（25F〜36F）では道中（25〜35F）が全フロア<b>約20%</b>で、ボス（36F）だけはランダムな選択がなく<span class="nw">常に的確に選びます</span>。</li>
               <li>ステージ2・3の敵は、その状況で<b>効果のない技</b>（相性や特性で無効な攻撃技、すでに状態異常の相手への状態異常技、上限・下限に達した能力変化技、HP満タンでの回復技など）は使いません。ステージ1の敵は、<span class="nw">効果のない技も含めて選びます</span>。</li>
+              <li><b>ハードモードの敵は少し賢く技を選びます</b>。ランダムに選ぶ割合はステージ1で約70%、ステージ2で約40%から約15%、ステージ3で約10%です。ボス戦では<span class="nw">ステージ1が約30%</span>、<span class="nw">ステージ2が約10%</span>で、<span class="nw">ステージ3は</span>ランダムな選択がなく常に的確に選びます。効果のない技はステージ1でも使いません。</li>
             </ul>
           </div>
         </div>
@@ -2423,12 +2475,13 @@
         <div class="panel rules-sec">
           <h3 id="rules-god-title">ボスと？？？</h3>
           <div class="rules-body">
-            <p id="rules-god-hidden">各ステージの頂上（<span class="nw">12F・24F・36F</span>）では腐神（フカミ）が待ちます。その切り札の正体は、ボス戦で実際に遭遇するまで<span class="nw">伏せられています</span>。遭遇すると、この章の内容が<span class="nw">読めるようになります</span>。</p>
+            <p id="rules-god-hidden">各ステージの頂上（<span class="nw">12F・24F・36F</span>）では腐神（フカミ）が待ちます。マップの頂上では、その姿と<span class="nw">基本タイプ（どく）</span>が見えます。詳しい仕組みは、ボス戦で実際に遭遇するまで<span class="nw">伏せられています</span>。遭遇すると、この章の内容が<span class="nw">読めるようになります</span>。</p>
             <ul id="rules-god-detail" class="hidden">
-              <li>各ステージの最終フロア（<span class="nw">12F・24F・36F</span>）の頂上で待つのは<b>腐神（フカミ）</b>です。1・2体目はランダムな編成で、構成は1匹がそのステージの通常の敵と同程度、もう1匹がそれより<b>上位の強めの構成</b>です。</li>
-              <li><b>3体目はボス専用のフ=カミ</b>で固定です。フ=カミは登場時に、向かい合っている相手とは関係なく、<b>ランダムな単タイプ</b>になります。現在のタイプは登場時の表示と<span class="nw">ステータス画面で確認できます</span>。</li>
+              <li>各ステージの最終フロア（<span class="nw">12F・24F・36F</span>）の頂上で待つのは<b>腐神（フカミ）</b>です。1・2体目はランダムな編成で、構成は1匹がそのステージの通常の敵と同程度、もう1匹がそれより<b>上位の強めの構成</b>です。<b>3体目はフ=カミ</b>で、この編成は通常・ハード共通です。</li>
+              <li>フ=カミは登場時に、向かい合っている相手とは関係なく、<b>ランダムな単タイプ</b>になります。現在のタイプは登場時の表示と<span class="nw">ステータス画面で確認できます</span>。</li>
               <li>特性は<b>アシッドゴッド</b>：登場時に向かい合っている相手を<b>どく状態</b>にします（どくタイプ・はがねタイプにも有効。相手がすでに状態異常なら上書きしません）。持ち物は<b>神の印</b>で、<span class="nw">状態異常になりません</span>。</li>
-              <li>技は特別技<b>カミノサバキ</b>（現在のタイプと同じタイプの特殊技・威力110）と<b>カミノミチビキ</b>（発動時に自身のタイプがランダムに変わる物理技・威力70）に、<b>通常技2つ</b>を加えた4つです。通常技は全技の中からランダムに選ばれ、範囲はステージで変わります（ステージ1は威力60以下、ステージ2は威力100以下、ステージ3は全技。変化技・回復技も含みます）。通常技2つは<span class="nw">登場時に表示されます</span>。</li>
+              <li>技は特別技<b>カミノサバキ</b>（現在のタイプと同じタイプの特殊技・威力110）と<b>カミノミチビキ</b>（発動時に自身のタイプがランダムに変わる物理技・威力70。<b>ハードモードでは</b>、その時向かい合っている相手に対して<span class="nw">等倍以上になる</span>タイプに変わります）に、<b>通常技2つ</b>を加えた4つです。通常技は全技の中からランダムに選ばれ、範囲はステージで変わります（ステージ1は威力60以下、ステージ2は威力100以下、ステージ3は全技。変化技・回復技も含みます）。通常技2つは<span class="nw">登場時に表示されます</span>。<b>ハードモードでは通常技2つが厳選されます</b>。弱い攻撃技や弱い変化技は出ず、ステージごとの威力の上限の中で、威力と命中が安定した攻撃技と、積み技・回復技・強い妨害技の中から選ばれます。厳選する攻撃技の威力は、<span class="nw">ステージ1が55〜60</span>、<span class="nw">ステージ2が85〜100</span>、<span class="nw">ステージ3が95以上</span>です（しんそくは下限の例外です）。</li>
+              <li>フ=カミの種族値は、通常モードとハードのステージ1では<span class="nw">HP93・攻撃130・防御89・</span><span class="nw">特攻130・特防98・すばやさ60</span>（<b>合計600</b>）です。<b>ハードのステージ2では</b><span class="nw">HP99・攻撃136・防御95・</span><span class="nw">特攻136・特防104・すばやさ60</span>（<b>合計630</b>）、<b>ハードのステージ3では</b><span class="nw">HP105・攻撃142・防御101・</span><span class="nw">特攻142・特防110・すばやさ95</span>（<b>合計695</b>）になります。</li>
               <li><b>カミノワザは続けて出せません</b>。カミノサバキとカミノミチビキの交互使用もできず、特別技を使った次のターンは<span class="nw">通常技しか使えません</span>。登場した最初のターンも特別技は使わず、<span class="nw">通常技から選びます</span>。</li>
               <li>フ=カミは<span class="nw">ボス戦以外には出現せず</span>、<span class="nw">交換などで入手することはできません</span>。</li>
             </ul>
@@ -2548,6 +2601,7 @@
               <p>勝つと、倒した相手の<b>1匹と交換</b>できます。交換は任意です。</p>
               <p><b>道具屋</b>では、1匹の持ち物を必ず付け替えます。</p>
               <p><b>イベント「？」</b>は入るまで内容が分かりません。</p>
+              <p>完全クリアすると、タイトルで<b>ハードモード</b>を選べるようになります。</p>
             </div>
             <button class="btn ht-rules-link" id="btn-howto-rules" type="button">📘 くわしい仕様を みる</button>
           </div>
@@ -2617,7 +2671,7 @@
         <div class="title-row"><h2 class="sec-title" id="tc-title">ステージ2 開始 ― 新しいチームを選ぼう</h2><button class="help-btn" type="button" data-help="tc-note,tc-pick-note" data-help-title="チーム選択の説明">？ 説明</button></div>
         <p class="sec-note help-src" id="tc-note">次のステージの開始時には、今のチームは引き継げず、新しいレンタル候補6匹から3匹を必ず選び直します。</p>
         <div id="tc-pick" class="hidden">
-          <p class="sec-note help-src" id="tc-pick-note">候補6匹から<b>3匹</b>を<span class="nw">選んでください</span>。候補は基本的に<b>同じ帯の構成</b>の個体です。ラン中の交換回数が多いほど、候補の一部が<span class="nw">通常より1段上の構成になります</span>。自チーム全員にはプレイヤー補正（攻・防・特攻・特防 +10）が<span class="nw">適用されます</span>（キノコの効果は、<span class="nw">新しいチームには引き継がれません</span>）。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。<span id="tc-count" class="mono">（0 / 3）</span></p>
+          <p class="sec-note help-src" id="tc-pick-note">候補6匹から<b>3匹</b>を<span class="nw">選んでください</span>。候補は基本的に<b>同じ帯の構成</b>の個体です。ラン中の交換回数が多いほど、候補の一部が<span class="nw">通常より1段上の構成になります</span>。自チーム全員にはプレイヤー補正（攻・防・特攻・特防 +10。ハードモードでは補正なし）が<span class="nw">適用されます</span>（キノコの効果は、<span class="nw">新しいチームには引き継がれません</span>）。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。<span id="tc-count" class="mono">（0 / 3）</span></p>
           <p class="pick-count-line">選択中 <span id="tc-count-vis" class="mono">（0 / 3）</span>　<span class="nw">選んだ順に</span> <span class="nw">1体目・2体目・3体目</span>（<span class="nw">1体目が先発</span>）</p>
           <div class="card-grid" id="tc-grid"></div>
           <div class="sticky-action">
@@ -2777,12 +2831,12 @@
       <!-- ======== BOSS TEST（ボス戦テスト：ステージ選択） ======== -->
       <section id="screen-bosstest" class="hidden">
         <div class="ht-head">
-          <h2>👑 ボス戦テスト</h2>
+          <h2>👑 <span class="hard-badge">ハード</span> ボス戦テスト</h2>
         </div>
-        <p class="sec-note">各ステージの頂上のボス戦（腐神）だけを対戦できる<span class="nw">テストモード</span>です。ステージを選ぶと、そのステージの開始時に渡される帯のレンタル候補6匹から3匹を選んで、すぐにボス戦へ進みます。<b>進行中の挑戦や記録（クリア回数・最高到達・挑戦記録）には影響しません</b>。</p>
-        <button class="panel howto-open bt-stage-btn" type="button" data-stage="1"><span class="howto-open-ic" aria-hidden="true">⛩️</span><span class="howto-open-main"><b>ステージ1のボス（12F）</b><span>入門向けの構成の候補6匹から<span class="nw">3匹を選んで</span>挑戦します</span></span></button>
-        <button class="panel howto-open bt-stage-btn" type="button" data-stage="2"><span class="howto-open-ic" aria-hidden="true">⛩️</span><span class="howto-open-main"><b>ステージ2のボス（24F）</b><span>ステージ2開始時の帯の候補6匹から<span class="nw">3匹を選んで</span>挑戦します</span></span></button>
-        <button class="panel howto-open bt-stage-btn" type="button" data-stage="3"><span class="howto-open-ic" aria-hidden="true">⛩️</span><span class="howto-open-main"><b>ステージ3のボス（36F）</b><span>ステージ3開始時の帯の候補6匹から<span class="nw">3匹を選んで</span>挑戦します</span></span></button>
+        <p class="sec-note"><b>ハードモード</b>の各ステージの頂上のボス戦（腐神）だけを対戦できる<span class="nw">テストモード</span>です。プレイヤー補正はなく、敵AI・相手情報の開示・フ=カミの編成と通常技はハード本番どおりです。ステージを選ぶと、そのステージの開始時に渡される帯のレンタル候補6匹から3匹を選んで、すぐにボス戦へ進みます。<b>進行中の挑戦や記録（クリア回数・最高到達・挑戦記録）には影響しません</b>。</p>
+        <button class="panel howto-open bt-stage-btn" type="button" data-stage="1"><span class="howto-open-ic" aria-hidden="true">⛩️</span><span class="howto-open-main"><b>ステージ1のボス（12F）</b><span>ランダム編成2体＋フ=カミ。候補6匹から<span class="nw">3匹を選んで</span>挑戦します</span></span></button>
+        <button class="panel howto-open bt-stage-btn" type="button" data-stage="2"><span class="howto-open-ic" aria-hidden="true">⛩️</span><span class="howto-open-main"><b>ステージ2のボス（24F）</b><span>ランダム編成2体＋フ=カミ。候補6匹から<span class="nw">3匹を選んで</span>挑戦します</span></span></button>
+        <button class="panel howto-open bt-stage-btn" type="button" data-stage="3"><span class="howto-open-ic" aria-hidden="true">⛩️</span><span class="howto-open-main"><b>ステージ3のボス（36F）</b><span>ランダム編成2体＋フ=カミ。候補6匹から<span class="nw">3匹を選んで</span>挑戦します</span></span></button>
       </section>
 
       <div class="bgm-row hidden" id="bgm-row"><button id="btn-to-title-global" class="hidden" type="button">タイトルへ もどる</button><button id="btn-dex-back-global" class="hidden" type="button">図鑑へ もどる</button><button id="btn-bgm" class="js-audio-toggle" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button></div>
@@ -3279,6 +3333,7 @@
        現在のタイプに連動する（t は仮置きで、resolvedMoveFor が実タイプに解決したコピーを返す）。
        カミノサバキ：現在のタイプと同じタイプの特殊技・威力110・デメリットなし。
        カミノミチビキ：発動時に自身のタイプがランダムに変わり、そのタイプの物理技・威力70。
+       ハードモードだけ、向かい合う相手に等倍以上になるタイプから選ばれる（michibikiCandidates）。
        どちらも続けては出せない（交互使用も不可。制限は敵AI側と executeMove 側で管理する）。
        通常の技プール（技の巻物・フ=カミの通常技抽選）には混ぜない。 */
     MOVES['カミノサバキ'] = {t:'ノーマル', c:'s', pw:110, acc:100, pp:5, fx:{kami:'sabaki'}};
@@ -3353,14 +3408,14 @@
       'へんげんじざい':'バトルに 出てから 最初の 1回だけ、わざを 使う直前に 自分の タイプが その わざと 同じ タイプ 1つに 変わる。交代すると 元の タイプに 戻り、出直すと また 変われるようになる。',
       'ミラーアーマー':'相手の わざや特性で 受けた 能力ランクの 低下を、相手に 跳ね返す（自分は 下がらず、相手が 同じだけ 下がる）。跳ね返した 低下が さらに 跳ね返ることは ない。',
       'もふもふ':'接触わざの ダメージが 半分に なる。ただし、ほのおタイプの わざの ダメージは 2倍に なる。',
-      'アシッドゴッド':'フ=カミ専用の特性。バトルに 出ると、向かい合っている相手を どく状態にする。どくタイプ・はがねタイプにも 有効（タイプによる どくの無効を 貫通する）。相手が すでに 状態異常のときは 上書きしない。'
+      'アシッドゴッド':'フ=カミ専用の特性。バトルに 出ると、向かい合っている相手を どく状態にする。どくタイプ・はがねタイプにも 有効（タイプによる どくの無効を 貫通する）。相手が すでに 状態異常のときは 上書きしない。',
     };
     var STAT_JP = {'こうげき':'こうげき','ぼうぎょ':'ぼうぎょ','とくこう':'とくこう','とくぼう':'とくぼう','すばやさ':'すばやさ','めいちゅう':'命中率','かいひ':'回避率'};
     function moveDesc(name){
       var mv = MOVES[name]; if(!mv) return '';
       if (name==='わるあがき') return 'PPが なくなったときに 使う 苦し紛れの 攻撃。タイプのない わざで、どのタイプにも 等倍の ダメージを 与える（ゴーストタイプにも 当たる）。必ず 命中する。自分も 最大HPの 1/4の 反動ダメージを受ける。';
       if (name==='カミノサバキ') return 'フ=カミ専用の カミノワザ。フ=カミの 現在のタイプと 同じタイプの 特殊攻撃（威力110）。デメリットは ない。カミノワザは 続けて出せない（カミノミチビキとの 交互使用も できない）。';
-      if (name==='カミノミチビキ') return 'フ=カミ専用の カミノワザ。発動時に フ=カミ自身の タイプが ランダムなタイプに 変わり、そのタイプの 物理攻撃（威力70）を 放つ。変わったタイプは その後も 維持される。カミノワザは 続けて出せない（カミノサバキとの 交互使用も できない）。';
+      if (name==='カミノミチビキ') return 'フ=カミ専用の カミノワザ。発動時に フ=カミ自身の タイプが ランダムなタイプに 変わり、そのタイプの 物理攻撃（威力70）を 放つ。ハードモードでは、向かい合っている相手に対して 等倍以上になるタイプに 変わる。変わったタイプは その後も 維持される。カミノワザは 続けて出せない（カミノサバキとの 交互使用も できない）。';
       var parts = [];
       if (mv.c==='st'){
         var fx = mv.fx||{};
@@ -3689,18 +3744,27 @@
       'godacid': 'assets/monsters/godacid.webp'
     };
     /* フ=カミ：現在の単タイプ別のイラスト差分（ファイル名サフィックス）。
-       どくタイプは基本形 godacid.webp。差分ファイルが無いタイプは、読み込みエラー時に
-       基本形へ自動フォールバックする。 */
+       どく＝基本形 godacid.webp、他17タイプが godacid-<slug>.webp。
+       差分が読めないときは基本形へフォールバックする。 */
     var GODACID_ART_SLUG = {'ノーマル':'normal','ほのお':'honoo','みず':'mizu','でんき':'denki','くさ':'kusa','こおり':'koori','かくとう':'kakutou','じめん':'jimen','ひこう':'hikou','エスパー':'esper','むし':'mushi','いわ':'iwa','ゴースト':'ghost','ドラゴン':'dragon','あく':'aku','はがね':'hagane','フェアリー':'fairy'};
     /* エンディング挿絵（咆哮の終わり／神の変化／富の帰還） */
     var ENDING_ART = ['assets/ending-1.webp', 'assets/ending-2.webp', 'assets/ending-3.webp'];
     /* あらすじ挿絵（腐神の出現／腐りゆく世界／古い本の記述） */
     var SYNOPSIS_ART = ['assets/synopsis-1.webp', 'assets/synopsis-2.webp', 'assets/synopsis-3.webp'];
+    function godArtSlug(t){ return t==='どく' ? 'doku' : ((t && GODACID_ART_SLUG[t]) || null); }
     function godArtSrc(sp){
       if (!sp || sp.id!=='godacid') return null;
-      var t1 = sp.types && sp.types[0];
-      var slug = t1 && GODACID_ART_SLUG[t1];
-      return slug ? 'assets/monsters/godacid-'+slug+'.webp' : 'assets/monsters/godacid.webp';
+      var slug = godArtSlug(sp.types && sp.types[0]);
+      return (slug && slug!=='doku') ? 'assets/monsters/godacid-'+slug+'.webp' : 'assets/monsters/godacid.webp';
+    }
+    /* 全タイプ差分（先読み用） */
+    function godArtVariantSrcs(){
+      var out = [];
+      Object.keys(GODACID_ART_SLUG).forEach(function(t){
+        out.push('assets/monsters/godacid-' + GODACID_ART_SLUG[t] + '.webp');
+      });
+      out.push('assets/monsters/godacid.webp');
+      return out;
     }
     /* ================= 画像先読みマネージャ =================
        公開版（ネットワーク越し）では原寸イラスト（1600px・1枚1MB超）の取得が
@@ -3778,12 +3842,12 @@
           if (!imgReady(s.full)) pendingPs.push(fp);
         }
         if (sp.id === 'godacid'){
-          /* フ=カミはタイプ変化で差分イラストに差し替わる：全タイプ分のサムネイルだけ
-             先に押さえておき、変化の瞬間も空白にしない（原寸は変化後に取得） */
-          Object.keys(GODACID_ART_SLUG).forEach(function(t){
-            imgPreload('assets/monsters/thumbs/godacid-' + GODACID_ART_SLUG[t] + '.webp', 'low');
+          /* フ=カミは登場時・カミノミチビキのタイプ変化で差分イラストに差し替わる：
+             全タイプ分のサムネイルだけ先に押さえておき、
+             変化の瞬間も空白にしない（原寸は変化後に取得） */
+          godArtVariantSrcs().forEach(function(src){
+            imgPreload(imgThumbSrc(src), 'low');
           });
-          imgPreload('assets/monsters/thumbs/godacid.webp', 'low');
         }
       });
       if (urgent) imgHoldAudio(pendingPs, 6000);
@@ -3811,12 +3875,12 @@
       var ph = el.parentNode && el.parentNode.querySelector('.monster-ph');
       if (ph) ph.classList.add('is-done');
     }
-    function monsterImgError(el, isGod){
+    function monsterImgError(el, isGod, fbSrc){
       if (assetImgQueryFallback(el)) return;
       if (isGod && !el.dataset.fb){
         el.dataset.fb = '1';
-        el.src = assetUrl(el.classList.contains('monster-thumb')
-          ? 'assets/monsters/thumbs/godacid.webp' : 'assets/monsters/godacid.webp');
+        var fb = fbSrc || 'assets/monsters/godacid.webp'; /* 基本形へ */
+        el.src = assetUrl(el.classList.contains('monster-thumb') ? imgThumbSrc(fb) : fb);
         return;
       }
       el.style.display = 'none';
@@ -3833,6 +3897,7 @@
     function monsterArt(sp, opts){
       if (!sp) return '<span class="monster-art"><span class="monster-ph is-error"></span></span>';
       var isGod = sp.id==='godacid';
+      var godErr = 'monsterImgError(this,' + (isGod ? "true,'assets/monsters/godacid.webp'" : 'false') + ')';
       var s = monsterArtSrcs(sp);
       var inner;
       if (s.full){
@@ -3848,10 +3913,10 @@
         inner = '<span class="monster-ph' + ((fullReady || thumbReady) ? ' is-done' : '') + '" aria-hidden="true"></span>';
         if (hasThumb){
           inner += '<img class="monster-img monster-thumb' + (thumbReady ? ' is-loaded' : '') + '" src="' + assetUrl(s.thumb) + '" alt="" aria-hidden="true"'
-            + thumbAttr + ' decoding="async" onload="monsterImgLoaded(this)" onerror="monsterImgError(this,' + (isGod ? 'true' : 'false') + ')" />';
+            + thumbAttr + ' decoding="async" onload="monsterImgLoaded(this)" onerror="' + godErr + '" />';
         }
         inner += '<img class="monster-img' + (fullReady ? ' is-loaded' : '') + '" src="' + assetUrl(s.full) + '" alt="' + sp.name + 'のイラスト"'
-          + fullAttr + ' decoding="async" onload="monsterImgLoaded(this)" onerror="monsterImgError(this,' + (isGod ? 'true' : 'false') + ')" />';
+          + fullAttr + ' decoding="async" onload="monsterImgLoaded(this)" onerror="' + godErr + '" />';
       } else {
         inner = '<span class="monster-ph is-error"></span>';
       }
@@ -3945,8 +4010,11 @@
        SPECIES には入れない。レンタル／通常・エリート敵／戦後交換の候補は
        すべて SPECIES から生成されるため、ここに分離するだけでプレイヤー側への混入経路は生まれない。
        タイプ：登場時に、向かい合っている相手に関わらずランダムな単タイプになる（全ステージ共通）。
-       カミノミチビキでランダムに変わり、その後も維持される。
-       種族値：合計600（HP93／攻130／防89／特攻130／特防98／速60）。
+       カミノミチビキでランダムに変わり、その後も維持される（ハードでは向かい合う相手に等倍以上のタイプ）。
+       種族値：通常モードとハードのステージ1は合計600（HP93／攻130／防89／特攻130／特防98／速60）。
+       ハードのステージ2はHP99／攻136／防95／特攻136／特防104／速60（合計630）、
+       ハードのステージ3はHP105／攻142／防101／特攻142／特防110／速95（合計695）。
+       実際の種族値は godBaseFor() で決める。
        特性：アシッドゴッド（登場時に相手を毒にする。どく・はがねにも有効）。
        持ち物：神の印（状態異常にならない）。
        技：カミノサバキ＋カミノミチビキ（カミノワザ2種、続けて出せない）＋通常技2つ
@@ -3954,6 +4022,31 @@
        ステージ3は全技。変化技・回復技も含む。登場時に通常技2つを表記する）。
        登場前のタイプは仮置き（どく＝基本形の絵）で、登場演出で確定する。 */
     var GODACID = {id:'godacid', name:'フ=カミ', types:['どく'], base:[93,130,89,130,98,60], tier:3, ability:'アシッドゴッド', art:['#7a3cb4','#3f9a4c','ghost'], moves:['カミノサバキ','カミノミチビキ']};
+    /* フ=カミの種族値：通常モードとハードのステージ1は合計600のまま。
+       ハードのステージ2は合計630（すばやさ60）、ステージ3は合計695（すばやさ95）。 */
+    function godBaseFor(stage, hard){
+      if (hard && stage===2) return [99,136,95,136,104,60];
+      if (hard && stage===3) return [105,142,101,142,110,95];
+      return GODACID.base.slice();
+    }
+    function currentGodBase(){
+      return godBaseFor(runStage(), (typeof isHardRun==='function' && isHardRun()));
+    }
+    /* 個体の特性名（表示・保存用） */
+    function originalAbility(b){ return b ? (b.ability || '') : ''; }
+    /* ボス戦の編成：通常・ハード、全ステージ共通で
+       1・2体目がランダム編成、3体目がフ=カミ。 */
+    function bossRandomSlots(stage){
+      return 2;
+    }
+    /* ボス戦に出るフ=カミの数（通常・ハード、全ステージ共通で1体） */
+    function bossGodCount(stage){
+      return 1;
+    }
+    function bossCompText(stage){
+      if (!(typeof isHardRun === 'function' && isHardRun())) return '1・2体目はランダム編成、3体目はボス専用の切り札。';
+      return '1・2体目はランダム編成、3体目はフ=カミ。';
+    }
     /* 登場時のタイプ決定：向かい合っている相手に関わらず、全18タイプからランダムな単タイプ（全ステージ共通） */
     function chooseGodType(){
       return TYPES[Math.floor(Math.random()*TYPES.length)];
@@ -3965,10 +4058,96 @@
       b.types = [t]; b.baseTypes = [t]; b.godType = t;
       if (b.sp) b.sp.types = [t];
     }
+    /* カミノミチビキで変わるタイプの候補（現在タイプを除く17種）。
+       通常モードはそのまま全候補からランダム。ハードモードだけ、
+       その時向かい合っている相手に対して等倍以上（相性倍率1倍以上）になる
+       タイプに絞る。特性による無効（ふゆう・吸収系）も、ダメージ計算
+       （calcDamage／tryAbsorbMove）と同じ判定で無効として避ける。 */
+    function michibikiEffVs(att, def, t){
+      var eff = typeEff(t, def.types);
+      /* きもったま：ノーマル・かくとうはゴーストへの無効を無視する（calcDamage と同じ） */
+      if (att.ability==='きもったま' && (t==='ノーマル' || t==='かくとう') && def.types.indexOf('ゴースト')>=0){
+        eff = typeEff(t, def.types.filter(function(x){ return x!=='ゴースト'; }));
+      }
+      if (att.ability!=='かたやぶり'){
+        if (t==='じめん' && def.ability==='ふゆう') return 0;
+        if (t==='みず' && (def.ability==='ちょすい' || def.ability==='かんそうはだ')) return 0;
+        if (t==='でんき' && (def.ability==='ちくでん' || def.ability==='でんきエンジン' || def.ability==='ひらいしん')) return 0;
+        if (t==='ほのお' && def.ability==='もらいび') return 0;
+      }
+      return eff;
+    }
+    function michibikiCandidates(att, def){
+      var cand = TYPES.filter(function(t){ return t !== att.types[0]; });
+      if (!def || !(typeof isHardRun === 'function' && isHardRun())) return cand;
+      var ok = cand.filter(function(t){ return michibikiEffVs(att, def, t) >= 1; });
+      return ok.length ? ok : cand; /* 等倍以上が無い相手は存在しないが、念のためのフォールバック */
+    }
     /* 通常技2つの抽選：全技プールから重複なし（カミノワザ・わるあがきは除く）。
-       威力の上限はステージで変わる（変化技は威力0として全ステージで対象） */
+       威力の上限はステージで変わる（変化技は威力0として全ステージで対象）。
+       ハードでは弱い技が出ないよう厳選する。 */
+    /* ハード厳選で残す変化技（積み技・回復技・強い妨害技）。ステージ2以降はからをやぶるも含む */
+    function godHardStrongStatus(stage){
+      var list = ['つるぎのまい','わるだくみ','りゅうのまい','めいそう','ちょうのまい','ビルドアップ','せいちょう','てっぺき','ドわすれ','コスモパワー','じこさいせい','なまける','つきのひかり','でんじは','おにび','キノコのほうし','あくび','ちょうはつ','みちづれ','いやなおと','きんぞくおん','うそなき','あまえる','フェザーダンス','こわいかお'];
+      if (stage >= 2) list.push('からをやぶる');
+      return list;
+    }
+    /* ハード厳選の攻撃技条件：威力はステージごとの下限〜上限（S1:55〜60／S2:85〜100／S3:95以上）、
+       命中85以上。反動の大きい技・条件付きの弱い技・ボディプレス・固定ダメージ技は除く（しんそくは下限の例外） */
+    function godHardAtkMoveOk(mn, stage){
+      if (mn==='わるあがき' || isKamiMove(mn)) return false;
+      if (mn==='ボディプレス' || mn==='ゆきなだれ' || mn==='ねこだまし' || mn==='ふいうち' || mn==='ナイトヘッド') return false;
+      var mv = MOVES[mn];
+      if (!mv || (mv.c!=='p' && mv.c!=='s')) return false;
+      var cap = stage===1 ? 60 : (stage===2 ? 100 : Infinity);
+      var minPw = stage===1 ? 55 : (stage===2 ? 85 : 95);
+      if ((mv.pw||0) > cap) return false;
+      if ((mv.pw||0) < minPw && mn !== 'しんそく') return false;
+      if (mv.acc !== null && mv.acc < 85) return false;
+      if (mv.fx && mv.fx.recoil && mv.fx.recoil > 1/3) return false;
+      return true;
+    }
+    /* 保存済みの通常技2つが現行のハード厳選に合っているか（旧セーブ移行の判定用）。
+       攻撃技は上の条件、変化技は強い変化技プール内、少なくとも1つは攻撃技 */
+    function godHardNormalsValid(names, stage){
+      if (!Array.isArray(names) || names.length!==2 || names[0]===names[1]) return false;
+      var st = godHardStrongStatus(stage), atk = 0;
+      for (var i=0;i<names.length;i++){
+        if (godHardAtkMoveOk(names[i], stage)) atk++;
+        else if (st.indexOf(names[i]) < 0) return false;
+      }
+      return atk >= 1;
+    }
     function godNormalMoveNames(stage){
       var cap = stage===1 ? 60 : (stage===2 ? 100 : Infinity);
+      if (typeof isHardRun === 'function' && isHardRun()){
+        /* ハード厳選：弱い技を出さない。攻撃技はステージごとの威力上限の中で
+           威力の下限と命中（85以上）で絞り、反動の大きい技・条件付きの弱い技・
+           ぼうぎょ依存のボディプレス・固定ダメージ技は除く。変化技は積み技・
+           回復技・強い妨害技だけを残す。2つのうち少なくとも1つは攻撃技にし、
+           タイプが重ならないように選ぶ。 */
+        /* 威力下限：ステージ1は55（上限60）、ステージ2は85（上限100）、
+           ステージ3は95（上限なし）。命中85以上・除外技・変化技プールは従来どおり */
+        var strongStatus = godHardStrongStatus(stage);
+        var statusChance = 0.5;
+        var atkPool = Object.keys(MOVES).filter(function(mn){ return godHardAtkMoveOk(mn, stage); });
+        var stPool = strongStatus.filter(function(mn){ return !!MOVES[mn]; });
+        var pickFrom = function(pool, avoidType){
+          var cand = pool.filter(function(mn){ return !avoidType || MOVES[mn].t !== avoidType; });
+          if (!cand.length) cand = pool;
+          return cand.length ? cand[Math.floor(Math.random()*cand.length)] : null;
+        };
+        var first = pickFrom(atkPool, null);
+        var second = null;
+        if (first){
+          var restAtk = atkPool.filter(function(mn){ return mn !== first; });
+          second = (Math.random() < statusChance)
+            ? (pickFrom(stPool, MOVES[first].t) || pickFrom(restAtk, MOVES[first].t))
+            : (pickFrom(restAtk, MOVES[first].t) || pickFrom(stPool, MOVES[first].t));
+        }
+        if (first && second && second !== first) return [first, second];
+        /* 念のためのフォールバック（通常は到達しない） */
+      }
       var pool = Object.keys(MOVES).filter(function(mn){
         if (mn==='わるあがき' || isKamiMove(mn)) return false;
         var mv = MOVES[mn];
@@ -3981,14 +4160,44 @@
       }
       return picked;
     }
+    /* 旧セーブ移行用：現行のハード厳選に合う通常技は残し、下限未満などで外れた技だけを
+       同じ役割（攻撃技／強い変化技）のプールから抽選し直す。両方とも外れている場合や
+       技数が壊れている場合は、通常のハード厳選で2つとも選び直す。 */
+    function godHardReplacementNormals(names, stage){
+      if (!Array.isArray(names) || names.length!==2) return godNormalMoveNames(stage);
+      var strongStatus = godHardStrongStatus(stage);
+      var valid = names.map(function(mn, i){
+        return names.indexOf(mn)===i && (godHardAtkMoveOk(mn, stage) || strongStatus.indexOf(mn)>=0);
+      });
+      var atkCount = names.filter(function(mn, i){ return valid[i] && godHardAtkMoveOk(mn, stage); }).length;
+      if (valid[0] && valid[1] && atkCount>=1) return names.slice();
+      if (!valid[0] && !valid[1]) return godNormalMoveNames(stage);
+      var keepIx = valid[0] ? 0 : 1; /* 両方とも強い変化技なら、2つ目を攻撃技に替える */
+      var replaceIx = 1 - keepIx;
+      var kept = names[keepIx];
+      var keptIsAtk = godHardAtkMoveOk(kept, stage);
+      var oldMove = MOVES[names[replaceIx]];
+      var wantAtk = !keptIsAtk || !oldMove || oldMove.c!=='st';
+      var pool = wantAtk
+        ? Object.keys(MOVES).filter(function(mn){ return godHardAtkMoveOk(mn, stage); })
+        : strongStatus.filter(function(mn){ return !!MOVES[mn]; });
+      pool = pool.filter(function(mn){ return mn!==kept; });
+      var diffType = pool.filter(function(mn){ return MOVES[mn].t !== MOVES[kept].t; });
+      if (diffType.length) pool = diffType;
+      if (!pool.length) return godNormalMoveNames(stage);
+      var out = names.slice();
+      out[replaceIx] = pool[Math.floor(Math.random()*pool.length)];
+      return out;
+    }
     function makeGodAcid(scale){
       var normal = godNormalMoveNames(runStage());
-      var sp = {id:'godacid', name:'フ=カミ', types:['どく'], base:GODACID.base.slice(), tier:3, ability:GODACID.ability, art:GODACID.art, moves:['カミノサバキ','カミノミチビキ'].concat(normal)};
+      var _godBase = currentGodBase(); /* ハードのステージ2・3だけ種族値が上がる */
+      var sp = {id:'godacid', name:'フ=カミ', types:['どく'], base:_godBase, tier:3, ability:GODACID.ability, art:GODACID.art, moves:['カミノサバキ','カミノミチビキ'].concat(normal)};
       var b = makeBattler(sp, scale, 0);
       /* makeBattler は構成（BUILDS）の技＝カミノワザ2種だけを入れるため、
-         抽選した通常技2つを含む4技で moveSet を組み直す */
+         抽選した通常技2つを含む技構成で moveSet を組み直す */
       b.moveSet = sp.moves.map(function(mn){ return {name:mn, pp:MOVES[mn].pp, maxPp:MOVES[mn].pp}; });
-      b.isGodAcid = true; b.godShown = false; b.godType = null;
+      b.isGodAcid = true; b.godShown = false; b.godType = null; b.godBase = _godBase.slice();
       b.godNormalMoves = normal.slice();
       b.kamiLastTurn = 0;
       return b;
@@ -3997,8 +4206,9 @@
     function godBannerHTML(b){
       var normal = (b.godNormalMoves && b.godNormalMoves.length) ? b.godNormalMoves
         : (b.moveSet || []).map(function(s){ return s.name; }).filter(function(n){ return !isKamiMove(n); });
-      return '⛩️ <b><span class="nw">フ=カミ</span></b> 登場 ― タイプ：<b>'+b.types[0]+'</b> ／ 特性：'+b.ability
-        + ' ／ 覚えている技：<span class="nw">'+normal.join('</span>・<span class="nw">')+'</span> ／ カミノワザは続けて出せない。';
+      return '⛩️ <b><span class="nw">'+b.name+'</span></b> 登場 ― タイプ：<b>'+b.types[0]+'</b> ／ 特性：'+b.ability
+        + ' ／ 覚えている技：<span class="nw">'+normal.join('</span>・<span class="nw">')+'</span> ／ '
+        + 'カミノワザは続けて出せない。';
     }
 
     /* ================= 構成レベル L1〜L6（各種族12構成＝各レベル2パターン） =================
@@ -4671,6 +4881,7 @@
       isBoss:false,
       testStage:0,        // テスト中はステージ番号（1〜3）、通常時は0。記録・ラン・セッションには一切触れない
       testMode:null,      // テストの種類：'boss'＝ボス戦テスト／'stage3'＝ステージ3テスト／通常時はnull
+      testHard:false,     // ハードボス戦テスト中はtrue（補正・AI・開示・編成をハード本番どおりにする）
       bossBeatenThisRun:false,
       pActive:0, eActive:0,
       busy:false,
@@ -4704,17 +4915,20 @@
         var at = (typeof h.at === 'number' && h.at > 0) ? h.at : 0;
         if (no <= 0 || seen[no]) return;
         seen[no] = true;
-        out.push({no:no, floor:floor, result:result, at:at});
+        out.push({no:no, floor:floor, result:result, at:at, mode:(h.mode==='hard' ? 'hard' : 'normal')});
       });
       out.sort(function(a,b){ return a.no - b.no; });
       return out.slice(-HISTORY_LIMIT);
     }
-    var REC = {clears:0, best:0, runs:0, fullClears:0, bestStage:1, bestTotal:0, bestParty:null, history:[]};
+    var REC = {clears:0, best:0, runs:0, fullClears:0, bestStage:1, bestTotal:0, bestParty:null, history:[], hardBestTotal:0, hardFullClears:0, hardBestParty:null}; /* hard*＝ハードモード専用の記録（通常の記録とは分けて保持する） */
     try{ var _rec = JSON.parse(storeGet(REC_KEY)||'null'); if (_rec){
       REC.clears=_rec.clears||0; REC.best=_rec.best||0; REC.fullClears=_rec.fullClears||0;
       REC.bestStage=_rec.bestStage||1;
       REC.bestTotal=(typeof _rec.bestTotal==='number') ? _rec.bestTotal : (REC.best||0);
       REC.bestParty=Array.isArray(_rec.bestParty) ? _rec.bestParty : null; /* bestParty＝最高到達を出したランの最終パーティ（種ID 3件）。旧記録には無いので null のまま＝ランキングではパーティ非表示 */
+      REC.hardBestTotal=(typeof _rec.hardBestTotal==='number' && _rec.hardBestTotal>0) ? Math.min(36, Math.floor(_rec.hardBestTotal)) : 0;
+      REC.hardFullClears=(typeof _rec.hardFullClears==='number' && _rec.hardFullClears>0) ? Math.floor(_rec.hardFullClears) : 0;
+      REC.hardBestParty=Array.isArray(_rec.hardBestParty) ? _rec.hardBestParty : null;
       if (Array.isArray(_rec.history)){
         REC.history = normalizeHistory(_rec.history);
         var _maxHistoryNo = REC.history.length ? REC.history[REC.history.length-1].no : 0;
@@ -4729,10 +4943,38 @@
        旧形式の記録も bestTotal 自体が総フロア数なので、そのまま通し番号に読み替えられる。 */
     function globalFloor(st, f){ return ((st||1)-1)*12 + (f||1); } /* 表示用：ステージ内フロア→通し番号（1〜36）。内部の進行管理は従来どおりステージ内1〜12 */
     function curGlobalFloor(){ return globalFloor(runStage(), G.floor||1); }
-    function bestReachText(){
-      if (!REC.bestTotal) return '―';
-      if (REC.bestTotal>=36) return '全36フロア踏破（完全クリア）';
-      var gf = REC.bestTotal+1; /* 踏破した次のフロア＝到達したフロア（通し番号） */
+    /* ===== モード（通常／ハード） =====
+       ハードは完全クリアした人だけがタイトルで選べる。進行中ランのモードは
+       RUN.mode に保存され、途中で切り替えることはできない。テストモードは
+       原則通常扱いだが、ハードボス戦テスト（testHard）だけは補正・AI・開示・
+       フ=カミ編成をハード本番どおりにする（記録・ランには触れない）。 */
+    function isHardMode(m){ return m === 'hard'; }
+    function hardUnlocked(){
+      return REC.fullClears > 0 || REC.hardFullClears > 0 || REC.bestTotal >= 36 || REC.hardBestTotal >= 36
+        || (REC.history || []).some(function(h){ return h && h.result === 'clear'; });
+    }
+    function isHardRun(){
+      if (typeof G !== 'undefined' && G && G.testStage && G.testMode === 'boss' && G.testHard) return true;
+      return !!(typeof RUN !== 'undefined' && RUN && RUN.mode === 'hard' && !(typeof G !== 'undefined' && G && G.testStage));
+    }
+    function currentRunMode(){ return isHardRun() ? 'hard' : 'normal'; }
+    function modeLabel(m){ return m === 'hard' ? 'ハード' : '通常'; }
+    function recBestTotal(mode){ return mode === 'hard' ? (REC.hardBestTotal || 0) : (REC.bestTotal || 0); }
+    function recFullClears(mode){ return mode === 'hard' ? (REC.hardFullClears || 0) : (REC.fullClears || 0); }
+    function recBestParty(mode){ return mode === 'hard' ? REC.hardBestParty : REC.bestParty; }
+    var TITLE_MODE_KEY = 'bf_title_mode_v1';
+    var selectedTitleMode = 'normal';
+    try{ if (storeGet(TITLE_MODE_KEY) === 'hard') selectedTitleMode = 'hard'; }catch(e){}
+    function setSelectedTitleMode(m){
+      selectedTitleMode = (m === 'hard' && hardUnlocked()) ? 'hard' : 'normal';
+      try{ storeSet(TITLE_MODE_KEY, selectedTitleMode); }catch(e){}
+      return selectedTitleMode;
+    }
+    function bestReachText(mode){
+      var bt = recBestTotal(mode);
+      if (!bt) return '―';
+      if (bt>=36) return '全36フロア踏破（完全クリア）';
+      var gf = bt+1; /* 踏破した次のフロア＝到達したフロア（通し番号） */
       var s = Math.floor((gf-1)/12)+1;
       return 'ステージ'+s+'・'+gf+'Fまで';
     }
@@ -4740,7 +4982,8 @@
     function updateBestRecords(){
       if (G.testStage) return; /* テスト中は記録（最高到達等）を一切更新しない */
       var tp = totalProgress();
-      if (tp > REC.bestTotal) REC.bestTotal = tp;
+      if (isHardRun()){ if (tp > REC.hardBestTotal) REC.hardBestTotal = tp; }
+      else if (tp > REC.bestTotal) REC.bestTotal = tp;
       if (runStage() > REC.bestStage) REC.bestStage = runStage();
       if ((RUN.wins||0) > REC.best) REC.best = RUN.wins;
     }
@@ -4777,7 +5020,7 @@
       var maxNo = REC.history.length ? REC.history[REC.history.length-1].no : 0;
       REC.runs = Math.max(Math.floor(Number(REC.runs) || 0), maxNo) + 1;
       REC.history.forEach(function(h){ if (h.result === 'playing') h.result = 'quit'; }); /* 前の挑戦が未終了のまま残っていたら中断として閉じる */
-      entry = {no:REC.runs, floor:currentRunReachedFloor(floor), result:'playing', at:Date.now()};
+      entry = {no:REC.runs, floor:currentRunReachedFloor(floor), result:'playing', at:Date.now(), mode:currentRunMode()};
       REC.history.push(entry);
       if (REC.history.length > HISTORY_LIMIT) REC.history = REC.history.slice(-HISTORY_LIMIT);
       RUN.historyNo = entry.no;
@@ -4850,6 +5093,7 @@
       return out.length ? out : null;
     }
     REC.bestParty = normalizePartyIds(REC.bestParty); /* 旧記録・壊れた値は null に落とす */
+    REC.hardBestParty = normalizePartyIds(REC.hardBestParty);
     /* ラン終了時に呼ぶ：このランが最高到達を更新していれば、その時点の
        最終パーティ（手持ち3匹）を REC.bestParty に記録する。
        判定はラン開始時点の最高踏破数 RUN.bestBefore との比較で行う
@@ -4863,15 +5107,16 @@
       if (G.testStage) return; /* テストモードの結果は記録しない */
       updateBestRecords();
       var tp = totalProgress();
-      var before = (RUN && typeof RUN.bestBefore === 'number') ? RUN.bestBefore : REC.bestTotal;
+      var mode = currentRunMode();
+      var before = (RUN && typeof RUN.bestBefore === 'number') ? RUN.bestBefore : recBestTotal(mode);
       var isNewBest = tp > before;
-      var fillsMissing = !REC.bestParty && tp >= REC.bestTotal && (tp > 0 || finished);
+      var fillsMissing = !recBestParty(mode) && tp >= recBestTotal(mode) && (tp > 0 || finished);
       if (!isNewBest && !fillsMissing) return;
       var ids = null;
       if (G.team && G.team.length === 3) ids = G.team.map(function(b){ return b && b.sp ? b.sp.id : null; });
       else if (RUN && Array.isArray(RUN.team) && RUN.team.length === 3) ids = RUN.team.map(function(sv){ return sv ? sv.id : null; });
       ids = normalizePartyIds(ids);
-      if (ids && ids.length === 3) REC.bestParty = ids;
+      if (ids && ids.length === 3){ if (mode === 'hard') REC.hardBestParty = ids; else REC.bestParty = ids; }
     }
 
     var SUPABASE_URL = 'https://eeonqwmjaalzmmxcoszu.supabase.co';
@@ -4899,6 +5144,7 @@
     if (storeGet(RANKING_EPOCH_KEY) !== RANKING_EPOCH){
       REC.clears = 0; REC.best = 0; REC.runs = 0; REC.fullClears = 0;
       REC.bestStage = 1; REC.bestTotal = 0; REC.bestParty = null; REC.history = [];
+      REC.hardBestTotal = 0; REC.hardFullClears = 0; REC.hardBestParty = null;
       try{ storeSet(REC_KEY, JSON.stringify(REC)); }catch(e){}
       CLIENT_ID = (window.crypto && typeof crypto.randomUUID === 'function')
         ? crypto.randomUUID()
@@ -4908,12 +5154,34 @@
     }
     /* 最高到達フロア（通し番号1〜36）。REC.bestTotal は踏破したフロア数なので、
        到達したフロアはその次（完全クリア時は36）。既存の最高到達表記と揃える */
-    function onlineBestFloor(){
-      if (REC.bestTotal >= 36) return 36;
-      return Math.max(1, Math.min(36, (REC.bestTotal || 0) + 1));
+    function onlineBestFloor(mode){
+      var bt = recBestTotal(mode);
+      if (bt >= 36) return 36;
+      return Math.max(1, Math.min(36, bt + 1));
     }
-    function hasRankingRecord(){ return !!((REC.history && REC.history.length) || REC.bestTotal > 0 || REC.fullClears > 0); }
-    function hasOnlineRecord(){ return !!(hasNickname() && hasRankingRecord()); }
+    function hasRankingRecord(mode){
+      var m = mode === 'hard' ? 'hard' : 'normal';
+      var hasHistory = (REC.history || []).some(function(h){ return (h.mode === 'hard' ? 'hard' : 'normal') === m; });
+      return !!(hasHistory || recBestTotal(m) > 0 || recFullClears(m) > 0);
+    }
+    function hasOnlineRecord(mode){ return !!(hasNickname() && hasRankingRecord(mode)); }
+    /* ランキングのモード分離：通常とハードは別行で送信する。
+       ハード行は client_id に '-hard' を付け、attempts 列に 1 を入れて判別する
+       （通常行は attempts=0。個人の挑戦回数自体は従来どおり送らない）。
+       一覧取得では attempts で絞り込むため、client_id を公開せずに分けられる。 */
+    var rankingMode = 'normal';
+    function rankingModeFilter(mode){
+      return mode === 'hard' ? '&attempts=eq.1' : '&or=' + encodeURIComponent('(attempts.eq.0,attempts.is.null)');
+    }
+    function syncRankingTabs(){
+      var bn = $('btn-rank-normal'), bh = $('btn-rank-hard');
+      if (bn){ bn.classList.toggle('selected', rankingMode !== 'hard'); bn.setAttribute('aria-pressed', rankingMode !== 'hard' ? 'true' : 'false'); }
+      if (bh){ bh.classList.toggle('selected', rankingMode === 'hard'); bh.setAttribute('aria-pressed', rankingMode === 'hard' ? 'true' : 'false'); }
+      var note = $('ranking-note');
+      if (note) note.innerHTML = rankingMode === 'hard'
+        ? '<span class="nw">ハードモードの</span><span class="nw">ランキングです</span>。<span class="nw">通常モードの記録とは</span><span class="nw">分けて集計されます</span>。' + (hardUnlocked() ? '' : '<span class="nw">ハードモードは</span><span class="nw">完全クリアすると</span><span class="nw">解禁されます</span>。')
+        : '<span class="nw">通常モードの</span><span class="nw">ランキングです</span>。<span class="nw">ハードモードの記録とは</span><span class="nw">分けて集計されます</span>。<span class="nw">ニックネーム・最高到達・</span><span class="nw">完全クリア回数と、</span><span class="nw">最高到達時の</span><span class="nw">最終パーティが</span><span class="nw">オンラインランキングに送信されます</span>。';
+    }
     function rankReachText(bestFloor, clears){
       var gf = Math.max(1, Math.min(36, Math.floor(bestFloor) || 1));
       if (gf >= 36 && clears > 0) return '全36フロア踏破（完全クリア）';
@@ -4928,7 +5196,8 @@
       var o = {}; for (var k in opts) o[k] = opts[k]; o.signal = ctrl.signal;
       return fetch(url, o).then(function(r){ clearTimeout(timer); return r; }, function(e){ clearTimeout(timer); throw e; });
     }
-    var _syncTimer = null, _syncPromise = null, _syncPayloadSig = '', _syncedSig = '';
+    var _syncTimer = null;
+    var _syncState = { normal:{promise:null, sig:'', synced:''}, hard:{promise:null, sig:'', synced:''} };
     var _partyColumnMissing = false; /* party 列が無い環境を一度検知したら、以後は party 無しで送る（再読み込みで再判定） */
     function postRankingPayload(payload){
       return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings', {
@@ -4942,24 +5211,25 @@
         body: JSON.stringify(payload)
       });
     }
-    function syncOnlineRanking(force){
+    function syncOnlineRanking(force, mode){
+      var m = mode === 'hard' ? 'hard' : 'normal';
       if (G.testStage) return Promise.resolve(false); /* テストモードの結果は送信しない */
-      if (!hasOnlineRecord()) return Promise.resolve(false); /* ニックネーム未登録・未挑戦なら送らない */
+      if (!hasOnlineRecord(m)) return Promise.resolve(false); /* ニックネーム未登録・そのモード未挑戦なら送らない */
       var payload = {
-        client_id: CLIENT_ID,
+        client_id: m === 'hard' ? CLIENT_ID + '-hard' : CLIENT_ID,
         name: PLAYER_NAME.slice(0, 12),
-        best_floor: onlineBestFloor(),
-        clears: Math.max(0, Math.floor(REC.fullClears) || 0),
-        attempts: 0, /* 既存列との互換用。個人の挑戦回数はランキングへ送らない */
+        best_floor: onlineBestFloor(m),
+        clears: Math.max(0, Math.floor(recFullClears(m)) || 0),
+        attempts: m === 'hard' ? 1 : 0, /* モード判別用（1=ハード／0=通常）。挑戦回数自体は送らない */
         updated_at: new Date().toISOString()
       };
-      /* 最高到達時の最終パーティ（種ID配列のJSON文字列）。未記録なら party 自体を
-         送らない（サーバー側に既にある party を消さないため） */
-      var partyStr = REC.bestParty ? JSON.stringify(REC.bestParty) : '';
-      var sig = [payload.client_id, payload.name, payload.best_floor, payload.clears, partyStr].join('|');
-      if (_syncPromise && _syncPayloadSig === sig) return _syncPromise;
-      if (!force && _syncedSig === sig) return Promise.resolve(true);
-      _syncPayloadSig = sig;
+      var party = recBestParty(m);
+      var partyStr = party ? JSON.stringify(party) : '';
+      var sig = [payload.client_id, payload.name, payload.best_floor, payload.clears, payload.attempts, partyStr].join('|');
+      var st = _syncState[m];
+      if (st.promise && st.sig === sig) return st.promise;
+      if (!force && st.synced === sig) return Promise.resolve(true);
+      st.sig = sig;
       var send = function(withParty){
         var body = {};
         for (var k in payload) body[k] = payload[k];
@@ -4967,40 +5237,35 @@
         return postRankingPayload(body);
       };
       var attempt = (partyStr && !_partyColumnMissing) ? send(true) : send(false);
-      _syncPromise = attempt.then(function(r){
-        if (r && r.ok){ _syncPromise = null; _syncedSig = sig; return true; }
+      st.promise = attempt.then(function(r){
+        if (r && r.ok){ st.promise = null; st.synced = sig; return true; }
         if (partyStr && !_partyColumnMissing){
-          /* party付き送信がサーバーに拒否されたら party 無しで再送する。
-             400（PostgRESTの未知列エラー）のときだけ party 列が無いと確定し、
-             以後は party 無しで送る（再読み込みで再判定） */
           if (r && r.status === 400) _partyColumnMissing = true;
           return send(false).then(function(r2){
-            _syncPromise = null;
-            if (r2 && r2.ok){ _syncedSig = sig; return true; }
+            st.promise = null;
+            if (r2 && r2.ok){ st.synced = sig; return true; }
             return false;
           });
         }
-        _syncPromise = null;
+        st.promise = null;
         return false;
       }).catch(function(){
-        /* 通信エラー時も、party付きだった場合は party 無しで一度だけ再送する
-           （列の有無は確定しないので _partyColumnMissing は立てない） */
         if (partyStr && !_partyColumnMissing){
           return send(false).then(function(r2){
-            _syncPromise = null;
-            if (r2 && r2.ok){ _syncedSig = sig; return true; }
+            st.promise = null;
+            if (r2 && r2.ok){ st.synced = sig; return true; }
             return false;
-          }).catch(function(){ _syncPromise = null; return false; });
+          }).catch(function(){ st.promise = null; return false; });
         }
-        _syncPromise = null;
+        st.promise = null;
         return false;
       }); /* 失敗しても止めない */
-      return _syncPromise;
+      return st.promise;
     }
     function scheduleOnlineRankingSync(){
       if (typeof SUPABASE_URL === 'undefined') return;
       if (_syncTimer) clearTimeout(_syncTimer);
-      _syncTimer = setTimeout(function(){ _syncTimer = null; syncOnlineRanking(false); }, 800);
+      _syncTimer = setTimeout(function(){ _syncTimer = null; syncOnlineRanking(false, 'normal'); syncOnlineRanking(false, 'hard'); }, 800); /* 変わっていないモードは署名判定で送らない */
     }
     function savePlayerName(){
       var inp = $('profile-name-input');
@@ -5014,8 +5279,8 @@
       }
       PLAYER_NAME = v;
       try{ storeSet(NAME_KEY, v); }catch(e){}
-      refreshTitle(); renderRanking();
-      syncOnlineRanking(false); /* 既存の記録があれば新しいニックネームで上書き送信する */
+      refreshTitle(); renderRanking(rankingMode);
+      syncOnlineRanking(false, 'normal'); syncOnlineRanking(false, 'hard'); /* 既存の記録があれば新しいニックネームで上書き送信する（通常・ハード両方） */
       if (nicknameGate){
         nicknameGate = false;
         refreshTitle();
@@ -5030,9 +5295,10 @@
       var msg = $('profile-msg'); if (msg) msg.textContent = '';
       showScreen('profile');
     }
-    function localRankingRow(){
-      var has = hasRankingRecord();
-      return {name:playerDisplayName(), clears:REC.fullClears, best:has ? onlineBestFloor() : 0, party:REC.bestParty, me:true};
+    function localRankingRow(mode){
+      var m = mode === 'hard' ? 'hard' : 'normal';
+      var has = hasRankingRecord(m);
+      return {name:playerDisplayName(), clears:recFullClears(m), best:has ? onlineBestFloor(m) : 0, party:recBestParty(m), me:true, mode:m};
     }
     /* 個人の挑戦記録表示。ランキング行とは別に、端末内の履歴だけを新しい順に出す */
     function renderPersonalHistory(){
@@ -5055,7 +5321,7 @@
           if (!isNaN(d.getTime())) date = d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate();
         }
         return '<div class="ph-row"><span class="ph-no">第' + h.no + '回</span>'
-          + '<span class="ph-main"><span class="ph-reach">' + reach + '</span>'
+          + '<span class="ph-main"><span class="ph-reach">' + reach + (h.mode === 'hard' ? ' <span class="ph-mode">ハード</span>' : '') + '</span>'
           + (date ? '<span class="ph-date">' + date + '</span>' : '') + '</span>'
           + '<span class="ph-result ' + h.result + '">' + (labels[h.result] || '中断') + '</span></div>';
       }).join('') + '</div>';
@@ -5082,7 +5348,7 @@
         var rankNo = r.rankUnknown ? '―' : (r.rankNo || (i + 1));
         return (r.dividerBefore ? '<div class="rank-divider">あなたの記録</div>' : '')
           + '<div class="panel rank-row' + (r.me ? ' me' : '') + '">'
-          + '<div class="rank-top"><span class="rank-no mono">' + rankNo + '</span><span class="rank-main"><span class="rank-name">' + escapeHtml(r.name) + '</span><span class="rank-sub"><span class="nw">完全クリア ' + r.clears + '回</span> ／ <span class="nw">最高到達 ' + bestTxt + '</span></span></span>' + (r.me ? '<span class="rank-you">あなた</span>' : '') + '</div>'
+          + '<div class="rank-top"><span class="rank-no mono">' + rankNo + '</span><span class="rank-main"><span class="rank-name">' + escapeHtml(r.name) + (rankingMode === 'hard' ? ' <span class="hard-badge">ハード</span>' : '') + '</span><span class="rank-sub"><span class="nw">完全クリア ' + r.clears + '回</span> ／ <span class="nw">最高到達 ' + bestTxt + '</span></span></span>' + (r.me ? '<span class="rank-you">あなた</span>' : '') + '</div>'
           + rankPartyHTML(r.party)
           + '</div>';
       }).join('');
@@ -5117,11 +5383,13 @@
        その最高記録も上位にあるため、名前の重複を除けばよい）。
        上位50人の外でも自分の行を出すために使う。
        取得に失敗したら null（順位は「―」表示のまま、行自体は出す） */
-    function fetchMyRankingRank(best, clears){
-      if (typeof best !== 'number') best = onlineBestFloor();
-      if (typeof clears !== 'number') clears = Math.max(0, Math.floor(REC.fullClears) || 0);
+    function fetchMyRankingRank(best, clears, mode){
+      var m = mode === 'hard' ? 'hard' : 'normal';
+      if (typeof best !== 'number') best = onlineBestFloor(m);
+      if (typeof clears !== 'number') clears = Math.max(0, Math.floor(recFullClears(m)) || 0);
       var or = '(best_floor.gt.' + best + ',and(best_floor.eq.' + best + ',clears.gt.' + clears + '))';
-      return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=name&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + '&or=' + encodeURIComponent(or) + '&limit=1000', {
+      /* モード判定は attempts を取得して端末側で絞る（or 条件を重ねないため） */
+      return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=name,attempts&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + '&or=' + encodeURIComponent(or) + '&limit=1000', {
         method: 'GET',
         headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
       }).then(function(r){
@@ -5130,6 +5398,7 @@
       }).then(function(data){
         if (!Array.isArray(data)) return null;
         var seen = {}, count = 0;
+        data = data.filter(function(r){ return m === 'hard' ? (r && r.attempts === 1) : !(r && r.attempts === 1); });
         data.forEach(function(r, i){
           var nm = String((r && r.name) || '').replace(/^\s+|\s+$/g, '');
           var key = nm ? nm : ('__unnamed_' + i);
@@ -5143,8 +5412,10 @@
       showScreen('history');
     }
     function setRankingStatus(html){ var el = $('ranking-status'); if (el) el.innerHTML = html || ''; }
-    function renderRanking(){
-      renderRankingRows([localRankingRow()]);
+    function renderRanking(mode){
+      if (mode === 'hard' || mode === 'normal') rankingMode = mode;
+      syncRankingTabs();
+      renderRankingRows([localRankingRow(rankingMode)]);
       renderPersonalHistory();
     }
     var _rankingSeq = 0;
@@ -5154,8 +5425,11 @@
       btn.innerHTML = loading ? '🔄 更新中…' : '🔄 更新';
     }
     /* refresh＝更新ボタンからの再取得。今の表示を残したまま取り直す */
-    function openRanking(refresh){
-      if (!refresh) renderRanking();
+    function openRanking(refresh, mode){
+      if (mode === 'hard' || mode === 'normal') rankingMode = mode;
+      var modeAtOpen = rankingMode;
+      syncRankingTabs();
+      if (!refresh) renderRanking(modeAtOpen);
       setRankingStatus(refresh
         ? '<span class="nw">ランキングを</span><span class="nw">更新しています…</span>'
         : '<span class="nw">みんなのランキングを</span><span class="nw">読み込んでいます…</span>');
@@ -5164,30 +5438,31 @@
       var seq = ++_rankingSeq;
       /* 一覧取得：party 列がまだ無い環境では party 付き取得が失敗するので、
          その場合は party 無しで取り直して従来表示にフォールバックする */
-      var fetchRankingList = function(withParty){
+      var fetchRankingList = function(withParty, withMode){
         /* client_id は取得しない（他プレイヤーの記録上書きキーになるため一覧に含めない）。
            接続テスト行の除外はサーバー側フィルタで行い、自分の行はニックネームの一致で判定する。
            同名の記録を最高記録だけに寄せたうえで上位50人を表示するため、多めに取得する */
-        var cols = withParty ? 'name,best_floor,clears,party' : 'name,best_floor,clears';
-        return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=' + cols + '&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + '&order=best_floor.desc,clears.desc,updated_at.desc&limit=500', {
+        var cols = (withParty ? 'name,best_floor,clears,party' : 'name,best_floor,clears') + (withMode ? ',attempts' : '');
+        return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=' + cols + '&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + (withMode ? rankingModeFilter(modeAtOpen) : '') + '&order=best_floor.desc,clears.desc,updated_at.desc&limit=500', {
           method: 'GET',
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
         }).then(function(r){
           if (r && r.ok) return r.json();
           if (withParty){
             if (r && r.status === 400) _partyColumnMissing = true; /* party 列が無いと確定したら以後の送信・取得は party 無しで行う（再読み込みで再判定） */
-            return fetchRankingList(false);
+            return fetchRankingList(false, withMode);
           }
+          if (withMode) return fetchRankingList(false, false); /* attempts 列が無い環境ではモード分離なしで表示する */
           throw new Error('ranking fetch failed');
         });
       };
       /* 自分の最新記録を送ってから一覧を取得する（送信に失敗しても取得は試みる） */
-      syncOnlineRanking(true).then(function(){
-        return fetchRankingList(!_partyColumnMissing);
+      syncOnlineRanking(true, modeAtOpen).then(function(){
+        return fetchRankingList(!_partyColumnMissing, true);
       }).then(function(data){
         if (seq !== _rankingSeq) return;
         var rows = (Array.isArray(data) ? data : [])
-          .filter(function(r){ return !!r; })
+          .filter(function(r){ return !!r && (typeof r.attempts !== 'number' || (modeAtOpen === 'hard' ? r.attempts === 1 : r.attempts !== 1)); })
           .map(function(r){
             return {
               name: String(r.name || '（未登録）').slice(0, 12),
@@ -5201,7 +5476,7 @@
         /* 自分の記録も候補に入れてから同名を寄せる。送信が追いついていない場合でも、
            この端末の記録が同名の中で最高ならそれを表示し、最終パーティも
            この端末のものを使う（party 列が無い環境でも自分のパーティは表示できる） */
-        if (hasNickname() && hasRankingRecord()) rows.push(localRankingRow());
+        if (hasNickname() && hasRankingRecord(modeAtOpen)) rows.push(localRankingRow(modeAtOpen));
         rows = dedupeRankingRows(rows);
         rows.sort(function(a, b){ return (b.best - a.best) || (b.clears - a.clears); });
         /* 同名の最高記録の行を自分の行として扱う（別端末の同名記録の方が上でも、
@@ -5218,10 +5493,12 @@
         }
         rows = rows.slice(0, 50);
         if (!rows.length){
-          renderRanking();
-          setRankingStatus(hasNickname()
+          renderRanking(modeAtOpen);
+          setRankingStatus(modeAtOpen === 'hard'
+            ? '<span class="nw">まだハードモードの</span><span class="nw">記録がありません。</span>' + (hardUnlocked() ? '<span class="nw">ハードで塔に挑戦すると、</span><span class="nw">ここに記録が載ります。</span>' : '<span class="nw">完全クリアすると</span><span class="nw">ハードモードが解禁されます。</span>')
+            : (hasNickname()
             ? '<span class="nw">まだみんなの記録がありません。</span><span class="nw">塔に挑戦すると、</span><span class="nw">ここに記録が載ります。</span>'
-            : '<span class="nw">まだみんなの記録がありません。</span><span class="nw">ニックネームを登録して</span><span class="nw">塔に挑戦すると、</span><span class="nw">ここに記録が載ります。</span>');
+            : '<span class="nw">まだみんなの記録がありません。</span><span class="nw">ニックネームを登録して</span><span class="nw">塔に挑戦すると、</span><span class="nw">ここに記録が載ります。</span>'));
           setRankingRefreshLoading(false);
           return;
         }
@@ -5238,7 +5515,7 @@
           myRow.rankUnknown = true;
           rows.push(myRow);
           finishRanking();
-          fetchMyRankingRank(myRow.best, myRow.clears).then(function(rank){
+          fetchMyRankingRank(myRow.best, myRow.clears, modeAtOpen).then(function(rank){
             if (seq !== _rankingSeq || !rank) return;
             myRow.rankNo = rank;
             myRow.rankUnknown = false;
@@ -5246,14 +5523,14 @@
           });
           return;
         }
-        if (!myRow && hasRankingRecord()){
+        if (!myRow && hasRankingRecord(modeAtOpen)){
           /* ニックネーム未登録でも、自分の記録は下に出す（順位は後から取得して差し替える） */
-          var mine = localRankingRow();
+          var mine = localRankingRow(modeAtOpen);
           mine.dividerBefore = true;
           mine.rankUnknown = true;
           rows.push(mine);
           finishRanking();
-          fetchMyRankingRank().then(function(rank){
+          fetchMyRankingRank(undefined, undefined, modeAtOpen).then(function(rank){
             if (seq !== _rankingSeq || !rank) return;
             mine.rankNo = rank;
             mine.rankUnknown = false;
@@ -5264,7 +5541,7 @@
         finishRanking();
       }).catch(function(){
         if (seq !== _rankingSeq) return;
-        renderRanking(); /* 通信失敗時はこの端末の記録だけを表示する */
+        renderRanking(modeAtOpen); /* 通信失敗時はこの端末の記録だけを表示する */
         setRankingStatus('<span class="nw">通信できないため、</span><span class="nw">この端末の記録だけを</span><span class="nw">表示しています。</span>');
         setRankingRefreshLoading(false);
       });
@@ -5275,6 +5552,13 @@
        id は未読判定用：同じ日に複数回公開する場合は '2026-12-11-2' のように
        末尾へ連番を付けて、直前の id と重ならないようにすること。 */
     var UPDATE_HISTORY = [
+      { id: '2026-12-14', date: '2026年12月14日', items: [
+        '完全クリアした人向けに、ハードモードを追加しました',
+        'ハードモードではプレイヤー補正がなく、敵が技を賢く選び、相手の手持ち情報も少なくなります',
+        'ハードモードのボスの強さと技を、ステージが進むほど厳しくなるよう調整しました',
+        'ハードモードの記録とランキングは、通常モードと分けて集計されます',
+        'ランキング画面に更新ボタンを追加しました'
+      ] },
       { id: '2026-12-13', date: '2026年12月13日', items: [
         '技の巻物で書き換わる技が、タイプを問わず、そのモンスターの適性に合う（こうげき型は物理技、とくこう型は特殊技）、まだ覚えていない攻撃技になりました',
         'ランキングで、同じニックネームの記録は最高記録だけが表示されるようになりました'
@@ -5493,7 +5777,8 @@
       var buildsHtml;
       if (isGod){
         buildsHtml = '<div class="panel dx-build"><div class="dx-build-head"><span class="dx-build-lab">カミノワザ（特別技）</span></div><div class="moves-chips">'+moveChips(['カミノサバキ','カミノミチビキ'])+'</div>'
-          + '<p style="margin:8px 2px 0;font-size:.82rem;line-height:1.7;color:var(--ink-dim);">残りの2つは通常技で、全技の中からランダムに<span class="nw">選ばれます</span>（ステージ1は威力60以下、ステージ2は威力100以下、ステージ3は全技。変化技・回復技も<span class="nw">含みます</span>）。登場時に<span class="nw">表示されます</span>。カミノワザは<span class="nw">続けて出せず</span>、登場した最初のターンも<span class="nw">使いません</span>。</p></div>';
+          + '<p style="margin:8px 2px 0;font-size:.82rem;line-height:1.7;color:var(--ink-dim);">残りの2つは通常技で、全技の中からランダムに<span class="nw">選ばれます</span>（ステージ1は威力60以下、ステージ2は威力100以下、ステージ3は全技。変化技・回復技も<span class="nw">含みます</span>）。登場時に<span class="nw">表示されます</span>。カミノワザは<span class="nw">続けて出せず</span>、登場した最初のターンも<span class="nw">使いません</span>。</p>'
+          + '<p style="margin:8px 2px 0;font-size:.82rem;line-height:1.7;color:var(--ink-dim);">上の種族値は<span class="nw">通常モード</span>と<span class="nw">ハードのステージ1</span>の値です（<span class="nw">合計600</span>）。<b>ハードのステージ2では</b><span class="nw">HP99・攻撃136・防御95・</span><span class="nw">特攻136・特防104・すばやさ60</span>（<span class="nw">合計630</span>）、<b>ハードのステージ3では</b><span class="nw">HP105・攻撃142・防御101・</span><span class="nw">特攻142・特防110・すばやさ95</span>（<span class="nw">合計695</span>）になります。通常技の厳選も<span class="nw">ステージが進むほど</span><span class="nw">強くなります</span>。</p></div>';
       } else {
         var unionAll = [];
         [1, 2, 3, 4, 5, 6].forEach(function(lv){
@@ -5529,11 +5814,11 @@
       showScreen('dexdetail');
     }
 
-    function defaultRUN(){ return {active:false, wins:0, attempts:0, nodes:[], edges:{}, taken:[], team:null, done:false, stage:1, teamChoicePending:false, s1Foes:null, pendingSwap:null, pendingNode:null, swapCount:0, sbStage:true, sb4:true, evResolved:null, bestBefore:0, historyNo:0}; } /* historyNo＝個人の挑戦記録の番号（1戦目開始前は0）。bestBefore＝ラン開始時点の最高踏破数。ラン終了時に最高到達を更新したか判定し、更新していれば最終パーティを記録する */
+    function defaultRUN(){ return {mode:'normal', active:false, wins:0, attempts:0, nodes:[], edges:{}, taken:[], team:null, done:false, stage:1, teamChoicePending:false, s1Foes:null, pendingSwap:null, pendingNode:null, swapCount:0, sbStage:true, sb4:true, evResolved:null, bestBefore:0, historyNo:0}; } /* historyNo＝個人の挑戦記録の番号（1戦目開始前は0）。bestBefore＝ラン開始時点の最高踏破数。ラン終了時に最高到達を更新したか判定し、更新していれば最終パーティを記録する */
     function runStage(){ if (G && G.testStage) return G.testStage; /* ボス戦テスト中は選んだステージとして扱う（敵構成・AI・開示・演出が本番のボス戦と揃う） */ var s = RUN && RUN.stage; return (s===2||s===3) ? s : 1; }
     var RUN = defaultRUN();
     try{ var _run = JSON.parse(storeGet(RUN_KEY)||'null');
-      if (_run && Array.isArray(_run.nodes) && _run.nodes.length){ RUN = {active:!!_run.active, wins:_run.wins||0, attempts:_run.attempts||0, nodes:_run.nodes, edges:_run.edges||{}, taken:Array.isArray(_run.taken)?_run.taken:[], team:Array.isArray(_run.team)?_run.team:null, done:!!_run.done, stage:(_run.stage===2||_run.stage===3)?_run.stage:1, teamChoicePending:!!_run.teamChoicePending, s1Foes:(Array.isArray(_run.s1Foes)&&_run.s1Foes.length===3)?_run.s1Foes:null, pendingSwap:Array.isArray(_run.pendingSwap)?_run.pendingSwap:null, pendingNode:_run.pendingNode||null, swapCount:(typeof _run.swapCount==='number' && _run.swapCount>0) ? Math.floor(_run.swapCount) : 0, sbStage:!!_run.sbStage, swapBonusTotal:(typeof _run.swapBonusTotal==='number' && _run.swapBonusTotal>0) ? Math.floor(_run.swapBonusTotal) : null, sb4:!!_run.sb4, evResolved:(_run.evResolved && _run.evResolved.node) ? _run.evResolved : null, bestBefore:(typeof _run.bestBefore==='number' && _run.bestBefore>=0) ? Math.floor(_run.bestBefore) : REC.bestTotal, historyNo:(typeof _run.historyNo==='number' && _run.historyNo>0) ? Math.floor(_run.historyNo) : 0}; /* bestBefore が無い旧セーブは現在の最高踏破数を基準にする（進行中ランが既に更新済みでも、そこから先へ進んだ分だけを更新とみなす） */ /* swapBonusTotal／sbonus は旧・交換ボーナス（廃止）の移行用にだけ読む：sbStage が無いセーブは restoreTeam で旧ボーナス分を取り除き、プレイヤー補正制へ移行する。sb4 が無いセーブは交換ボーナスが6ステータス対象だった旧仕様 → HP・すばやさ分も取り除く。swapCount（ラン中の累積交換回数）は旧セーブには無いので 0 から数える */
+      if (_run && Array.isArray(_run.nodes) && _run.nodes.length){ RUN = {mode:(_run.mode==='hard' ? 'hard' : 'normal'), active:!!_run.active, wins:_run.wins||0, attempts:_run.attempts||0, nodes:_run.nodes, edges:_run.edges||{}, taken:Array.isArray(_run.taken)?_run.taken:[], team:Array.isArray(_run.team)?_run.team:null, done:!!_run.done, stage:(_run.stage===2||_run.stage===3)?_run.stage:1, teamChoicePending:!!_run.teamChoicePending, s1Foes:(Array.isArray(_run.s1Foes)&&_run.s1Foes.length===3)?_run.s1Foes:null, pendingSwap:Array.isArray(_run.pendingSwap)?_run.pendingSwap:null, pendingNode:_run.pendingNode||null, swapCount:(typeof _run.swapCount==='number' && _run.swapCount>0) ? Math.floor(_run.swapCount) : 0, sbStage:!!_run.sbStage, swapBonusTotal:(typeof _run.swapBonusTotal==='number' && _run.swapBonusTotal>0) ? Math.floor(_run.swapBonusTotal) : null, sb4:!!_run.sb4, evResolved:(_run.evResolved && _run.evResolved.node) ? _run.evResolved : null, bestBefore:(typeof _run.bestBefore==='number' && _run.bestBefore>=0) ? Math.floor(_run.bestBefore) : recBestTotal(_run.mode==='hard' ? 'hard' : 'normal'), historyNo:(typeof _run.historyNo==='number' && _run.historyNo>0) ? Math.floor(_run.historyNo) : 0}; /* bestBefore が無い旧セーブは現在の最高踏破数を基準にする（進行中ランが既に更新済みでも、そこから先へ進んだ分だけを更新とみなす） */ /* swapBonusTotal／sbonus は旧・交換ボーナス（廃止）の移行用にだけ読む：sbStage が無いセーブは restoreTeam で旧ボーナス分を取り除き、プレイヤー補正制へ移行する。sb4 が無いセーブは交換ボーナスが6ステータス対象だった旧仕様 → HP・すばやさ分も取り除く。swapCount（ラン中の累積交換回数）は旧セーブには無いので 0 から数える */
         /* 旧セーブ互換：廃止した交換所マスは通常バトルに振り替える */
         RUN.nodes.forEach(function(n){ if (n.type==='exchange') n.type='normal'; });
       }
@@ -5719,22 +6004,27 @@
       var last = RUN.taken[RUN.taken.length-1];
       return (RUN.edges[last]||[]).map(function(id){ return nodeById(id); }).filter(Boolean);
     }
-    function startNewRun(){
+    function startNewRun(mode){
       if (G.testStage) exitTestMode(); /* テスト用RUNを捨てて進行中ランを戻してから、新規ランで上書きする */
-      G.testStage = 0; G.testMode = null; _testStash = null;
+      /* モード決定：明示指定があればそれ、無ければ直前のランのモードを引き継ぐ。
+         ハードは完全クリア済みの場合だけ有効（未解禁なら通常に落とす） */
+      var runMode = (mode==='hard' || mode==='normal') ? mode : ((RUN && RUN.mode==='hard') ? 'hard' : 'normal');
+      if (runMode==='hard' && !hardUnlocked()) runMode = 'normal';
+      setSelectedTitleMode(runMode);
+      G.testStage = 0; G.testMode = null; G.testHard = false; _testStash = null;
       if (RUN && RUN.done) finishRunHistory('clear', 36);
       else if (RUN && RUN.active) finishRunHistory('quit'); /* 進行中の挑戦を上書きする場合は中断として閉じる（1戦目前なら記録しない） */
       clearSession(); /* 前ランのセッション保存（戦況など）を消してから始める */
       /* 挑戦回数はここでは数えない。レンタル選択を終えて1戦目が始まった時点で数える */
       var m = genMap(1);
-      RUN = {active:true, wins:0, attempts:0, nodes:m.nodes, edges:m.edges, taken:[], team:null, done:false, stage:1, teamChoicePending:false, s1Foes:null, pendingSwap:null, pendingNode:null, swapCount:0, sbStage:true, sb4:true, evResolved:null, bestBefore:REC.bestTotal, historyNo:0};
+      RUN = {mode:runMode, active:true, wins:0, attempts:0, nodes:m.nodes, edges:m.edges, taken:[], team:null, done:false, stage:1, teamChoicePending:false, s1Foes:null, pendingSwap:null, pendingNode:null, swapCount:0, sbStage:true, sb4:true, evResolved:null, bestBefore:recBestTotal(runMode), historyNo:0};
       G.team=[]; G.selectedNode=null; G.currentNode=null; G.isBoss=false; G.finalBattle=false;
       saveRun();
       openRental();
     }
     /* ---- 手持ちの保存／復元 ---- */
     function saveTeam(){
-      RUN.team = (G.team && G.team.length===3) ? G.team.map(function(b){ return {id:b.sp.id, build:(b.build||0), pat:(b.pat||0), ability:b.ability||null, item:b.item||null, moves:(b.moveSet? b.moveSet.map(function(s){ return s.name; }) : null), boost:(b.runBoost||null), sbonus:stageBonusOf(b), stats:{hp:b.stats.hp, atk:b.stats.atk, def:b.stats.def, spa:b.stats.spa, spd:b.stats.spd, spe:b.stats.spe}}; }) : null;
+      RUN.team = (G.team && G.team.length===3) ? G.team.map(function(b){ return {id:b.sp.id, build:(b.build||0), pat:(b.pat||0), ability:(originalAbility(b)||null), item:b.item||null, moves:(b.moveSet? b.moveSet.map(function(s){ return s.name; }) : null), boost:(b.runBoost||null), sbonus:stageBonusOf(b), stats:{hp:b.stats.hp, atk:b.stats.atk, def:b.stats.def, spa:b.stats.spa, spd:b.stats.spd, spe:b.stats.spe}}; }) : null;
       saveRun();
     }
     function restoreTeam(){
@@ -5812,12 +6102,14 @@
        通常・エリートはステージ1＝全員（3匹）、ステージ2＝1・2匹目まで、ステージ3＝全て不明。
        ボス戦だけ例外で従来どおり（ステージ1＝1・2匹目、ステージ2＝1匹目のみ、ステージ3＝全て不明）。
        表示は1・2・3匹目を常に出し、分からない所は「？」にする（交換画面の「次の相手」と
-       バトル画面の「相手の手持ち」ポップアップで共通）。マップには表示しない。
-       ボスの3匹目のフ=カミは常に対象外（常に不明）。 */
+       バトル画面の「相手の手持ち」ポップアップで共通）。このタイプ一覧はマップには表示しない。
+       ボスのフ=カミは常に対象外（タイプは登場まで不明）。ただし姿だけは、
+       タイプが変わる前の基本形でマップの頂上とボスマス詳細に見える（通常・ハード共通）。 */
     function previewFoeCount(isBoss){
       var st = runStage();
-      if (isBoss) return st===1 ? 2 : (st===2 ? 1 : 0);
-      return st===1 ? 3 : (st===2 ? 2 : 0);
+      var n = isBoss ? (st===1 ? 2 : (st===2 ? 1 : 0)) : (st===1 ? 3 : (st===2 ? 2 : 0));
+      if (isHardRun()) n = Math.max(0, n - 1); /* ハード：分かる範囲が1匹分狭い */
+      return n;
     }
     /* ステージ1・1Fの敵チームは、弱い種（tier1）から選んだ「異なる3種」で構成する（同種の重複は不可）。
        編成はランごとに決めて RUN.s1Foes（種ID×3）に保持する。
@@ -5854,7 +6146,7 @@
       }
       if (Array.isArray(node.foes) && node.foes.length){
         var cachedAll = node.foes.map(function(id){ return speciesById(id); });
-        var wantC = node.type==='boss' ? 2 : 3;
+        var wantC = node.type==='boss' ? bossRandomSlots(runStage()) : 3; /* ボスはランダム枠2体（3体目はフ=カミ） */
         var distinct = true;
         for (var ci=0; ci<cachedAll.length; ci++){
           if (!cachedAll[ci]) distinct = false;
@@ -5868,7 +6160,7 @@
         var n = effNumberFor(node.floor, node.type);
         var myIds = (G.team||[]).map(function(b){ return b.sp ? b.sp.id : null; }).filter(function(id){ return !!id; });
         var pool = shuffle(enemyPool(n)).filter(function(sp){ return myIds.indexOf(sp.id)<0; });
-        var want = node.type==='boss' ? 2 : 3;
+        var want = node.type==='boss' ? bossRandomSlots(runStage()) : 3;
         foes = [];
         for (var i=0;i<pool.length && foes.length<want;i++){
           if (foes.some(function(p){ return p.id===pool[i].id; })) continue;
@@ -5890,13 +6182,18 @@
     }
     function stageAiText(){
       var st = runStage(), f = G.floor||1;
+      if (isHardRun()){
+        if (st>=3) return '敵は約10%の確率でランダムな技を使い、それ以外は<span class="nw">評価して技を選びます</span>。<span class="nw">効果のない技は使いません</span>。';
+        if (st===2) return (f<=5 ? '敵は約40%の確率でランダムな技を使います。' : '敵は約15%の確率でランダムな技を使います。') + '<span class="nw">効果のない技は使いません</span>。';
+        return '敵は約70%の確率でランダムな技を使います（エリートも同じです）。<span class="nw">効果のない技は使いません</span>。';
+      }
       if (st>=3) return '敵は約20%の確率でランダムな技を使い、それ以外は<span class="nw">評価して技を選びます</span>。<span class="nw">効果のない技は使いません</span>。';
       if (st===2) return (f<=5 ? '敵は約60%の確率でランダムな技を使います。' : '敵は約30%の確率でランダムな技を使います。') + '<span class="nw">効果のない技は使いません</span>。';
       return '敵は約90%の確率でランダムな技を使います（エリートも同じです）。<span class="nw">効果のない技も含めて選びます</span>。';
     }
     function cqDesc(){
       var f = G.floor||1, st = runStage();
-      if (G.nodeType==='boss') return 'ステージ'+st+' 最終決戦 ― '+(st*12)+'F・ボス「腐神（フカミ）」。1・2体目はランダム編成、3体目はボス専用の切り札。'+(st===3 ? '敵は技を賢く選び、<span class="nw">効果のない技は使いません</span>。' : '敵は約50%の確率でランダムに技を使い、'+(st===1 ? '<span class="nw">効果のない技も含めて選びます</span>。' : '<span class="nw">効果のない技は使いません</span>。'))+(G.testStage ? (G.testMode==='stage3' ? 'これはステージ3テストです（記録には影響しません）。' : 'これはボス戦テストです（記録には影響しません）。') : (st<3 ? '勝てばステージ'+(st+1)+'へ進みます。' : '勝てば完全クリア！'));
+      if (G.nodeType==='boss') return 'ステージ'+st+' 最終決戦 ― '+(st*12)+'F・ボス「腐神（フカミ）」。'+bossCompText(st)+(st===3 ? '敵は技を賢く選び、<span class="nw">効果のない技は使いません</span>。' : (isHardRun() ? '敵は約'+(st===2 ? 10 : 30)+'%の確率でランダムに技を使い、<span class="nw">効果のない技は使いません</span>。' : '敵は約50%の確率でランダムに技を使い、'+(st===1 ? '<span class="nw">効果のない技も含めて選びます</span>。' : '<span class="nw">効果のない技は使いません</span>。')))+(G.testStage ? (G.testMode==='stage3' ? 'これはステージ3テストです（記録には影響しません）。' : 'これはボス戦テストです（記録には影響しません）。') : (st<3 ? '勝てばステージ'+(st+1)+'へ進みます。' : '勝てば完全クリア！'));
       var aiTxt = stageAiText();
       if (G.nodeType==='elite') return 'ステージ'+st+' '+globalFloor(st,f)+'F ― エリートバトル。敵は 上位の構成の強敵1匹＋通常の構成2匹の固定編成です。勝てば、その強い<span class="nw">モンスター</span>と<span class="nw">交換できます</span>。'+aiTxt;
       return 'ステージ'+st+' '+globalFloor(st,f)+'F ― 通常バトル。勝てば相手の<span class="nw">モンスター</span>1匹と<span class="nw">交換できます</span>。'+aiTxt;
@@ -5917,7 +6214,7 @@
       var fe=$('rg-floor'); if (fe) fe.textContent = RUN.done ? '踏破！' : (globalFloor(runStage(), nextF)+' / 36');
       var we=$('rg-wins'); if (we) we.textContent = RUN.wins;
       var ae=$('rg-attempts'); if (ae) ae.textContent = RUN.attempts;
-      /* マップ右上の交換回数バッジ：累計交換回数と、次ステージ候補の格上げ
+      /* マップ上部の交換回数バッジ：累計交換回数と、次ステージ候補の格上げ
          （4回以上で1匹・7回以上で2匹・10回以上で3匹）までの次の目標を表示する。
          構成レベルの数値は出さない */
       var sbEl=$('rg-swap-badge');
@@ -5934,7 +6231,7 @@
       }
       var titleEl=$('rg-map-title'), noteEl=$('rg-map-note');
       if (RUN.done){ titleEl.innerHTML='🌅 全<span class="nw">3ステージ</span>踏破！ <span class="nw">完全クリア達成</span>'; noteEl.textContent='ステージ3の腐神を倒し、塔を登り切りました。タイトルから新しいランを始められます。'; }
-      else { titleEl.innerHTML='ステージ'+runStage()+' ― 塔の地図<span class="nw">（'+globalFloor(runStage(), RUN.wins+1)+'Fのマスを選ぼう）</span>'; noteEl.innerHTML='<span class="nw">光っているマスが次に進める場所です</span>。タップで選んで、詳細から<span class="nw">進んでください</span>。<span class="nw">選ばなかったルートには進めません</span>。エリートは強い分、倒せば強い<span class="nw">モンスター</span>と<span class="nw">交換できます</span>。道具屋では<span class=\"nw\">モンスター1体の</span><span class=\"nw\">持ち物を必ず付け替えます</span>（<span class=\"nw\">付け替えずに通過は</span><span class=\"nw\">できません</span>）。イベント（？）は<span class=\"nw\">何が起きるか分からない</span>マスです。'+(runStage()<3 ? (runStage()*12)+'Fのボスを倒すと<span class="nw">次のステージへ進みます</span>。' : (G.testMode==='stage3' ? '<span class="nw">36Fのボスを倒せばテストクリアです</span>。' : '<span class="nw">36Fのボスを倒すと完全クリアです</span>。')); }
+      else { titleEl.innerHTML=(isHardRun() ? '<span class="hard-badge">ハード</span> ' : '')+'ステージ'+runStage()+' ― 塔の地図<span class="nw">（'+globalFloor(runStage(), RUN.wins+1)+'Fのマスを選ぼう）</span>'; noteEl.innerHTML='<span class="nw">光っているマスが次に進める場所です</span>。タップで選んで、詳細から<span class="nw">進んでください</span>。<span class="nw">選ばなかったルートには進めません</span>。エリートは強い分、倒せば強い<span class="nw">モンスター</span>と<span class="nw">交換できます</span>。道具屋では<span class=\"nw\">モンスター1体の</span><span class=\"nw\">持ち物を必ず付け替えます</span>（<span class=\"nw\">付け替えずに通過は</span><span class=\"nw\">できません</span>）。イベント（？）は<span class=\"nw\">何が起きるか分からない</span>マスです。'+(runStage()<3 ? (runStage()*12)+'Fのボスを倒すと<span class="nw">次のステージへ進みます</span>。' : (G.testMode==='stage3' ? '<span class="nw">36Fのボスを倒せばテストクリアです</span>。' : '<span class="nw">36Fのボスを倒すと完全クリアです</span>。')); }
       var _ab=$('btn-rg-abandon'); if (_ab) _ab.textContent = (G.testMode==='stage3') ? 'テストを やめて タイトルへ もどる' : 'この挑戦を あきらめる（最初から）';
       var tp=$('rg-team-panel');
       if (tp){
@@ -5947,7 +6244,7 @@
       var avail = availableNodes();
       var availIds = avail.map(function(n){ return n.id; });
       if (G.selectedNode && availIds.indexOf(G.selectedNode)<0) G.selectedNode=null;
-      var W=380,H=912, top=84, bottom=840;
+      var W=380,H=932, top=104, bottom=860; /* 頂上はボス名＋基本タイプ表示の分だけ余白を取る */
       /* 新マップ（gx あり）は5列グリッドの固定位置、旧セーブのマップ（gx なし）は従来配置のまま */
       function nx(n){ if (typeof n.gx==='number'){ var gxPos=[72,136,200,264,328]; return gxPos[Math.max(0,Math.min(4,n.gx))]; } return n.count===1 ? 220 : 104 + n.col*232/(n.count-1); }
       function ny(n){ return bottom - (n.floor-1)*(bottom-top)/11; }
@@ -5978,7 +6275,14 @@
       }
       var bossN = null;
       RUN.nodes.forEach(function(n){ if (n.type==='boss') bossN=n; });
-      if (bossN) labelsSvg += '<text class="rg-boss-name" x="'+nx(bossN)+'" y="'+(ny(bossN)-58)+'">腐 神</text>';
+      if (bossN){
+        /* フ=カミ（タイプが変わる前の姿）の基本タイプを、ボス名の下に
+           タイプ色のピルで出す。登場時にランダムな単タイプへ変わることは詳細側で説明する */
+        var _bt = GODACID.types[0];
+        labelsSvg += '<text class="rg-boss-name" x="'+nx(bossN)+'" y="'+(ny(bossN)-68)+'">腐 神</text>'
+          + '<rect x="'+(nx(bossN)-56)+'" y="'+(ny(bossN)-60)+'" width="112" height="20" rx="10" fill="'+(TYPE_COLORS[_bt]||'#888888')+'" stroke="#e8c96a" stroke-width="1"/>'
+          + '<text class="rg-boss-type" x="'+nx(bossN)+'" y="'+(ny(bossN)-45.5)+'">基本タイプ：'+_bt+'</text>';
+      }
       if (!RUN.taken.length && RUN.active && !RUN.done){
         var f1Nodes = RUN.nodes.filter(function(n){ return n.floor===1; });
         var f1Count = f1Nodes.length;
@@ -5993,21 +6297,21 @@
         var r = n.type==='boss' ? 40 : (n.type==='elite' ? 20 : (n.type==='item' ? 19 : (n.type==='event' ? 18 : 17)));
         var icon;
         if (isTaken) icon = rgIconCheck(n.type==='boss' ? 1.5 : 1);
-        else if (n.type==='boss') icon = rgIconBoss(1.12);
+        else if (n.type==='boss') icon = rgIconBoss(1.12) + '<image class="rg-boss-art" href="'+assetUrl('assets/monsters/thumbs/godacid.webp')+'" x="-54" y="-45" width="108" height="108" clip-path="url(#rg-boss-clip)" preserveAspectRatio="xMidYMid slice" />'; /* 頂上で待つフ=カミ（タイプが変わる前の姿） */
         else if (n.type==='elite') icon = rgIconElite(1.05);
         else if (n.type==='item') icon = rgIconItem(1.05);
         else if (n.type==='event') icon = rgIconEvent(1);
         else icon = rgIconNormal(1);
         var x = nx(n), y = ny(n);
         nodesSvg += (isAvail ? '<circle class="rg-halo '+n.type+'" cx="'+x+'" cy="'+y+'" r="'+(r+7)+'"/>' : '')
-          + '<g class="rg-node '+state+' '+n.type+(n.id===lastTakenId?' current':'')+(G.selectedNode===n.id?' selected':'')+'" data-id="'+n.id+'" transform="translate('+x+','+y+')" '+(isAvail?'tabindex="0" role="button" aria-label="'+globalFloor(runStage(), n.floor)+'F '+nodeTypeLabel(n.type)+'"':'')+'>'
+          + '<g class="rg-node '+state+' '+n.type+(n.id===lastTakenId?' current':'')+(G.selectedNode===n.id?' selected':'')+'" data-id="'+n.id+'" transform="translate('+x+','+y+')" '+(isAvail?'tabindex="0" role="button" aria-label="'+globalFloor(runStage(), n.floor)+'F '+nodeTypeLabel(n.type)+(n.type==='boss' ? ' フ=カミ（基本タイプ '+GODACID.types[0]+'）' : '')+'"':'')+'>'
           + (n.id===lastTakenId && !RUN.done ? '<circle class="rg-cur-ring" r="'+(r+5.5)+'"/>' : '')
           + '<circle class="core" r="'+r+'"/>'
           + '<circle class="hit" r="'+(typeof n.gx==='number' ? Math.max(r+4, 30) : Math.max(34, r+4))+'"/>'
           + icon + '</g>';
       });
       var mg=$('rg-map');
-      mg.innerHTML='<svg class="rg-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="分岐マップ（'+globalFloor(runStage(),1)+'F〜'+globalFloor(runStage(),12)+'F）">'+edgesSvg+labelsSvg+nodesSvg+'</svg>';
+      mg.innerHTML='<svg class="rg-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="分岐マップ（'+globalFloor(runStage(),1)+'F〜'+globalFloor(runStage(),12)+'F）"><defs><clipPath id="rg-boss-clip"><circle cx="0" cy="0" r="38"/></clipPath></defs>'+edgesSvg+labelsSvg+nodesSvg+'</svg>';
       Array.prototype.forEach.call(mg.querySelectorAll('.rg-node.avail'), function(g){
         function pick(){ seSelect(); G.selectedNode=g.getAttribute('data-id'); renderMap(); var d=$('rg-detail'); if(d) d.scrollIntoView({block:'nearest', behavior:'smooth'}); }
         g.addEventListener('click', pick);
@@ -6027,11 +6331,11 @@
         /* 選んだマスの敵編成をこの時点で確定させ（交換・バトル表示と同一編成）、
            交換画面・バトル画面に先立って画像を最優先で先読みする（ボスはフ=カミ分も） */
         preloadMonsters(nodeFoes(n) || [], true);
-        if (n.type==='boss') preloadMonsters([{id:'godacid', name:'フ=カミ', types:['どく']}], true);
+        if (n.type==='boss') preloadMonsters([GODACID], true);
         preloadMonsters(G.team || [], true);
         preloadBattleBg();
       }
-      var head, body, btnLabel, foot;
+      var head, body, btnLabel, foot, bossGodHTML='';
       var battleFoot = (G.testMode==='stage3')
         ? '<p>手持ちは<span class="nw">バトルごとに全回復します</span>。<span class="nw">負けるとテスト終了です</span>（進行中の挑戦や記録には<span class="nw">影響しません</span>）。</p>'
         : '<p>手持ちは<span class="nw">バトルごとに全回復します</span>。<span class="nw">負けると挑戦終了で</span>、<span class="nw">最初からやり直しです</span>。</p>';
@@ -6039,7 +6343,13 @@
       var evFoot='<p>戦闘はありませんが、一度入ると必ず何かが起きます。<span class="nw">効果を解決するまで</span>、<span class="nw">先へは進めません</span>。</p>';
       if (n.type==='boss'){
         head='👑 ステージ'+runStage()+' '+(runStage()*12)+'F ― ボス：腐神（フカミ）';
-        body='<p>すべてのルートが合流する頂上の決戦。腐神のチームは<b>1・2体目がランダムに選ばれる2匹</b>（1匹はそのステージの通常帯の構成、もう1匹はボス帯の上位構成）、<b>3体目はボス専用の<span class="nw">切り札</span></b>で、強さは<span class="nw">エリートよりさらに上</span>（ただし理不尽ではない範囲）。技の選び方は、<span class="nw">ステージ1・2では約半分がランダム</span>、<span class="nw">ステージ3では常に的確です</span>。'+(runStage()<3 ? '<b>勝てばステージ'+(runStage()+1)+'へ進みます！</b>' : (G.testMode==='stage3' ? '<b>勝てばステージ3テストのクリアです！</b>' : '<b>勝てば完全クリア！</b>'))+' <span class="nw">ボス戦では勝利後の交換はありません</span>。</p>';
+        /* マップではフ=カミのタイプが変わる前の姿（基本形）を見せる（通常・ハード共通） */
+        bossGodHTML = '<div class="rg-boss-god"><span class="rg-boss-god-face">'+monsterArt(GODACID, {eager:true})+'</span>'
+          + '<span class="rg-boss-god-main"><span class="rg-boss-god-lab">頂上で待つボス</span>'
+          + '<span class="rg-boss-god-name">フ=カミ</span>'
+          + '<span class="rg-boss-god-type">基本タイプ '+typeChips(GODACID.types)+'</span>'
+          + '<p class="rg-boss-god-note">登場時に<span class="nw">ランダムな単タイプ</span>に変わります。イラストをタップで拡大できます。</p></span></div>';
+        body='<p>すべてのルートが合流する頂上の決戦。'+(isHardRun() ? '腐神のチームは<b>'+bossCompText(runStage())+'</b>フ=カミの通常技は厳選されています。' : '腐神のチームは<b>1・2体目がランダムに選ばれる2匹</b>（1匹はそのステージの通常帯の構成、もう1匹はボス帯の上位構成）、<b>3体目はフ=カミ</b>で、強さは<span class="nw">エリートよりさらに上</span>（ただし理不尽ではない範囲）。')+'技の選び方は、'+(isHardRun() ? '<span class="nw">ステージ1では約3割</span>、<span class="nw">ステージ2では約1割がランダム</span>で、<span class="nw">ステージ3では常に的確です</span>。' : '<span class="nw">ステージ1・2では約半分がランダム</span>、<span class="nw">ステージ3では常に的確です</span>。')+(runStage()<3 ? '<b>勝てばステージ'+(runStage()+1)+'へ進みます！</b>' : (G.testMode==='stage3' ? '<b>勝てばステージ3テストのクリアです！</b>' : '<b>勝てば完全クリア！</b>'))+' <span class="nw">ボス戦では勝利後の交換はありません</span>。</p>';
         btnLabel='ボスに 挑戦する！'; foot=battleFoot;
       } else if (n.type==='elite'){
         head='◆ '+globalFloor(runStage(), n.floor)+'F ― エリートバトル';
@@ -6058,7 +6368,7 @@
         body='<p>通常の敵との3対3バトルです。勝てば相手の<span class="nw">モンスター</span>1匹と交換できます（任意）。</p>';
         btnLabel='このマスに 挑戦する！'; foot=battleFoot;
       }
-      el.innerHTML=msg+'<h3>'+head+'</h3>'
+      el.innerHTML=msg+'<h3>'+head+'</h3>'+bossGodHTML
         + '<div class="cq-actions"><button class="btn btn-gold btn-big" id="btn-rg-go">'+btnLabel+'</button><button class="help-btn" type="button" id="btn-rg-desc" style="justify-self:start;">？ このマスの説明</button></div>'
         + '<div class="rg-desc hidden" id="rg-desc">'+body+foot+'</div>';
       var db=$('btn-rg-desc');
@@ -6150,7 +6460,12 @@
        旧・交換ボーナス（バトル勝利後の交換のたびに累積するステータス上昇）は廃止した。
        交換の実績は RUN.swapCount に回数だけを記録し、次のステージ開始時のレンタル
        候補の格上げ（swapUpgradeCount）に使う。 ---- */
-    function stageBonus(){ return 10; } /* プレイヤー補正：全ステージ一律 +10 */
+    function stageBonus(){ return isHardRun() ? 0 : 10; } /* プレイヤー補正：通常は全ステージ一律 +10／ハードはなし */
+    function playerBonusHTML(){
+      return isHardRun()
+        ? '<b>ハードモードのためプレイヤー補正はありません</b>'
+        : '自チーム全員には<b>プレイヤー補正（攻・防・特攻・特防 +10）</b>が<span class="nw">適用されます</span>';
+    }
     function stageBonusOf(b){
       if (b && typeof G!=='undefined' && G.team && G.team.indexOf(b)>=0) return stageBonus();
       return (b && typeof b.stageBonus==='number' && b.stageBonus>0) ? Math.floor(b.stageBonus) : 0;
@@ -7870,7 +8185,7 @@
       var stages = {};
       if (b.stages) for (var k in b.stages) stages[k] = b.stages[k];
       return {
-        id:b.sp.id, build:(b.build||0), pat:(b.pat||0), ability:b.ability||null, item:b.item||null,
+        id:b.sp.id, build:(b.build||0), pat:(b.pat||0), ability:(originalAbility(b)||null), item:b.item||null,
         itemUsed:!!b.itemUsed, itemRevealed:!!b.itemRevealed, itemLock:b.itemLock||null,
         knownMoves:b.knownMoves||{},
         moves:(b.moveSet ? b.moveSet.map(function(s){ return {n:s.name, pp:s.pp}; }) : null),
@@ -7881,7 +8196,8 @@
         runBoost:b.runBoost||null, stageBonus:(typeof b.stageBonus==='number' ? b.stageBonus : 0),
         metroMove:b.metroMove||null, metroCount:b.metroCount||0,
         proteanUsed:!!b.proteanUsed, hasActed:!!b.hasActed, abOnce:b._abOnce||{},
-        isGodAcid:!!b.isGodAcid, godType:b.godType||null, godNormalMoves:(b.godNormalMoves||null), kamiLastTurn:b.kamiLastTurn||0, godShown:!!b.godShown
+        isGodAcid:!!b.isGodAcid, godType:b.godType||null, godNormalMoves:(b.godNormalMoves||null), kamiLastTurn:b.kamiLastTurn||0, godShown:!!b.godShown,
+        godBase:(Array.isArray(b.godBase) ? b.godBase.slice() : null)
       };
     }
     function battlerFromBattleSave(sv, playerSide){
@@ -7893,7 +8209,7 @@
         var _gt = (sv.godType && TYPES.indexOf(sv.godType)>=0) ? sv.godType
           : (sv.godSecondType && TYPES.indexOf(sv.godSecondType)>=0) ? sv.godSecondType
           : (Array.isArray(sv.types) && TYPES.indexOf(sv.types[0])>=0) ? sv.types[0] : 'どく';
-        sp = {id:'godacid', name:'フ=カミ', types:[_gt], base:GODACID.base.slice(), tier:3, ability:GODACID.ability, art:GODACID.art, moves:GODACID.moves.slice()};
+        sp = {id:'godacid', name:'フ=カミ', types:[_gt], base:currentGodBase(), tier:3, ability:GODACID.ability, art:GODACID.art, moves:GODACID.moves.slice()};
       } else {
         sp = speciesById(sv.id);
       }
@@ -7934,7 +8250,35 @@
       b._abOnce = (sv.abOnce && typeof sv.abOnce==='object') ? sv.abOnce : {};
       if (sv.isGodAcid || sv.id==='godacid'){
         b.isGodAcid = true; b.godShown = !!sv.godShown;
-        b.ability = 'アシッドゴッド';
+        b.ability = GODACID.ability;
+        if (sv.godForm){
+          /* 旧セーブの繭・最終形態は通常形へ移行する：種族値を通常形で計算し直し、
+             HPは割合を引き継ぐ。繭のゴッドガーディアン分（ぼうぎょ・とくぼう+1）も外す */
+          var _fresh = makeBattler(sp, runStage()===3 ? 1.03 : 1, 0);
+          var _hpRatio = (sv.stats && sv.stats.hp) ? Math.max(0, Math.min(1, b.hp / sv.stats.hp)) : 1;
+          b.stats = _fresh.stats; b.maxHp = _fresh.maxHp;
+          b.hp = b.hp<=0 ? 0 : Math.max(1, Math.round(b.maxHp * _hpRatio));
+          if (sv.godForm==='cocoon' && b.godShown){
+            b.stages['ぼうぎょ'] = Math.max(-6, (b.stages['ぼうぎょ']||0) - 1);
+            b.stages['とくぼう'] = Math.max(-6, (b.stages['とくぼう']||0) - 1);
+          }
+        }
+        /* ハードのステージ2・3強化への移行：強化前の種族値で保存された進行中ボスは、
+           現行の種族値で実数値を計算し直し、HPは割合を引き継ぐ（ひんしはそのまま）。
+           godBase が現行値と一致するセーブ（移行済み・新規生成）は保存値をそのまま使うため二重に上がらない。
+           繭・最終形態の旧セーブは上の処理で現行種族値の通常形に計算し直し済みなのでここでは触らない */
+        var _wantGodBase = currentGodBase();
+        var _savedGodBase = Array.isArray(sv.godBase) ? sv.godBase : null;
+        var _godBaseCurrent = !!_savedGodBase && _savedGodBase.length===6
+          && _wantGodBase.every(function(v, i){ return _savedGodBase[i]===v; });
+        if (!sv.godForm && !_godBaseCurrent && isHardRun() && runStage()>=2){
+          var _freshGod = makeBattler(sp, runStage()===3 ? 1.03 : 1, 0);
+          var _oldGodMax = (sv.stats && sv.stats.hp) ? sv.stats.hp : b.maxHp;
+          var _godHpRatio = _oldGodMax ? Math.max(0, Math.min(1, b.hp / _oldGodMax)) : 1;
+          b.stats = _freshGod.stats; b.maxHp = _freshGod.maxHp;
+          b.hp = b.hp<=0 ? 0 : Math.max(1, Math.round(b.maxHp * _godHpRatio));
+        }
+        b.godBase = _wantGodBase.slice();
         b.item = '神の印'; b.itemUsed = false;
         b.itemLock = null; /* 旧セーブのこだわり固定を持ち越さない */
         b.status = null; b.sleepTurns = 0; b.poisonCount = 0; /* 神の印：状態異常を持ったまま復元しない */
@@ -7943,19 +8287,20 @@
         setGodType(b, _savedType);
         b.kamiLastTurn = (typeof sv.kamiLastTurn==='number') ? sv.kamiLastTurn : 0;
         var _cap = runStage()===1 ? 60 : (runStage()===2 ? 100 : Infinity);
+        var _kamiMoves = ['カミノサバキ','カミノミチビキ'];
         var _normals = b.moveSet.map(function(x){ return x.name; }).filter(function(n){ return !isKamiMove(n); });
         var _validNormals = _normals.length===2 && _normals[0]!==_normals[1]
-          && _normals.every(function(n){ return n!=='わるあがき' && MOVES[n] && (MOVES[n].pw||0) <= _cap; });
-        var _hasKami = b.moveSet.some(function(x){ return x.name==='カミノサバキ'; })
-          && b.moveSet.some(function(x){ return x.name==='カミノミチビキ'; });
-        if (!_hasKami || b.moveSet.length !== 4 || !_validNormals){
-          /* 旧仕様・不整合な技構成は新仕様（カミノワザ2種＋通常技2つ）へ組み替える。
+          && _normals.every(function(n){ return n!=='わるあがき' && MOVES[n] && (MOVES[n].pw||0) <= _cap; })
+          && (!isHardRun() || godHardNormalsValid(_normals, runStage())); /* ハードは現行の厳選（S2下限85・S3下限95）から外れた旧セーブの通常技だけを抽選し直す */
+        var _hasKami = _kamiMoves.every(function(km){ return b.moveSet.some(function(x){ return x.name===km; }); });
+        if (!_hasKami || b.moveSet.length !== _kamiMoves.length + 2 || !_validNormals){
+          /* 旧仕様・不整合な技構成は新仕様へ組み替える（カミノワザ2種＋通常技2つ）。
              残る技のPPは旧構成の値を引き継ぎ、全回復させない */
           var _ppMap = {};
           b.moveSet.forEach(function(x){ _ppMap[x.name] = x.pp; });
-          var _normal = _validNormals ? _normals.slice() : godNormalMoveNames(runStage());
+          var _normal = _validNormals ? _normals.slice() : (isHardRun() ? godHardReplacementNormals(_normals, runStage()) : godNormalMoveNames(runStage()));
           b.godNormalMoves = _normal.slice();
-          b.moveSet = ['カミノサバキ','カミノミチビキ'].concat(_normal).map(function(mn){
+          b.moveSet = _kamiMoves.concat(_normal).map(function(mn){
             return {name:mn, pp:(typeof _ppMap[mn]==='number' ? Math.max(0, Math.min(MOVES[mn].pp, _ppMap[mn])) : MOVES[mn].pp), maxPp:MOVES[mn].pp};
           });
           b.knownMoves = {};
@@ -8182,7 +8527,8 @@
       if (G.enemyTeam[G.eActive] && G.enemyTeam[G.eActive].hp<=0) setArtFaint('enemy');
       var gb2 = $('god-banner');
       if (gb2){
-        var _godMon = (G.enemyTeam || []).filter(function(m){ return m.isGodAcid; })[0];
+        var _godShownList = (G.enemyTeam || []).filter(function(m){ return m.isGodAcid && m.godShown; });
+        var _godMon = _godShownList[_godShownList.length-1] || (G.enemyTeam || []).filter(function(m){ return m.isGodAcid; })[0];
         if (b.godBanner && _godMon && _godMon.godShown){ gb2.innerHTML = godBannerHTML(_godMon); gb2.classList.remove('hidden'); }
         else if (b.godBanner){ gb2.innerHTML = replaceOldGodName(b.godBanner); gb2.classList.remove('hidden'); }
         else { gb2.classList.add('hidden'); gb2.innerHTML = ''; }
@@ -8229,7 +8575,7 @@
       $('rental-note').innerHTML = '候補6匹の紹介が終わりました。ここから<b>3匹</b>を<span class="nw">選んでください</span>。この3匹が<span class="nw">あなたの手持ちになります</span>（<b>次のステージの開始時には、新しい候補6匹から必ず選び直します</b>）。バトルに勝つたびに、相手の<span class="nw">モンスター</span>1匹と自分の1匹を<span class="nw">交換できます</span>（任意）。最初にもらえるのは <b>入門向けの構成</b>の個体です。同じ<span class="nw">モンスター</span>でも敵は上位の構成で出てくることがあるので、バトルに勝って交換すると強い個体を<span class="nw">手に入れられます</span>。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。<b>イラストをタップすると大きく表示</b>され、選択はカードの他の部分のタップ（または拡大表示内のボタン）で<span class="nw">行えます</span>。<span id="rental-count" class="mono">（0 / 3）</span>';
       if (runStage()===1) renderRentalFoe();
       var cb = $('cycle-banner-rental');
-      if (cb) cb.innerHTML = '新しい塔登りの始まりです。この3匹で分岐マップを登り、全36フロア・3ステージ（12F・24F・36Fがボス・腐神）を<span class="nw">目指します</span>。手持ちは<span class="nw">バトルごとに全回復します</span>（次のステージへ進むときは新しい3匹に選び直します）。<span class="nw">負けると挑戦終了でステージ1からです</span>。';
+      if (cb) cb.innerHTML = (isHardRun() ? '<b>ハードモード</b>：プレイヤー補正はありません。敵は少し賢く、相手情報は少なめです。' : '') + '新しい塔登りの始まりです。この3匹で分岐マップを登り、全36フロア・3ステージ（12F・24F・36Fがボス・腐神）を<span class="nw">目指します</span>。手持ちは<span class="nw">バトルごとに全回復します</span>（次のステージへ進むときは新しい3匹に選び直します）。<span class="nw">負けると挑戦終了でステージ1からです</span>。';
       var grid = $('rental-grid');
       grid.innerHTML = '';
       rentalCandidates.forEach(function(b, i){
@@ -8278,11 +8624,11 @@
       preloadMonsters(tcCandidates, true);
       var st = runStage();
       $('tc-title').textContent = 'ステージ'+st+' 開始 ― 新しいチームを選ぼう';
-      $('tc-note').innerHTML = 'ステージ'+st+'の始まりです。ステージ'+st+'では<b>今のチームは引き継げず</b>、新しいレンタル候補6匹から<b>必ず3匹を選び直します</b>。キノコなどの効果は、<span class="nw">新しいチームには引き継がれません</span>。自チーム全員には<b>プレイヤー補正（攻・防・特攻・特防 +10）</b>が<span class="nw">適用されます</span>。';
+      $('tc-note').innerHTML = 'ステージ'+st+'の始まりです。ステージ'+st+'では<b>今のチームは引き継げず</b>、新しいレンタル候補6匹から<b>必ず3匹を選び直します</b>。キノコなどの効果は、<span class="nw">新しいチームには引き継がれません</span>。'+playerBonusHTML()+'。';
       showScreen('teamchoice');
       var _upN = swapUpgradeCount();
       var _pn = $('tc-pick-note');
-      if (_pn) _pn.innerHTML = '候補6匹から<b>3匹</b>を<span class="nw">選んでください</span>。候補は基本的に<b>同じ帯の構成</b>の個体です。'+(_upN>0 ? 'これまでの交換回数の実績により、候補のうち<b>'+_upN+'匹</b>が通常より<b>1段上の構成</b>に<span class="nw">なっています</span>。' : 'ラン中の交換回数が多いほど、次のステージでは候補の一部が<span class="nw">通常より1段上の構成になります</span>。')+'自チーム全員には<b>プレイヤー補正（攻・防・特攻・特防 +10）</b>が<span class="nw">適用されます</span>（キノコの効果は、<span class="nw">新しいチームには引き継がれません</span>）。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。<span id="tc-count" class="mono">（0 / 3）</span>';
+      if (_pn) _pn.innerHTML = '候補6匹から<b>3匹</b>を<span class="nw">選んでください</span>。候補は基本的に<b>同じ帯の構成</b>の個体です。'+(_upN>0 ? 'これまでの交換回数の実績により、候補のうち<b>'+_upN+'匹</b>が通常より<b>1段上の構成</b>に<span class="nw">なっています</span>。' : 'ラン中の交換回数が多いほど、次のステージでは候補の一部が<span class="nw">通常より1段上の構成になります</span>。')+playerBonusHTML()+'（キノコの効果は、<span class="nw">新しいチームには引き継がれません</span>）。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。<span id="tc-count" class="mono">（0 / 3）</span>';
       var grid = $('tc-grid');
       grid.innerHTML = '';
       tcCandidates.forEach(function(b, i){
@@ -8563,10 +8909,10 @@
       return '<div class="uc-top"><span class="face">'+monsterArt(b.sp||b)+'</span>'
         + '<span class="uc-main"><span class="uc-name"><span class="nm">'+b.name+'</span><span class="lv">Lv.50</span></span>'
         + '<span class="types" style="margin:2px 0 0;">'+typeChips(b.types)+'</span>'
-        + '<span class="cq-team-ability">特性：'+abilityLinkHTML(b.ability||'')+'</span>'
+        + '<span class="cq-team-ability">特性：'+abilityLinkHTML(originalAbility(b))+'</span>'
         + '<span class="cq-team-ability cq-item-line'+(itemUsedShown?' has-used':'')+'">持ち物：'+itemLinkHTML(b.item||'')+(itemUsedShown?'<span class="pc-used">使用済み</span>':'')+'</span>'
         + ((opts && opts.matchup) ? weakResistHTML(b) : '')
-        + '<span class="cq-team-bonus '+(sb>0?'has':'zero')+'">プレイヤー補正 +'+sb+(hasPreview ? '（加入時に適用・攻/防/特攻/特防+'+sb+'）' : '（チーム全員・攻/防/特攻/特防+'+sb+'）')+'</span></span>'
+        + '<span class="cq-team-bonus '+(sb>0?'has':'zero')+'">'+(sb>0 ? 'プレイヤー補正 +'+sb+(hasPreview ? '（加入時に適用・攻/防/特攻/特防+'+sb+'）' : '（チーム全員・攻/防/特攻/特防+'+sb+'）') : 'プレイヤー補正 なし（ハードモード）')+'</span></span>'
         + '<span class="uc-stats">'+statsHtml+'</span></div>'
         + '<div class="moves-chips slim uc-moves">'+chips+'</div>' + (extra||'');
     }
@@ -8665,7 +9011,7 @@
     function renderBattleHeads(){
       applyStageBg(); /* バトル背景を現在ステージのものに切り替える */
       $('streak-battle').textContent = G.testStage ? 'テスト' : ('S'+runStage()+' '+totalProgress() + '/36');
-      $('set-battle').textContent = nodeTypeLabel(G.nodeType||'normal');
+      $('set-battle').textContent = (isHardRun() ? 'ハード・' : '') + nodeTypeLabel(G.nodeType||'normal');
       $('round-battle').textContent = 'ステージ'+runStage()+' '+curGlobalFloor() + 'F';
       var cb = $('cycle-banner-battle'); if (cb) cb.innerHTML = cqDesc();
       $('battle-main').classList.toggle('boss-mode', G.isBoss);
@@ -8792,10 +9138,12 @@
       var el = $('rental-foe'); if (!el) return;
       var foes = (runStage()===1 && Array.isArray(RUN.s1Foes)) ? RUN.s1Foes.map(function(id){ return speciesById(id); }).filter(Boolean) : [];
       if (runStage()!==1 || foes.length!==3){ el.classList.add('hidden'); el.innerHTML=''; return; }
+      var knownN = previewFoeCount(false); /* ハードでは3匹目が不明になる */
       var items = foes.map(function(sp, i){
+        if (i >= knownN) return '<div class="prefoe-item"><div class="prefoe-face"><span class="tchip tchip-unknown" style="font-size:1.2rem;padding:6px 14px;">？</span></div><div class="prefoe-item-main"><div class="prefoe-name">'+(i+1)+'匹目：？？？</div><div class="types" style="margin:2px 0 0;"><span class="tchip tchip-unknown">？</span></div></div></div>';
         return '<div class="prefoe-item"><div class="prefoe-face">'+monsterArt(sp)+'</div><div class="prefoe-item-main"><div class="prefoe-name">'+(i+1)+'匹目：'+sp.name+'</div><div class="types" style="margin:2px 0 0;">'+typeChips(sp.types)+'</div>'+weakLineHTML(sp.types)+'</div></div>';
       }).join('');
-      el.innerHTML = '<div class="prefoe-main"><div class="prefoe-lab">最初の敵チーム ― ステージ1・1F<span class="nw">（ルート固定）</span></div><div class="prefoe-list">'+items+'</div><p class="prefoe-note">最初の敵チームは この3匹<span class="nw">（すべて異なる種）</span>です。相性の良い<span class="nw">3匹を選ぼう</span>。</p></div>';
+      el.innerHTML = '<div class="prefoe-main"><div class="prefoe-lab">最初の敵チーム ― ステージ1・1F<span class="nw">（ルート固定）</span></div><div class="prefoe-list">'+items+'</div><p class="prefoe-note">'+(knownN>=3 ? '最初の敵チームは この3匹<span class="nw">（すべて異なる種）</span>です。相性の良い<span class="nw">3匹を選ぼう</span>。' : 'ハードモードのため、3匹目は<span class="nw">分かりません</span>。相性の良い<span class="nw">3匹を選ぼう</span>。')+'</p></div>';
       el.classList.remove('hidden');
     }
 
@@ -8834,7 +9182,7 @@
       var st = runStage();
       /* ステージ遷移は全て強制選び直し：維持の選択肢は無く、必ず新しいレンタル候補6匹から選び直す */
       $('tc-title').textContent = 'ステージ'+st+' 開始 ― 新しいチームを選ぼう';
-      $('tc-note').innerHTML = 'ステージ'+st+'の始まりです。ステージ'+st+'では<b>今のチームは引き継げず</b>、新しいレンタル候補6匹から<b>必ず3匹を選び直します</b>。キノコなどの効果は、<span class="nw">新しいチームには引き継がれません</span>。自チーム全員には<b>プレイヤー補正（攻・防・特攻・特防 +10）</b>が<span class="nw">適用されます</span>。';
+      $('tc-note').innerHTML = 'ステージ'+st+'の始まりです。ステージ'+st+'では<b>今のチームは引き継げず</b>、新しいレンタル候補6匹から<b>必ず3匹を選び直します</b>。キノコなどの効果は、<span class="nw">新しいチームには引き継がれません</span>。'+playerBonusHTML()+'。';
       showScreen('teamchoice');
       tcStartRepick();
     }
@@ -8853,7 +9201,7 @@
       }); /* プレイヤー補正は全員一律のため、選び直し候補にも同じく適用 */
       preloadMonsters(tcCandidates, true); /* 候補が決まった時点で画像を最優先で先読み */
       var _pn = $('tc-pick-note');
-      if (_pn) _pn.innerHTML = '候補6匹から<b>3匹</b>を<span class="nw">選んでください</span>。候補は基本的に<b>同じ帯の構成</b>の個体です。'+(_upN>0 ? 'これまでの交換回数の実績により、候補のうち<b>'+_upN+'匹</b>が通常より<b>1段上の構成</b>に<span class="nw">なっています</span>。' : 'ラン中の交換回数が多いほど、次のステージでは候補の一部が<span class="nw">通常より1段上の構成になります</span>。')+'自チーム全員には<b>プレイヤー補正（攻・防・特攻・特防 +10）</b>が<span class="nw">適用されます</span>（キノコの効果は、<span class="nw">新しいチームには引き継がれません</span>）。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。<span id="tc-count" class="mono">（0 / 3）</span>';
+      if (_pn) _pn.innerHTML = '候補6匹から<b>3匹</b>を<span class="nw">選んでください</span>。候補は基本的に<b>同じ帯の構成</b>の個体です。'+(_upN>0 ? 'これまでの交換回数の実績により、候補のうち<b>'+_upN+'匹</b>が通常より<b>1段上の構成</b>に<span class="nw">なっています</span>。' : 'ラン中の交換回数が多いほど、次のステージでは候補の一部が<span class="nw">通常より1段上の構成になります</span>。')+playerBonusHTML()+'（キノコの効果は、<span class="nw">新しいチームには引き継がれません</span>）。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。<span id="tc-count" class="mono">（0 / 3）</span>';
       G.tcPicks = [];
       var grid = $('tc-grid');
       grid.innerHTML = '';
@@ -9232,7 +9580,7 @@
             }
           }
           if (!picked.length) picked = null;
-          else if (_node) _node.foes = (G.isBoss ? picked.slice(0,2) : picked).map(function(sp){ return sp.id; });
+          else if (_node) _node.foes = (G.isBoss ? picked.slice(0, bossRandomSlots(runStage())) : picked).map(function(sp){ return sp.id; });
         }
       }
       if (!picked){
@@ -9249,7 +9597,7 @@
           if (!_cand.length) break;
           picked.push(_cand[Math.floor(Math.random()*_cand.length)]);
         }
-        if (_node) _node.foes = (G.isBoss ? picked.slice(0,2) : picked).map(function(sp){ return sp.id; });
+        if (_node) _node.foes = (G.isBoss ? picked.slice(0, bossRandomSlots(runStage())) : picked).map(function(sp){ return sp.id; });
       }
       /* 最終ガード：敵チーム内に同種が重複していたら、自軍とも被らない未使用の種で置き換える
          （ボス3体目のフ=カミ固定枠はこの後の処理で付くため対象外）。 */
@@ -9261,17 +9609,17 @@
         }
         _seenSp[picked[_di].id] = true;
       }
-      if (G.isBoss) picked = picked.slice(0,2); /* ボスの通常枠は2匹だけ（3匹目はフ=カミ）。構成レベル抽選の前に絞らないと、通常帯になる枠が捨てられる3匹目に当たって両枠ともボス帯になることがある（テスト経路等） */
+      if (G.isBoss) picked = picked.slice(0, bossRandomSlots(runStage())); /* ボスのランダム枠（通常・ハード、全ステージ共通で2枠）。構成レベル抽選の前に絞らないと、通常帯になる枠が捨てられる枠に当たって両枠ともボス帯になることがある（テスト経路等） */
       var _typeMult = 1.0; /* 調整案A：エリート倍率を撤廃（旧：F4以下×1.06／F5以降×1.10）。ボス固有倍率も×1.00のまま。エリートの強さは上位構成レベルの混入のみで表す */
       var _stageMult = runStage()===3 ? 1.03 : 1.0; /* 追加緩和：ステージ補正を ステージ2で+0%、ステージ3で+3% に緩和（旧 +3%/+6%） */
       var _es = enemyScale(n) * _typeMult * _stageMult;
       var _levels = enemyBuildLevels(picked.length);
       G.enemyTeam = picked.map(function(sp, _ix){ return makeBattler(sp, _es, _levels[_ix]); });
       if (G.isBoss){
-        /* ボス専用：3体目は常にフ=カミ（1・2体目のみランダム編成）。
-           picked は SPECIES 由来のみなので、フ=カミが通常経路に混ざることはない。 */
-        G.enemyTeam = G.enemyTeam.slice(0,2);
-        G.enemyTeam.push(makeGodAcid(_es));
+        /* ボス専用枠：通常・ハード、全ステージ共通で3体目がフ=カミ1体。
+           タイプと通常技は生成時に決まる。picked は SPECIES 由来のみ。 */
+        G.enemyTeam = G.enemyTeam.slice(0, bossRandomSlots(runStage()));
+        for (var _gi=0; _gi<bossGodCount(runStage()); _gi++) G.enemyTeam.push(makeGodAcid(_es));
       }
       G.enemyTeam.forEach(function(b){ b._faintSeq = 0; });
       G.lastEnemySpecies = G.enemyTeam.map(function(b){ return b.sp.id; });
@@ -9512,10 +9860,11 @@
       var old = arena.querySelector('.kami-cutin');
       if (old && old.parentNode) old.parentNode.removeChild(old);
       var src = godArtSrc(b.sp || b) || 'assets/monsters/godacid.webp';
+      var fb = 'assets/monsters/godacid.webp';
       var el = document.createElement('div');
       el.className = 'kami-cutin';
       el.setAttribute('aria-hidden', 'true');
-      el.innerHTML = '<span class="kc-face"><img src="'+assetUrl(src)+'" alt="" onerror="if(assetImgQueryFallback(this))return;if(!this.dataset.fb){this.dataset.fb=\'1\';this.src=assetUrl(\'assets/monsters/godacid.webp\');}else{this.style.display=\'none\';}" /></span>'
+      el.innerHTML = '<span class="kc-face"><img src="'+assetUrl(src)+'" alt="" onerror="if(assetImgQueryFallback(this))return;if(!this.dataset.fb){this.dataset.fb=\'1\';this.src=assetUrl(\''+fb+'\');}else{this.style.display=\'none\';}" /></span>'
         + '<span class="kc-text"><span class="kc-sub">'+(sub || 'カミノワザ')+'</span><span class="kc-label">'+label+'</span></span>';
       arena.appendChild(el);
       setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1300);
@@ -9805,16 +10154,16 @@
       }).join('')+'</div></div>' : '';
       /* 情報行は名前・数値だけのコンパクト表示にし、説明文は常時表示しない。
          タップでそれぞれの説明ポップアップ（特性／持ち物／わざ／汎用テキスト）を開く。 */
-      INFO_POPUPS['stagebonus'] = { title:'プレイヤー補正', body:'全ステージ（ステージ1〜3）を通して、自チーム全員の<span class="nw">こうげき・ぼうぎょ・とくこう・とくぼう</span>に <b>+10</b> の補正が<span class="nw">常時適用されます</span>（<span class="nw">ステージが進んでも増えません</span>）。ステージ開始時に選び直した<span class="nw">モンスター</span>や、交換で新しく加入した<span class="nw">モンスター</span>にも<span class="nw">同じく適用されます</span>（HP・すばやさは対象外です）。ステータス表の値には、この補正が<span class="nw">すでに含まれています</span>。' };
+      INFO_POPUPS['stagebonus'] = { title:'プレイヤー補正', body: isHardRun() ? 'ハードモードでは<span class="nw">プレイヤー補正はありません</span>。ステータス表の値は、補正なしの実数値です。' : '全ステージ（ステージ1〜3）を通して、自チーム全員の<span class="nw">こうげき・ぼうぎょ・とくこう・とくぼう</span>に <b>+10</b> の補正が<span class="nw">常時適用されます</span>（<span class="nw">ステージが進んでも増えません</span>）。ステージ開始時に選び直した<span class="nw">モンスター</span>や、交換で新しく加入した<span class="nw">モンスター</span>にも<span class="nw">同じく適用されます</span>（HP・すばやさは対象外です）。ステータス表の値には、この補正が<span class="nw">すでに含まれています</span>。' };
       INFO_POPUPS['mushroom'] = { title:'キノコの力', body:'毒沼の怪しいキノコの効果です。こうげき または とくこう が ×1.25 になる代わりに、最大HP が ×0.90 になります。そのステージ内のみ有効で、ステージが変わって選び直すときは<span class="nw">引き継がれません</span>。' };
       INFO_POPUPS['hiddenitem'] = { title:'持ち物', body:'相手の持ち物は まだ分かりません。相手が その持ち物を 発動すると 判明します。' };
-      INFO_POPUPS['godacid'] = { title:'ボス専用', body:'フ=カミのタイプは、登場時に<span class="nw">ランダムな単タイプ</span>になっています（向かい合う相手とは関係ありません）。カミノミチビキを使うとタイプがランダムに変わり、その後も維持されます。カミノワザは続けて出せず、登場した最初のターンも使いません。' };
+      INFO_POPUPS['godacid'] = { title:'ボス専用', body:'フ=カミのタイプは、登場時に<span class="nw">ランダムな単タイプ</span>になっています（向かい合う相手とは関係ありません）。カミノミチビキを使うとタイプがランダムに変わり、その後も維持されます（ハードモードでは、向かい合う相手に<span class="nw">等倍以上になる</span>タイプに変わります）。カミノワザは続けて出せず、登場した最初のターンも使いません。' };
       var infoRows = '';
       if (b.runBoost) infoRows += '<div class="sd-row"><span class="sd-row-label purple">キノコの力</span><span class="sd-row-name">'+sdInfoLinkHTML('mushroom', (b.runBoost==='atk'?'こうげき':'とくこう')+' ×1.25 ／ 最大HP ×0.90')+'</span></div>';
       var sbN = stageBonusOf(b);
-      if (side==='player' || sbN>0) infoRows += '<div class="sd-row"><span class="sd-row-label">プレイヤー補正</span><span class="sd-row-name">'+sdInfoLinkHTML('stagebonus', '+'+sbN)+'</span></div>';
+      if (side==='player' || sbN>0) infoRows += '<div class="sd-row"><span class="sd-row-label">プレイヤー補正</span><span class="sd-row-name">'+sdInfoLinkHTML('stagebonus', sbN>0 ? '+'+sbN : 'なし')+'</span></div>';
       if (b.isGodAcid) infoRows += '<div class="sd-row"><span class="sd-row-label dark">ボス専用</span><span class="sd-row-name">'+sdInfoLinkHTML('godacid', '現在のタイプ：'+b.types[0])+'</span></div>';
-      infoRows += '<div class="sd-row"><span class="sd-row-label">特性</span><span class="sd-row-name">'+(b.ability ? abilityLinkHTML(b.ability) : 'なし')+'</span></div>';
+      infoRows += '<div class="sd-row"><span class="sd-row-label">特性</span><span class="sd-row-name">'+(originalAbility(b) ? abilityLinkHTML(originalAbility(b)) : 'なし')+'</span></div>';
       if (itemHidden) infoRows += '<div class="sd-row"><span class="sd-row-label">持ち物</span><span class="sd-row-name">'+sdInfoLinkHTML('hiddenitem', '❔ ？？？')+'</span></div>';
       else infoRows += '<div class="sd-row"><span class="sd-row-label">持ち物</span><span class="sd-row-name">'+(b.item ? itemLinkHTML(b.item) : 'なし')+(b.item && b.itemUsed ? '（使用済み）' : '')+'</span></div>';
       $('status-detail').innerHTML = '<div class="sd-head"><div class="sd-thumb">'+monsterArt(b.sp||b)+'</div><div class="sd-head-main"><div class="sd-name-row"><h2 class="sd-name">'+b.name+'</h2><span class="sd-lv">Lv.50</span><span class="sd-status-slot">'+statusBadge(b)+'</span></div><div class="sd-meta"><span class="types">'+typeChips(b.types)+'</span>'+(statusBadge(b) ? '' : '<span>状態：なし</span>')+'<span class="sd-hint">イラスト：拡大 ／ 名前：説明</span><span class="sd-side-lab '+(side==='player'?'me':'foe')+'">'+(side==='player'?'あなた':'あいて')+'</span></div></div></div>'
@@ -9916,7 +10265,7 @@
         + '<span class="uc-main"><span class="uc-name"><span class="nm">'+b.name+'</span><span class="lv">Lv.50</span></span>'
         + '<span class="types" style="margin:2px 0 0;">'+typeChips(b.types)+'</span>'
         + '<span class="sw-hp"><span class="sw-hpnum">HP '+b.hp+' / '+b.maxHp+'</span><span class="sw-hpbar"><div style="width:'+pct+'%;background:'+hpColor(b)+'"></div></span>'+statusBadge(b)+stateChip+'</span>'
-        + '<span class="cq-team-ability">特性：'+abilityLinkHTML(b.ability||'')+'</span>'
+        + '<span class="cq-team-ability">特性：'+abilityLinkHTML(originalAbility(b))+'</span>'
         + '<span class="cq-team-ability cq-item-line'+(b.itemUsed?' has-used':'')+'">持ち物：'+itemLinkHTML(b.item||'')+(b.itemUsed?'<span class="pc-used">使用済み</span>':'')+'</span>'
         + weakResistHTML(b)
         + '</span>'
@@ -10048,11 +10397,12 @@
         await sleep(400); return;
       }
       /* カミノワザ：顔カットインを出し、制限（続けて出せない）を記録・表記する。
-         カミノミチビキは発動時に自身のタイプがランダムに変わり、その後も維持される */
+         カミノミチビキは発動時に自身のタイプがランダムに変わり、その後も維持される
+         （ハードだけ、向かい合う相手に等倍以上になるタイプから選ぶ） */
       if (isKamiMove(moveName)){
         att.kamiLastTurn = G.battleTurn || 1;
         if (moveName==='カミノミチビキ'){
-          var _kamiCand = TYPES.filter(function(t){ return t !== att.types[0]; });
+          var _kamiCand = michibikiCandidates(att, def);
           var _kamiNewType = _kamiCand[Math.floor(Math.random()*_kamiCand.length)];
           setGodType(att, _kamiNewType);
           log(att.name + ' の タイプが ' + _kamiNewType + ' に 変わった！', 'sys');
@@ -10616,6 +10966,13 @@
        ステージ1ではこの除外を行わず、効果がない技も通常どおり候補に含める。 */
     function enemyAiRandomChance(){
       var st = runStage(), f = G.floor||1;
+      if (isHardRun()){
+        /* ハード：ランダム率を少し下げて賢くする。ボスはS1=30%／S2=10%／S3=最善手のみ */
+        if (G.nodeType==='boss') return st===3 ? 0 : (st===2 ? 0.10 : 0.30);
+        if (st===1) return 0.70;
+        if (st===2) return f<=5 ? 0.40 : 0.15;
+        return 0.10;
+      }
       if (G.nodeType==='boss') return st===3 ? 0 : 0.5; /* ステージ1・2のボスは50%ランダム／ステージ3のボスだけ最善手のみ */
       if (st===1) return 0.90; /* ステージ1：F1〜F11は90%ランダム */
       if (st===2) return f<=5 ? 0.60 : 0.30; /* ステージ2：F1〜F5は60%／F6〜F11は30% */
@@ -10690,13 +11047,19 @@
     }
     function stageAiNoise(){
       var st = runStage(), f = G.floor||1;
+      if (isHardRun()){
+        if (G.nodeType==='boss' || st>=3) return 1;
+        if (st===2) return f<=4 ? 4 : (f<=8 ? 2 : 1);
+        return Math.max(1, Math.round((14 - (f-1)*1.1) * 0.6));
+      }
       if (G.nodeType==='boss') return 2;
       if (st>=3) return 2;
       if (st===2) return f<=4 ? 6 : (f<=8 ? 3 : 2);
       return Math.max(2, Math.round(14 - (f-1)*1.1)); /* バランス調整：ステージ1のAIのブレもフロアごとに連続的に減らす（F5で一段跳ねない） */
     }
     /* AIのダメージ試算：カミノミチビキは発動時にタイプがランダムに変わるため、
-       現在タイプではなく、変化先タイプ全体（現在タイプを除く17種）で試算する。
+       現在タイプではなく、変化先タイプ全体（現在タイプを除く17種。ハードでは
+       向かい合う相手に等倍以上になるタイプだけ）で試算する。
        単純平均だけだと「効果抜群を引く上振れ」と「倒し切れる確率」が見えず、ほぼ選ばれなかったため、
        評価ダメージは 平均×0.7＋上位1/4の平均×0.3 のブレンドにし、KO確率・効果抜群確率も返す
        （aiChooseMove 側で、タイプを振り直す価値と合わせて加点する） */
@@ -10704,8 +11067,7 @@
       if (name!=='カミノミチビキ') return calcDamage(att, def, name, {avg:true, noCrit:true});
       var savedTypes = att.types, savedBase = att.baseTypes, totalDmg = 0, totalEff = 0, cnt = 0;
       var dmgs = [], superCnt = 0, koCnt = 0;
-      TYPES.forEach(function(t){
-        if (savedTypes && t===savedTypes[0]) return;
+      michibikiCandidates(att, def).forEach(function(t){
         att.types = [t]; att.baseTypes = [t];
         var r = calcDamage(att, def, name, {avg:true, noCrit:true});
         totalDmg += r.dmg; totalEff += r.eff; cnt++;
@@ -10749,7 +11111,7 @@
       /* ステージ2・3：その状況で効果がない技は候補から除外する（ランダム選択・最善手選択の両方に適用）。
          全部の技が効果なしの場合は除外せず、通常通りいずれかを使う。
          ステージ1では除外しない：効果がない技も通常どおり候補に含める */
-      if (runStage()!==1){
+      if (runStage()!==1 || isHardRun()){ /* ハードではステージ1でも効果のない技を使わない */
         var effOnly = usable.filter(function(s){ return !aiMoveHasNoEffect(att, def, s.name); });
         if (effOnly.length) usable = effOnly;
       }
@@ -10815,7 +11177,7 @@
           var _accF = (mv.acc===null?100:mv.acc) * (att.ability==='ふくがん'?1.3:1); if (_accF>100) _accF=100; /* ふくがん：命中率 1.3倍を 評価にも反映 */
           score += r.dmg * (_accF/100) * 0.9;
           if (r.eff>1) score += 16;
-          if (r.eff===0 && runStage()!==1) score -= 300; /* ステージ1では効果のない攻撃技も通常の候補として扱う（ダメージ0として評価） */
+          if (r.eff===0 && (runStage()!==1 || isHardRun())) score -= 300; /* ステージ1では効果のない攻撃技も通常の候補として扱う（ダメージ0として評価） */
           if (r.dmg>=def.hp) score += 85; /* トドメは変化技でなく攻撃で */
           if (name==='カミノミチビキ'){
             /* タイプ変化後の相性を加味する：倒し切れる確率と効果抜群を引く確率を加点し、
@@ -10854,20 +11216,20 @@
       if (box){ box.classList.remove('god-in'); void box.offsetWidth; box.classList.add('god-in'); setTimeout(function(){ box.classList.remove('god-in'); }, 1100); }
       playMoveFx('enemy', {t:b.types[0], c:'s', fx:{}}, false);
       log('―― 腐神の切り札、フ=カミ あらわる！', 'sys');
-      log('フ=カミは「' + b.types[0] + '」タイプになった！', 'sys');
-      if (b.godNormalMoves && b.godNormalMoves.length) log('フ=カミは「' + b.godNormalMoves.join('」と「') + '」を 覚えている！', 'sys');
+      log(b.name + 'は「' + b.types[0] + '」タイプになった！', 'sys');
+      if (b.godNormalMoves && b.godNormalMoves.length) log(b.name + 'は「' + b.godNormalMoves.join('」と「') + '」を 覚えている！', 'sys');
       log('カミノワザは 続けて出せない！', 'sys');
       var gb = $('god-banner');
       if (gb){ gb.innerHTML = godBannerHTML(b); gb.classList.remove('hidden'); }
       await sleep(900);
       /* 特性アシッドゴッド：登場時に相手を毒にする（既に状態異常なら上書きしない） */
       if (foe && foe.hp > 0){
-        playKamiCutin(b, 'アシッドゴッド', '特性 ― フ=カミ');
+        playKamiCutin(b, 'アシッドゴッド', '特性 ― ' + b.name);
         playAbilityFx('enemy', b, 'status');
         if (foe.status){
-          log('フ=カミの アシッドゴッド！ しかし ' + foe.name + ' は すでに 状態異常だった！', 'sys');
+          log(b.name + 'の アシッドゴッド！ しかし ' + foe.name + ' は すでに 状態異常だった！', 'sys');
         } else if (tryInflict(foe, 'どく', 100, b, {bypassType:true})){
-          log('フ=カミの アシッドゴッドで ' + foe.name + ' は どく状態になった！', 'sys');
+          log(b.name + 'の アシッドゴッドで ' + foe.name + ' は どく状態になった！', 'sys');
           renderFighter('player');
         }
         await sleep(700);
@@ -11141,9 +11503,9 @@
     /* ステージ踏破／完全クリアオーバーレイ表示（勝利時とセッション復元の両方で使う。
        withFx=false の復元時はジングルを鳴らさず表示だけ戻す） */
     function showStageClearOverlay(clearedStage, withFx){
-      var st = $('stageclear-stats'); if (st) st.textContent = '記録 ― ステージ'+clearedStage+' 踏破 ／ 次はステージ'+RUN.stage+'（'+globalFloor(RUN.stage,1)+'F〜'+globalFloor(RUN.stage,12)+'F）／ 完全クリアまで あと '+(3-clearedStage)+' ステージ';
+      var st = $('stageclear-stats'); if (st) st.textContent = '記録 ― '+(isHardRun() ? 'ハード／' : '')+'ステージ'+clearedStage+' 踏破 ／ 次はステージ'+RUN.stage+'（'+globalFloor(RUN.stage,1)+'F〜'+globalFloor(RUN.stage,12)+'F）／ 完全クリアまで あと '+(3-clearedStage)+' ステージ';
       var sh = $('stageclear-title'); if (sh) sh.textContent = 'ステージ'+clearedStage+' 踏破！';
-      var sx = $('stageclear-text'); if (sx) sx.innerHTML = '腐神（フカミ）を退け、ステージ'+clearedStage+'を踏破した。ステージ'+RUN.stage+'では<span class="nw">今のチームは引き継げず</span>、新しいレンタル候補6匹から<span class="nw">3匹を必ず選び直す</span>。キノコなどの効果は、<span class="nw">新しいチームには引き継がれない</span>。新しいチームにはプレイヤー補正（攻・防・特攻・特防 +10）が<span class="nw">適用される</span>。';
+      var sx = $('stageclear-text'); if (sx) sx.innerHTML = '腐神（フカミ）を退け、ステージ'+clearedStage+'を踏破した。ステージ'+RUN.stage+'では<span class="nw">今のチームは引き継げず</span>、新しいレンタル候補6匹から<span class="nw">3匹を必ず選び直す</span>。キノコなどの効果は、<span class="nw">新しいチームには引き継がれない</span>。'+(isHardRun() ? 'ハードモードのためプレイヤー補正はない' : '新しいチームにはプレイヤー補正（攻・防・特攻・特防 +10）が<span class="nw">適用される</span>')+'。';
       var sg = $('btn-stageclear-go'); if (sg) sg.textContent = '▶ ステージ'+RUN.stage+'の 新しいチーム選択へ';
       $('overlay-stageclear').classList.remove('hidden');
       bgmStop(); /* 結果画面ではBGMを止め、ジングルの後は無音（次へ進む操作でその場面の曲が再開する） */
@@ -11273,7 +11635,7 @@
       if (RUN && Array.isArray(RUN.team) && RUN.team.length === 3) ids = normalizePartyIds(RUN.team.map(function(sv){ return sv ? sv.id : null; }));
       if (ids && ids.length === 3) return ids;
       if (endingTest) return normalizePartyIds(SPECIES.slice(0, 3).map(function(sp){ return sp.id; }));
-      return normalizePartyIds(REC.bestParty);
+      return normalizePartyIds(recBestParty(RUN.mode));
     }
     function renderEndingParty(){
       var box = $('ending-party'); if (!box) return;
@@ -11312,7 +11674,7 @@
       var es = $('ending-stats');
       if (es){
         if (endingTest) es.innerHTML = '<span class="nw">エンディングテスト表示中です</span>（<span class="nw">進行中の挑戦や</span><span class="nw">記録には影響しません</span>）';
-        else es.textContent = '記録 ― 全3ステージ（全36フロア）踏破 ／ バトル挑戦回数：'+RUN.attempts+'回 ／ 完全クリア回数：'+REC.fullClears+'回';
+        else es.textContent = '記録 ― '+(RUN.mode==='hard' ? 'ハード／' : '')+'全3ステージ（全36フロア）踏破 ／ バトル挑戦回数：'+RUN.attempts+'回 ／ '+(RUN.mode==='hard' ? 'ハード' : '通常')+'完全クリア回数：'+recFullClears(RUN.mode)+'回'+((RUN.mode!=='hard' && REC.fullClears===1) ? ' ／ ハードモード解禁！' : '');
       }
       var nb = $('btn-ending-new'); if (nb) nb.classList.toggle('hidden', endingTest);
       sceneParticles('ending-particles');
@@ -11470,7 +11832,7 @@
         RUN.done = true; RUN.active = false;
         finishRunHistory('clear', 36);
         REC.clears++;
-        REC.fullClears++;
+        if (isHardRun()) REC.hardFullClears++; else REC.fullClears++; /* 完全クリア回数はモード別に数える */
         captureBestPartyAtRunEnd(true); /* 最高到達を更新したランなら最終パーティを記録（saveRecords で保存＋送信） */
         if (!G.hasSymbol){ G.hasSymbol = true; storeSet('neziki_symbol','1'); }
         saveRun(); saveRecords();
@@ -11499,7 +11861,7 @@
       RUN.active = false; RUN.team = null; G.team = [];
       saveRun();
       var ov = $('over-streak'); if(ov) ov.innerHTML = '<span style="font-size:1.2rem;">ステージ</span>' + reachedStage + '<span style="font-size:1.2rem;"> ・ </span>' + globalFloor(reachedStage, reached) + '<span style="font-size:1.2rem;">F / 36F</span>';
-      var oa = $('over-attempts'); if(oa) oa.innerHTML = '到達：ステージ'+reachedStage+'・'+globalFloor(reachedStage, reached)+'F ／ バトル挑戦回数 '+RUN.attempts+'回 ― 新しいランは<span class="nw">ステージ1のレンタルから選び直しです</span>';
+      var oa = $('over-attempts'); if(oa) oa.innerHTML = (RUN.mode==='hard' ? '<span class="hard-badge">ハード</span> ' : '') + '到達：ステージ'+reachedStage+'・'+globalFloor(reachedStage, reached)+'F ／ バトル挑戦回数 '+RUN.attempts+'回 ― 新しいランは<span class="nw">ステージ1のレンタルから選び直しです</span>';
       showScreen('over'); /* BGMは止まり（bgmStop）、下のジングルの後は無音 */
       if (G.screen!=='title') playJingle('gameover'); /* 短く沈んだ敗北のフレーズを1回だけ（タイトルへ戻っていたら鳴らさない） */
     }
@@ -11513,7 +11875,7 @@
        退避しておき、出るときにそのまま戻す。テスト中にリフレッシュしても、
        セッション保存はテスト前のままなので壊れない。 */
     var _testStash = null;
-    function enterTestMode(stage, mode){
+    function enterTestMode(stage, mode, hard){
       if (!_testStash){
         _testStash = { team:G.team, enemyTeam:G.enemyTeam, trainer:G.trainer,
           currentNode:G.currentNode, selectedNode:G.selectedNode, floor:G.floor,
@@ -11522,10 +11884,12 @@
       }
       G.testStage = stage;
       G.testMode = mode || 'boss';
+      G.testHard = !!hard;
     }
     function exitTestMode(){
       G.testStage = 0;
       G.testMode = null;
+      G.testHard = false;
       G.wantTitle = false;
       if (_testStash){
         G.team = _testStash.team; G.enemyTeam = _testStash.enemyTeam; G.trainer = _testStash.trainer;
@@ -11541,7 +11905,7 @@
       var ov = $('overlay-testresult'); if (ov) ov.classList.add('hidden');
     }
     function startBossTest(stage){
-      enterTestMode(stage, 'boss');
+      enterTestMode(stage, 'boss', true); /* ボス戦テストはハード仕様で対戦する */
       openTestRental();
     }
     /* ステージ3テスト：25F〜36Fだけを通して遊ぶ。進行は通常のマップ進行そのもの
@@ -11553,7 +11917,7 @@
     function startStage3Test(){
       enterTestMode(3, 'stage3');
       var m = genMap(3);
-      RUN = {active:true, wins:0, attempts:0, nodes:m.nodes, edges:m.edges, taken:[], team:null, done:false, stage:3, teamChoicePending:false, s1Foes:null, pendingSwap:null, pendingNode:null, swapCount:0, sbStage:true, sb4:true, evResolved:null, bestBefore:REC.bestTotal, historyNo:0};
+      RUN = {mode:'normal', active:true, wins:0, attempts:0, nodes:m.nodes, edges:m.edges, taken:[], team:null, done:false, stage:3, teamChoicePending:false, s1Foes:null, pendingSwap:null, pendingNode:null, swapCount:0, sbStage:true, sb4:true, evResolved:null, bestBefore:REC.bestTotal, historyNo:0};
       G.team = []; G.enemyTeam = []; G.trainer = null;
       G.currentNode = null; G.selectedNode = null;
       G.floor = 1; G.nodeType = 'normal'; G.isBoss = false; G.finalBattle = false;
@@ -11576,11 +11940,11 @@
         $('tc-title').textContent = 'ステージ3テスト ― 手持ちを選ぼう';
         $('tc-note').innerHTML = 'ステージ3（25F〜36F）だけを通して遊ぶ<b>テストモード</b>です。候補はステージ3の開始時に渡される帯の構成です（候補の格上げはありません）。<b>進行中の挑戦や記録（クリア回数・最高到達・挑戦記録）には影響しません</b>。';
       } else {
-        $('tc-title').textContent = 'ボス戦テスト ― ステージ'+st+'の手持ちを選ぼう';
-        $('tc-note').innerHTML = 'ステージ'+st+'のボス戦だけを対戦する<b>テストモード</b>です。候補はステージ'+st+'の開始時に渡される帯の構成です（候補の格上げはありません）。<b>進行中の挑戦や記録（クリア回数・最高到達・挑戦記録）には影響しません</b>。';
+        $('tc-title').textContent = 'ハードボス戦テスト ― ステージ'+st+'の手持ちを選ぼう';
+        $('tc-note').innerHTML = '<b>ハードモード</b>のステージ'+st+'のボス戦だけを対戦する<b>テストモード</b>です。候補はステージ'+st+'の開始時に渡される帯の構成です（候補の格上げはありません）。<b>進行中の挑戦や記録（クリア回数・最高到達・挑戦記録）には影響しません</b>。';
       }
       var _pn = $('tc-pick-note');
-      if (_pn) _pn.innerHTML = '候補6匹から<b>3匹</b>を<span class="nw">選んでください</span>。自チーム全員には<b>プレイヤー補正（攻・防・特攻・特防 +10）</b>が<span class="nw">適用されます</span>。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。<span id="tc-count" class="mono">（0 / 3）</span>';
+      if (_pn) _pn.innerHTML = '候補6匹から<b>3匹</b>を<span class="nw">選んでください</span>。'+playerBonusHTML()+'。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。<span id="tc-count" class="mono">（0 / 3）</span>';
       G.tcPicks = [];
       var grid = $('tc-grid');
       grid.innerHTML = '';
@@ -11622,7 +11986,7 @@
         playJingle(win ? 'fullclear' : 'gameover');
         return;
       }
-      $('testresult-title').textContent = 'ステージ'+st+' ボス戦テスト ― ' + (win ? '勝利！' : '敗北…');
+      $('testresult-title').textContent = 'ステージ'+st+' ハードボス戦テスト ― ' + (win ? '勝利！' : '敗北…');
       $('testresult-text').innerHTML = (win
         ? '腐神（フカミ）を退けました。'
         : '手持ちが全滅しました。')
@@ -11638,7 +12002,7 @@
        倒した相手チームは RUN.pendingSwap に保存してマス選択後まで保持し、
        選んだマスは RUN.pendingNode に保存する（途中で閉じても再開できる）。 */
     function serializeBattler(b){
-      return {id:b.sp.id, build:(b.build||0), pat:(b.pat||0), ability:b.ability||null, item:b.item||null, itemUsed:!!b.itemUsed,
+      return {id:b.sp.id, build:(b.build||0), pat:(b.pat||0), ability:(originalAbility(b)||null), item:b.item||null, itemUsed:!!b.itemUsed,
               moves:(b.moveSet ? b.moveSet.map(function(s){ return s.name; }) : null),
               stats:{hp:b.stats.hp, atk:b.stats.atk, def:b.stats.def, spa:b.stats.spa, spd:b.stats.spd, spe:b.stats.spe}};
     }
@@ -11682,7 +12046,7 @@
       if (!foes){ hide(); return; }
       /* 次の相手（この後のバトルで表示する編成）を交換画面の間に先読みしておく */
       preloadMonsters(foes, true);
-      if (n.type==='boss') preloadMonsters([{id:'godacid', name:'フ=カミ', types:['どく']}], true);
+      if (n.type==='boss') preloadMonsters([GODACID], true);
       preloadBattleBg();
       var cells = '';
       for (var i = 0; i < 3; i++){
@@ -11695,7 +12059,7 @@
       }
       el.innerHTML = '<div class="cq-team-head">次の相手 ― '+globalFloor(runStage(), n.floor)+'F・<span class="nw">'+nodeTypeLabel(n.type)+'のタイプ</span></div>'
         + '<div class="tc-foe-row">'+cells+'</div>'
-        + (n.type==='boss' ? '<p class="tc-foe-note">3匹目は常に「？」（不明）です。</p>' : '');
+        + (n.type==='boss' ? '<p class="tc-foe-note">'+(isHardRun() ? bossCompText(runStage())+'（タイプは登場するまで不明）。' : '3匹目はフ=カミです（タイプは登場するまで不明）。')+'</p>' : '');
       el.classList.remove('hidden');
     }
     function openSwap(after){
@@ -12225,7 +12589,7 @@
       var src = sp.id==='godacid' ? godArtSrc(sp) : MONSTER_IMAGES[sp.id];
       if (src){
         var errJs = sp.id==='godacid'
-          ? 'if(assetImgQueryFallback(this))return;if(!this.dataset.fb){this.dataset.fb=\'1\';this.src=assetUrl(\'assets/monsters/godacid.webp\');}else{this.style.display=\'none\';var p=document.getElementById(\'art-ph\');if(p)p.classList.add(\'is-error\');}'
+          ? 'if(assetImgQueryFallback(this))return;if(!this.dataset.fb){this.dataset.fb=\'1\';this.src=assetUrl(\'' + 'assets/monsters/godacid.webp' + '\');}else{this.style.display=\'none\';var p=document.getElementById(\'art-ph\');if(p)p.classList.add(\'is-error\');}'
           : 'if(assetImgQueryFallback(this))return;this.style.display=\'none\';var p=document.getElementById(\'art-ph\');if(p)p.classList.add(\'is-error\');';
         /* 原寸が未取得ならサムネイルを下敷きに先行表示し、原寸の到着で差し替える */
         var _thumb = imgThumbSrc(src);
@@ -12303,20 +12667,44 @@
       var el = $('cq-title-progress'); var btn = $('btn-start');
       var pn = $('title-player-name'); if (pn) pn.textContent = playerDisplayName();
       if (typeof syncUpdateBadge === 'function') syncUpdateBadge(); /* 未読の更新があれば入口に NEW を出す */
-      var recTxt = '記録 ― <span class="nw">完全クリア</span> '+REC.fullClears+'回 ／ 最高到達 '+bestReachText();
+      var unlocked = hardUnlocked();
       var hasContinue = !!(RUN.active && RUN.nodes.length && !RUN.done);
+      /* 進行中はそのランのモードで固定。新規開始前だけタイトルで選べる */
+      var effMode = hasContinue ? (RUN.mode === 'hard' ? 'hard' : 'normal') : setSelectedTitleMode(selectedTitleMode);
+      var bn = $('btn-mode-normal'), bh = $('btn-mode-hard');
+      if (bn){
+        bn.classList.toggle('selected', effMode !== 'hard');
+        bn.setAttribute('aria-pressed', effMode !== 'hard' ? 'true' : 'false');
+        bn.disabled = hasContinue;
+      }
+      if (bh){
+        bh.innerHTML = (unlocked ? '🔥 ハード' : '🔒 ハード') + '<span>' + (unlocked ? '補正なし・敵が少し賢い' : '完全クリアで解禁') + '</span>';
+        bh.classList.toggle('selected', effMode === 'hard');
+        bh.setAttribute('aria-pressed', effMode === 'hard' ? 'true' : 'false');
+        bh.disabled = hasContinue || !unlocked;
+      }
+      var lockNote = $('mode-lock-note');
+      if (lockNote) lockNote.textContent = hasContinue ? ('進行中：' + modeLabel(effMode) + '（変更不可）') : (unlocked ? 'ハード解禁済み' : '完全クリアでハード解禁');
+      var modeDesc = $('mode-desc');
+      if (modeDesc) modeDesc.innerHTML = effMode === 'hard'
+        ? '<b>ハード</b>：プレイヤー補正なし。敵AIが少し賢く、相手の手持ちタイプが分かる範囲も狭くなります。ボス戦のフ=カミは<b>通常技が厳選</b>されます。記録とランキングは通常と別です。'
+        : '<b>通常</b>：プレイヤー補正 +10。' + (unlocked ? '記録とランキングはハードと別です。' : '完全クリアするとハードモードが解禁されます。');
+      var recTxt = '記録 ― <span class="nw">通常：完全クリア</span> '+REC.fullClears+'回 ／ 最高到達 '+bestReachText('normal');
+      if (unlocked || REC.hardBestTotal > 0 || REC.hardFullClears > 0){
+        recTxt += '<br />ハード記録 ― <span class="nw">完全クリア</span> '+REC.hardFullClears+'回 ／ 最高到達 '+bestReachText('hard');
+      }
       /* 続きデータが無いときは「最初から やり直す」を選べないようにする（先読み完了前も無効のまま） */
       var restartBtn = $('btn-title-restart');
       if (restartBtn) restartBtn.disabled = !hasContinue || !(typeof PRELOAD_ALL !== 'undefined' && PRELOAD_ALL.done);
       if (hasContinue){
-        if (el) el.innerHTML = '進行中の挑戦：ステージ'+runStage()+'・現在 <b>'+totalProgress()+' / 36</b> フロア踏破 ― <span class="nw">続きから再開できます</span><br />'+recTxt;
-        if (btn) btn.textContent = '▶ 塔の つづきから';
+        if (el) el.innerHTML = '進行中の挑戦（'+modeLabel(effMode)+'）：ステージ'+runStage()+'・現在 <b>'+totalProgress()+' / 36</b> フロア踏破 ― <span class="nw">続きから再開できます</span><br />'+recTxt;
+        if (btn) btn.textContent = '▶ 塔の つづきから' + (effMode === 'hard' ? '（ハード）' : '');
       } else if (RUN.done){
-        if (el) el.innerHTML = '🌅 前回の挑戦は <b>全<span class="nw">3ステージ</span>踏破で<span class="nw">完全クリア</span>！</b><br />'+recTxt;
-        if (btn) btn.textContent = '▶ 新しく 塔を 登る';
+        if (el) el.innerHTML = '🌅 前回の挑戦（'+modeLabel(RUN.mode)+'）は <b>全<span class="nw">3ステージ</span>踏破で<span class="nw">完全クリア</span>！</b><br />'+recTxt;
+        if (btn) btn.textContent = '▶ 新しく 塔を 登る' + (effMode === 'hard' ? '（ハード）' : '');
       } else {
         if (el) el.innerHTML = '全<span class="nw">36フロア</span>（<span class="nw">3ステージ</span>）の<span class="nw">分岐マップ</span>を登り、<span class="nw">12F・24F・36F</span>のボス・腐神を倒して進む。<span class="nw">ステージ3</span>のボスを倒せば<span class="nw">完全クリア</span>。<span class="nw">負けたらステージ1から</span>。<br />'+recTxt;
-        if (btn) btn.textContent = '▶ 塔を 登る';
+        if (btn) btn.textContent = '▶ 塔を 登る' + (effMode === 'hard' ? '（ハード）' : '');
       }
     }
     function abandonRun(){
@@ -12324,7 +12712,7 @@
         $('overlay-cq-reset').classList.add('hidden');
         exitTestMode(); refreshTitle(); showScreen('title'); return;
       }
-      G.testStage = 0; G.testMode = null; _testStash = null;
+      G.testStage = 0; G.testMode = null; G.testHard = false; _testStash = null;
       finishRunHistory('quit'); /* 1戦目が始まっていれば中断として残し、レンタル選択前なら数えない */
       captureBestPartyAtRunEnd(false); /* あきらめる場合も、最高到達を更新済みなら最終パーティを記録してから消す */
       saveRecords();
@@ -12411,6 +12799,8 @@
       else if (SC.phase === 'doctor'){ /* 博士シーンはタップ待ちのまま：タイマーは張らない */ }
       else renderShowcase(); /* 紹介中に戻ったら現在の1匹から再開 */
     });
+    $('btn-mode-normal').addEventListener('click', function(){ setSelectedTitleMode('normal'); seSelect(); refreshTitle(); });
+    $('btn-mode-hard').addEventListener('click', function(){ if (!hardUnlocked()) return; setSelectedTitleMode('hard'); seSelect(); refreshTitle(); });
     $('btn-start').addEventListener('click', function(){
       /* 進行中のランがある「塔の つづきから」ではあらすじを再生しない */
       if (RUN.active && RUN.nodes.length && !RUN.done){
@@ -12423,10 +12813,11 @@
          あらすじ挿絵3枚を再生し、終わったら博士の会話→レンタル紹介へ進む
          （ラン生成はあらすじ終了後。途中で再読み込みしてもタイトルに戻る
          だけで、記録やランは進まない） */
+      var modeAtStart = setSelectedTitleMode(selectedTitleMode);
       showDepartureLoading(function(){
         showSynopsis(function(){
           if (RUN.done){ RUN = defaultRUN(); saveRun(); }
-          startNewRun();
+          startNewRun(modeAtStart);
         });
       });
     });
@@ -12501,6 +12892,8 @@
     $('btn-name-open').addEventListener('click', openProfile);
     $('btn-profile-save').addEventListener('click', savePlayerName);
     $('btn-ranking-open').addEventListener('click', function(){ openRanking(false); });
+    $('btn-rank-normal').addEventListener('click', function(){ seSelect(); openRanking(false, 'normal'); });
+    $('btn-rank-hard').addEventListener('click', function(){ seSelect(); openRanking(false, 'hard'); });
     $('btn-ranking-refresh').addEventListener('click', function(){ openRanking(true); });
     $('btn-history-open').addEventListener('click', openPersonalHistory);
     $('btn-changelog-open').addEventListener('click', openChangelog);
@@ -12546,7 +12939,7 @@
     $('btn-rg-abandon').addEventListener('click', function(){ if (G.testStage){ goToTitle(); return; } /* テスト中は進行中ランを消さず、テストを終えてタイトルへ */ $('overlay-cq-reset').classList.remove('hidden'); });
     $('btn-cq-reset-no').addEventListener('click', function(){ $('overlay-cq-reset').classList.add('hidden'); });
     $('btn-cq-reset-yes').addEventListener('click', abandonRun);
-    $('btn-over-new').addEventListener('click', function(){ startNewRun(); });
+    $('btn-over-new').addEventListener('click', function(){ startNewRun(RUN.mode); });
     $('btn-boss-go').addEventListener('click', bossStart);
     $('overlay-boss').addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#btn-boss-go')) return; finishBossIntroFX(); }); /* 演出中のタップは最終状態へスキップ（任意の1タップ） */
     $('btn-stageclear-go').addEventListener('click', function(){ $('overlay-stageclear').classList.add('hidden'); $('overlay-stageclear').classList.remove('fx-in'); openTeamChoice(); });
@@ -12578,7 +12971,7 @@
         advanceEnding();
       }
     });
-    $('btn-ending-new').addEventListener('click', function(){ if (endingTest){ closeEndingOverlay(); refreshTitle(); showScreen('title'); return; } closeEndingOverlay(); startNewRun(); });
+    $('btn-ending-new').addEventListener('click', function(){ if (endingTest){ closeEndingOverlay(); refreshTitle(); showScreen('title'); return; } var m = RUN.mode; closeEndingOverlay(); startNewRun(m); });
     $('btn-ending-title').addEventListener('click', function(){ closeEndingOverlay(); refreshTitle(); showScreen('title'); });
     document.addEventListener('click', function(e){
       if (!e.target || !e.target.closest) return;
@@ -12602,9 +12995,10 @@
       if (e.target.closest('#enemy-box')){ e.preventDefault(); e.stopPropagation(); openStatusPanel('enemy'); return; }
       var _mid = art.getAttribute('data-mid') || '';
       var sp = speciesById(_mid);
-      if (!sp && _mid==='godacid'){ /* ボス専用種は図鑑に無いので、表示中の個体（第2タイプ込み）から引く */
+      if (!sp && _mid==='godacid'){ /* ボス専用種は図鑑に無いので、表示中の個体から引く。マップのボス詳細からはタイプが変わる前の姿を開く */
         var _eb = G.enemyTeam && G.enemyTeam[G.eActive];
-        sp = (_eb && _eb.sp && _eb.sp.id==='godacid') ? _eb.sp : GODACID;
+        sp = e.target.closest('#rg-detail') ? GODACID
+          : ((_eb && _eb.sp && _eb.sp.id==='godacid') ? _eb.sp : GODACID);
       }
       if (!sp) return;
       e.preventDefault(); e.stopPropagation();
@@ -12669,7 +13063,7 @@
     refreshTitle();
     preloadAllAssets(); /* 読み込み画面で全アセットを読み切り、進捗を表示する */
     renderRanking();
-    syncOnlineRanking(false); /* 既存の記録があればオンラインランキングへ反映する（ニックネーム未登録なら何もしない） */
+    syncOnlineRanking(false, 'normal'); syncOnlineRanking(false, 'hard'); /* 既存の記録があればオンラインランキングへ反映する（通常・ハード別行。ニックネーム未登録なら何もしない） */
     /* セッション復帰は読み込み完了後（exitLoadingScreen）に回す：通常はOP画面を
        挟んでタイトル画面へ、再読み込み時は進行中ランの保存しておいた画面・戦況へ
        OPを挟まずそのまま復帰する */

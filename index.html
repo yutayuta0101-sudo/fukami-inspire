@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <!-- アセット・バージョン（?v=20261211-2）：JS側の ASSET_VERSION と同じ値を
+    <!-- アセット・バージョン（?v=20261211-5）：JS側の ASSET_VERSION と同じ値を
          head/CSS/HTML内にも直接書いている（OGPはクローラーがJSを実行しないため
          静的URLが必須）。assets/ を差し替えた公開では、この値の全出現を新しい値へ
-         一括置換すること（例：sed -i 's/20261211-2/20261212-1/g' index.html）。
+         一括置換すること（例：sed -i 's/20261211-5/20261212-1/g' index.html）。
          index.htmlだけの変更では値を変えない（全アセット再取得になるため）。
          CSS背景2件（バトル背景・エンディング3枚目）はJS定数からCSS変数を生成する。 -->
     <meta name="description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
@@ -17,14 +17,14 @@
     <meta property="og:title" content="フカミインスパイア" />
     <meta property="og:description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
     <meta property="og:url" content="https://yutayuta0101-sudo.github.io/fukami-inspire/" />
-    <meta property="og:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261211-2" />
+    <meta property="og:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261211-5" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="金色の「fkm inspire」ロゴと、燃える塔を見上げるモンスターたち" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="フカミインスパイア" />
     <meta name="twitter:description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
-    <meta name="twitter:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261211-2" />
+    <meta name="twitter:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261211-5" />
     <!-- タイトルロゴの preload は置かない：起動直後は読み込み挿絵が最優先で、
          ロゴは全アセット先読みの先頭で取得され、タイトル表示までに間に合う -->
     <title>フカミインスパイア</title>
@@ -1359,6 +1359,7 @@
         .dx-build{ padding:5px 8px; margin-top:5px; }
         .dx-base-grid{ margin-top:6px; }
       }
+      .rank-refresh{ flex:0 0 auto; min-height:40px; padding:8px 14px; font-size:.9rem; white-space:nowrap; }
       .rank-status{ font-size:.82rem; color:var(--ink-dim); line-height:1.7; margin:8px 2px 0; }
       .rank-status:empty{ display:none; }
       .rank-you{ flex:0 0 auto; font-size:.7rem; font-weight:900; color:#241a05; background:var(--gold); border-radius:999px; padding:2px 9px; line-height:1.6; white-space:nowrap; }
@@ -2128,10 +2129,10 @@
          HTML解析のこの時点で画像取得を始める（版は ASSET_VERSION と同じ値） */
       (function(){
         var arts = [
-          { src:'assets/loading-1.webp?v=20261211-2', alt:'こたつでまったりするコタツニャオとゴマダンゴパンダ', caption:'コタツニャオとゴマダンゴパンダの、こたつ日和' },
-          { src:'assets/loading-2.webp?v=20261211-2', alt:'夜の森で大きなあくびをするカキゴオリベアーと、ランタンで照らすホタルダケ', caption:'ホタルダケとカキゴオリベアーの、夜の森' },
-          { src:'assets/loading-3.webp?v=20261211-2', alt:'お祭りの屋台でたこ焼きを焼くタコヤキダコと、目を輝かせるチャワンムシ', caption:'タコヤキダコとチャワンムシの、屋台の夕方' },
-          { src:'assets/loading-4.webp?v=20261211-2', alt:'朝の野原で大きく伸びをするデンチゴリラと、電池の上に止まるハトムギ', caption:'デンチゴリラとハトムギの、朝の野原' }
+          { src:'assets/loading-1.webp?v=20261211-5', alt:'こたつでまったりするコタツニャオとゴマダンゴパンダ', caption:'コタツニャオとゴマダンゴパンダの、こたつ日和' },
+          { src:'assets/loading-2.webp?v=20261211-5', alt:'夜の森で大きなあくびをするカキゴオリベアーと、ランタンで照らすホタルダケ', caption:'ホタルダケとカキゴオリベアーの、夜の森' },
+          { src:'assets/loading-3.webp?v=20261211-5', alt:'お祭りの屋台でたこ焼きを焼くタコヤキダコと、目を輝かせるチャワンムシ', caption:'タコヤキダコとチャワンムシの、屋台の夕方' },
+          { src:'assets/loading-4.webp?v=20261211-5', alt:'朝の野原で大きく伸びをするデンチゴリラと、電池の上に止まるハトムギ', caption:'デンチゴリラとハトムギの、朝の野原' }
         ];
         var pick = arts[Math.floor(Math.random() * arts.length)];
         var img = document.getElementById('loading-art');
@@ -2143,12 +2144,12 @@
 
       <!-- ======== OP（読み込み後・タイトル前。タップでタイトルボイス→タイトル／登録画面） ======== -->
       <section id="screen-op" class="hidden" aria-label="フカミインスパイア OP画面">
-        <img class="op-bg" src="assets/title-logo.jpg?v=20261211-2" alt="" aria-hidden="true" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+        <img class="op-bg" src="assets/title-logo.jpg?v=20261211-5" alt="" aria-hidden="true" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
         <div class="op-shade" aria-hidden="true"></div>
         <div class="op-glow" aria-hidden="true"></div>
         <div class="op-particles" id="op-particles" aria-hidden="true"></div>
         <button class="op-start" id="btn-op-start" type="button" aria-label="タップして はじめる">
-          <span class="op-logo-wrap"><img class="op-logo" src="assets/title-logo.jpg?v=20261211-2" alt="fkm inspire" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" /></span>
+          <span class="op-logo-wrap"><img class="op-logo" src="assets/title-logo.jpg?v=20261211-5" alt="fkm inspire" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" /></span>
           <span class="op-title-ja">フカミインスパイア</span>
           <span class="op-hint" id="op-hint">タップして はじめる</span>
         </button>
@@ -2165,7 +2166,7 @@
         </div>
         <div class="hazard"></div>
         <div class="title-block intro-logo-wrap">
-          <img class="title-logo" src="assets/title-logo.jpg?v=20261211-2" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+          <img class="title-logo" src="assets/title-logo.jpg?v=20261211-5" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
           <p class="subtitle" id="title-subtitle" style="margin-top:10px;"><span class="nw">レンタルモンスターで挑む、</span><span class="nw">全3ステージ・全36フロアの</span><span class="nw">ローグライクバトル</span></p>
         </div>
         <div class="panel player-line">
@@ -2210,6 +2211,7 @@
       <section id="screen-ranking" class="hidden">
         <div class="ht-head">
           <h2>🏆 ランキング</h2>
+          <button class="btn rank-refresh" id="btn-ranking-refresh" type="button">🔄 更新</button>
         </div>
         <p class="sec-note"><span class="nw">みんなのランキングです</span>。<span class="nw">ニックネーム・最高到達・</span><span class="nw">完全クリア回数と、</span><span class="nw">最高到達時の</span><span class="nw">最終パーティが</span><span class="nw">オンラインランキングに送信され</span>、<span class="nw">URLから遊んだ人同士で</span><span class="nw">比べられます</span>。</p>
         <div class="rank-list" id="ranking-list"></div>
@@ -2456,7 +2458,7 @@
         </div>
         <div class="panel ht-stage" id="ht-stage">
           <div class="ht-page" data-ht-page>
-            <div class="ht-fig"><img loading="lazy" decoding="async" src="assets/title-logo.jpg?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="タイトルロゴ「fkm inspire」。燃える塔と金色の英字題字" /></div>
+            <div class="ht-fig"><img loading="lazy" decoding="async" src="assets/title-logo.jpg?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="タイトルロゴ「fkm inspire」。燃える塔と金色の英字題字" /></div>
             <div class="ht-fig" style="margin-top:8px;"><div class="ht-flow ht-flow-big"><span class="ht-unit"><span class="ht-step">レンタル</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">マップ</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">バトル</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">交換</span><span class="ht-arr">→</span></span><span class="ht-step ht-step-boss">ボス</span></div></div>
             <h3 class="ht-title">① 塔を登る</h3>
             <div class="ht-body">
@@ -2498,9 +2500,9 @@
           </div>
           <div class="ht-page" data-ht-page>
             <div class="ht-fig"><div class="ht-fig-art">
-              <img loading="lazy" decoding="async" src="assets/monsters/kawatokong.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：自分のモンスター（カワトコング）" />
+              <img loading="lazy" decoding="async" src="assets/monsters/kawatokong.webp?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：自分のモンスター（カワトコング）" />
               <span class="ht-vs">VS</span>
-              <img loading="lazy" decoding="async" src="assets/monsters/danbiransu.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：相手のモンスター（ダンビランス）" />
+              <img loading="lazy" decoding="async" src="assets/monsters/danbiransu.webp?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：相手のモンスター（ダンビランス）" />
             </div></div>
             <h3 class="ht-title">③ バトル</h3>
             <div class="ht-body">
@@ -2612,7 +2614,7 @@
         <!-- 博士シーン（タップで紹介へ進む） -->
         <div id="sc-doctor-view" role="button" tabindex="0" aria-label="タップでモンスター紹介へ進む">
           <div class="panel doc-scene">
-            <div class="doc-figure"><img loading="lazy" decoding="async" class="doc-img" src="assets/professor.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="後退した生え際に白髪混じりの黒髪を後ろへ流し、黒縁の眼鏡をかけてほんのり企むような笑みを浮かべる、白シャツに黒いスーツの博士" /></div>
+            <div class="doc-figure"><img loading="lazy" decoding="async" class="doc-img" src="assets/professor.webp?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="後退した生え際に白髪混じりの黒髪を後ろへ流し、黒縁の眼鏡をかけてほんのり企むような笑みを浮かべる、白シャツに黒いスーツの博士" /></div>
             <div class="doc-bubble">
               <span class="doc-name">博士</span>
               <p class="doc-text">「ほっほっほ… <span class="nw">よく来たな、</span><span class="nw">挑戦者よ。</span><br />まずは貴様に <b><span class="nw">レンタルモンスター</span></b><span class="nw">を授けよう。</span><br /><span class="nw">この中から</span> <b>3匹</b> <span class="nw">選ぶのじゃ。</span><span class="nw">心して見るがよい！」</span></p>
@@ -2855,7 +2857,7 @@
     <div class="overlay hidden" id="overlay-synopsis" role="dialog" aria-modal="true" aria-label="あらすじ">
       <div class="ending-stage" id="synopsis-stage" data-scene="1" tabindex="0" aria-label="タップで次の場面へ進む">
         <div class="ending-art-wrap">
-          <img id="synopsis-art" src="assets/synopsis-1.webp?v=20261211-2" alt="塔の頂上に腐神が現れ、紫と緑の腐った光をまとって咆哮している" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+          <img id="synopsis-art" src="assets/synopsis-1.webp?v=20261211-5" alt="塔の頂上に腐神が現れ、紫と緑の腐った光をまとって咆哮している" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
           <div class="ending-shade" aria-hidden="true"></div>
           <div class="ending-particles" id="synopsis-particles" aria-hidden="true"></div>
           <div class="ending-flash" aria-hidden="true"></div>
@@ -2874,7 +2876,7 @@
     <div class="overlay hidden" id="overlay-ending" role="dialog" aria-modal="true" aria-label="エンディング">
       <div class="ending-stage" id="ending-stage" data-scene="1" tabindex="0" aria-label="タップで次の場面へ進む">
         <div class="ending-art-wrap">
-          <img id="ending-art" src="assets/ending-1.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="塔の頂上でフ=カミの咆哮が止み、腐った光が金色の光へほどけていく" />
+          <img id="ending-art" src="assets/ending-1.webp?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="塔の頂上でフ=カミの咆哮が止み、腐った光が金色の光へほどけていく" />
           <div class="ending-shade" aria-hidden="true"></div>
           <div class="ending-particles" id="ending-particles" aria-hidden="true"></div>
           <div class="ending-flash" aria-hidden="true"></div>
@@ -2956,8 +2958,8 @@
        されない。
        ■ 配布パッケージ作成時の手順（重要）：
          アセット（assets/ 配下）を差し替えた公開では、下の ASSET_VERSION の
-         値と、HTML/CSS 内に直接書かれた同じ値（?v=20261211-2）を、すべて
-         新しい値へ一括置換すること（例：sed -i 's/20261211-2/20261212-1/g' index.html）。
+         値と、HTML/CSS 内に直接書かれた同じ値（?v=20261211-5）を、すべて
+         新しい値へ一括置換すること（例：sed -i 's/20261211-5/20261212-1/g' index.html）。
          index.html だけの変更（文面・ロジック等）では値を変えないこと
          （変えると全アセットが再ダウンロードされる）。
          1ファイルだけ差し替えた場合は、全体を上げずに
@@ -2970,7 +2972,7 @@
          先読みと表示・再生で同じURLになり、二重取得は起きない。
        ■ フォールバック：クエリ付きURLを読めない環境では、取得失敗時に
          クエリ無しで1回だけ再試行し、成功したら以後はクエリを付けない。 */
-    var ASSET_VERSION = '20261211-2';
+    var ASSET_VERSION = '20261211-5';
     var ASSET_VERSION_OVERRIDES = {};
     var _assetQueryDisabled = false;
     function assetCleanUrl(src){ return src ? String(src).split('?')[0] : src; }
@@ -5121,9 +5123,18 @@
       renderPersonalHistory();
     }
     var _rankingSeq = 0;
-    function openRanking(){
-      renderRanking();
-      setRankingStatus('<span class="nw">みんなのランキングを</span><span class="nw">読み込んでいます…</span>');
+    function setRankingRefreshLoading(loading){
+      var btn = $('btn-ranking-refresh'); if (!btn) return;
+      btn.disabled = !!loading;
+      btn.innerHTML = loading ? '🔄 更新中…' : '🔄 更新';
+    }
+    /* refresh＝更新ボタンからの再取得。今の表示を残したまま取り直す */
+    function openRanking(refresh){
+      if (!refresh) renderRanking();
+      setRankingStatus(refresh
+        ? '<span class="nw">ランキングを</span><span class="nw">更新しています…</span>'
+        : '<span class="nw">みんなのランキングを</span><span class="nw">読み込んでいます…</span>');
+      setRankingRefreshLoading(true);
       showScreen('ranking');
       var seq = ++_rankingSeq;
       /* 一覧取得：party 列がまだ無い環境では party 付き取得が失敗するので、
@@ -5186,12 +5197,14 @@
           setRankingStatus(hasNickname()
             ? '<span class="nw">まだみんなの記録がありません。</span><span class="nw">塔に挑戦すると、</span><span class="nw">ここに記録が載ります。</span>'
             : '<span class="nw">まだみんなの記録がありません。</span><span class="nw">ニックネームを登録して</span><span class="nw">塔に挑戦すると、</span><span class="nw">ここに記録が載ります。</span>');
+          setRankingRefreshLoading(false);
           return;
         }
         var finishRanking = function(){
           renderRankingRows(rows);
           renderPersonalHistory();
           setRankingStatus(hasNickname() ? '' : '<span class="nw">ニックネームを登録すると、</span><span class="nw">あなたの記録も</span><span class="nw">ランキングに載ります。</span>');
+          setRankingRefreshLoading(false);
         };
         if (myRow && myIndex >= 50){
           /* 上位50人に入っていなくても自分の行（同名の最高記録）は常に出す。
@@ -5228,6 +5241,7 @@
         if (seq !== _rankingSeq) return;
         renderRanking(); /* 通信失敗時はこの端末の記録だけを表示する */
         setRankingStatus('<span class="nw">通信できないため、</span><span class="nw">この端末の記録だけを</span><span class="nw">表示しています。</span>');
+        setRankingRefreshLoading(false);
       });
     }
 
@@ -12377,7 +12391,8 @@
     $('btn-howto-open').addEventListener('click', openHowto);
     $('btn-name-open').addEventListener('click', openProfile);
     $('btn-profile-save').addEventListener('click', savePlayerName);
-    $('btn-ranking-open').addEventListener('click', openRanking);
+    $('btn-ranking-open').addEventListener('click', function(){ openRanking(false); });
+    $('btn-ranking-refresh').addEventListener('click', function(){ openRanking(true); });
     $('btn-history-open').addEventListener('click', openPersonalHistory);
     $('btn-changelog-open').addEventListener('click', openChangelog);
     syncUpdateBadge();

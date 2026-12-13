@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <!-- アセット・バージョン（?v=20261211-5）：JS側の ASSET_VERSION と同じ値を
+    <!-- アセット・バージョン（?v=20261211-2）：JS側の ASSET_VERSION と同じ値を
          head/CSS/HTML内にも直接書いている（OGPはクローラーがJSを実行しないため
          静的URLが必須）。assets/ を差し替えた公開では、この値の全出現を新しい値へ
-         一括置換すること（例：sed -i 's/20261211-5/20261212-1/g' index.html）。
+         一括置換すること（例：sed -i 's/20261211-2/20261212-1/g' index.html）。
          index.htmlだけの変更では値を変えない（全アセット再取得になるため）。
          CSS背景2件（バトル背景・エンディング3枚目）はJS定数からCSS変数を生成する。 -->
     <meta name="description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
@@ -16,15 +16,15 @@
     <meta property="og:site_name" content="フカミインスパイア" />
     <meta property="og:title" content="フカミインスパイア" />
     <meta property="og:description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
-    <meta property="og:url" content="https://fukami-inspire.netlify.app/" />
-    <meta property="og:image" content="https://fukami-inspire.netlify.app/assets/ogp.jpg?v=20261211-5" />
+    <meta property="og:url" content="https://yutayuta0101-sudo.github.io/fukami-inspire/" />
+    <meta property="og:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261211-2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="金色の「fkm inspire」ロゴと、燃える塔を見上げるモンスターたち" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="フカミインスパイア" />
     <meta name="twitter:description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
-    <meta name="twitter:image" content="https://fukami-inspire.netlify.app/assets/ogp.jpg?v=20261211-5" />
+    <meta name="twitter:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261211-2" />
     <!-- タイトルロゴの preload は置かない：起動直後は読み込み挿絵が最優先で、
          ロゴは全アセット先読みの先頭で取得され、タイトル表示までに間に合う -->
     <title>フカミインスパイア</title>
@@ -2128,10 +2128,10 @@
          HTML解析のこの時点で画像取得を始める（版は ASSET_VERSION と同じ値） */
       (function(){
         var arts = [
-          { src:'assets/loading-1.webp?v=20261211-5', alt:'こたつでまったりするコタツニャオとゴマダンゴパンダ', caption:'コタツニャオとゴマダンゴパンダの、こたつ日和' },
-          { src:'assets/loading-2.webp?v=20261211-5', alt:'夜の森で大きなあくびをするカキゴオリベアーと、ランタンで照らすホタルダケ', caption:'ホタルダケとカキゴオリベアーの、夜の森' },
-          { src:'assets/loading-3.webp?v=20261211-5', alt:'お祭りの屋台でたこ焼きを焼くタコヤキダコと、目を輝かせるチャワンムシ', caption:'タコヤキダコとチャワンムシの、屋台の夕方' },
-          { src:'assets/loading-4.webp?v=20261211-5', alt:'朝の野原で大きく伸びをするデンチゴリラと、電池の上に止まるハトムギ', caption:'デンチゴリラとハトムギの、朝の野原' }
+          { src:'assets/loading-1.webp?v=20261211-2', alt:'こたつでまったりするコタツニャオとゴマダンゴパンダ', caption:'コタツニャオとゴマダンゴパンダの、こたつ日和' },
+          { src:'assets/loading-2.webp?v=20261211-2', alt:'夜の森で大きなあくびをするカキゴオリベアーと、ランタンで照らすホタルダケ', caption:'ホタルダケとカキゴオリベアーの、夜の森' },
+          { src:'assets/loading-3.webp?v=20261211-2', alt:'お祭りの屋台でたこ焼きを焼くタコヤキダコと、目を輝かせるチャワンムシ', caption:'タコヤキダコとチャワンムシの、屋台の夕方' },
+          { src:'assets/loading-4.webp?v=20261211-2', alt:'朝の野原で大きく伸びをするデンチゴリラと、電池の上に止まるハトムギ', caption:'デンチゴリラとハトムギの、朝の野原' }
         ];
         var pick = arts[Math.floor(Math.random() * arts.length)];
         var img = document.getElementById('loading-art');
@@ -2143,12 +2143,12 @@
 
       <!-- ======== OP（読み込み後・タイトル前。タップでタイトルボイス→タイトル／登録画面） ======== -->
       <section id="screen-op" class="hidden" aria-label="フカミインスパイア OP画面">
-        <img class="op-bg" src="assets/title-logo.jpg?v=20261211-5" alt="" aria-hidden="true" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+        <img class="op-bg" src="assets/title-logo.jpg?v=20261211-2" alt="" aria-hidden="true" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
         <div class="op-shade" aria-hidden="true"></div>
         <div class="op-glow" aria-hidden="true"></div>
         <div class="op-particles" id="op-particles" aria-hidden="true"></div>
         <button class="op-start" id="btn-op-start" type="button" aria-label="タップして はじめる">
-          <span class="op-logo-wrap"><img class="op-logo" src="assets/title-logo.jpg?v=20261211-5" alt="fkm inspire" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" /></span>
+          <span class="op-logo-wrap"><img class="op-logo" src="assets/title-logo.jpg?v=20261211-2" alt="fkm inspire" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" /></span>
           <span class="op-title-ja">フカミインスパイア</span>
           <span class="op-hint" id="op-hint">タップして はじめる</span>
         </button>
@@ -2165,7 +2165,7 @@
         </div>
         <div class="hazard"></div>
         <div class="title-block intro-logo-wrap">
-          <img class="title-logo" src="assets/title-logo.jpg?v=20261211-5" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+          <img class="title-logo" src="assets/title-logo.jpg?v=20261211-2" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
           <p class="subtitle" id="title-subtitle" style="margin-top:10px;"><span class="nw">レンタルモンスターで挑む、</span><span class="nw">全3ステージ・全36フロアの</span><span class="nw">ローグライクバトル</span></p>
         </div>
         <div class="panel player-line">
@@ -2430,7 +2430,7 @@
               <li><b>怪しい行商人</b>：<span class="nw">ランダムな1匹</span>の持ち物が<span class="nw">ランダムな別の持ち物</span>に変わる。<span class="nw">対象は選べない</span>。</li>
               <li><b>鍛錬する兄弟子</b>：選んだ1匹の構成が、同じ種族の別の構成のどれかに<span class="nw">切り替わる</span>。切り替え先は、今いるステージで登場する構成の範囲内から<span class="nw">選ばれる</span>。</li>
               <li><b>毒沼の怪しいキノコ</b>：選んだ1匹のこうげきかとくこうのどちらかが×1.25、最大HPが×0.90に<span class="nw">なる</span>（そのステージ内のみ）。ステージが変わって選び直すときは、効果は<span class="nw">引き継がれない</span>。</li>
-              <li><b>技の巻物</b>：選んだ1匹の技1つが、その子と<span class="nw">タイプ一致</span>で、まだ覚えていない威力60以上の攻撃技の中からランダムな技に<span class="nw">書き換わる</span>（この挑戦中のみ）。<span class="nw">タイプ一致の候補が</span>ない場合は、タイプを問わず威力60以上の攻撃技から<span class="nw">選ばれる</span>。</li>
+              <li><b>技の巻物</b>：選んだ1匹の技1つが、その子に合う、まだ覚えていない威力60以上の攻撃技の中からランダムな技に<span class="nw">書き換わる</span>（この挑戦中のみ）。<span class="nw">こうげき型の子は</span><span class="nw">物理技、</span><span class="nw">とくこう型の子は</span><span class="nw">特殊技</span>が対象で、同値の子はどちらも対象になる。タイプは<span class="nw">問わない</span>。</li>
               <li><b>落雷</b>：ランダムな1匹の持ち物が壊れて「なし」に<span class="nw">なる</span>。</li>
             </ul>
           </div>
@@ -2456,7 +2456,7 @@
         </div>
         <div class="panel ht-stage" id="ht-stage">
           <div class="ht-page" data-ht-page>
-            <div class="ht-fig"><img loading="lazy" decoding="async" src="assets/title-logo.jpg?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="タイトルロゴ「fkm inspire」。燃える塔と金色の英字題字" /></div>
+            <div class="ht-fig"><img loading="lazy" decoding="async" src="assets/title-logo.jpg?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="タイトルロゴ「fkm inspire」。燃える塔と金色の英字題字" /></div>
             <div class="ht-fig" style="margin-top:8px;"><div class="ht-flow ht-flow-big"><span class="ht-unit"><span class="ht-step">レンタル</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">マップ</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">バトル</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">交換</span><span class="ht-arr">→</span></span><span class="ht-step ht-step-boss">ボス</span></div></div>
             <h3 class="ht-title">① 塔を登る</h3>
             <div class="ht-body">
@@ -2498,9 +2498,9 @@
           </div>
           <div class="ht-page" data-ht-page>
             <div class="ht-fig"><div class="ht-fig-art">
-              <img loading="lazy" decoding="async" src="assets/monsters/kawatokong.webp?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：自分のモンスター（カワトコング）" />
+              <img loading="lazy" decoding="async" src="assets/monsters/kawatokong.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：自分のモンスター（カワトコング）" />
               <span class="ht-vs">VS</span>
-              <img loading="lazy" decoding="async" src="assets/monsters/danbiransu.webp?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：相手のモンスター（ダンビランス）" />
+              <img loading="lazy" decoding="async" src="assets/monsters/danbiransu.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：相手のモンスター（ダンビランス）" />
             </div></div>
             <h3 class="ht-title">③ バトル</h3>
             <div class="ht-body">
@@ -2612,7 +2612,7 @@
         <!-- 博士シーン（タップで紹介へ進む） -->
         <div id="sc-doctor-view" role="button" tabindex="0" aria-label="タップでモンスター紹介へ進む">
           <div class="panel doc-scene">
-            <div class="doc-figure"><img loading="lazy" decoding="async" class="doc-img" src="assets/professor.webp?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="後退した生え際に白髪混じりの黒髪を後ろへ流し、黒縁の眼鏡をかけてほんのり企むような笑みを浮かべる、白シャツに黒いスーツの博士" /></div>
+            <div class="doc-figure"><img loading="lazy" decoding="async" class="doc-img" src="assets/professor.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="後退した生え際に白髪混じりの黒髪を後ろへ流し、黒縁の眼鏡をかけてほんのり企むような笑みを浮かべる、白シャツに黒いスーツの博士" /></div>
             <div class="doc-bubble">
               <span class="doc-name">博士</span>
               <p class="doc-text">「ほっほっほ… <span class="nw">よく来たな、</span><span class="nw">挑戦者よ。</span><br />まずは貴様に <b><span class="nw">レンタルモンスター</span></b><span class="nw">を授けよう。</span><br /><span class="nw">この中から</span> <b>3匹</b> <span class="nw">選ぶのじゃ。</span><span class="nw">心して見るがよい！」</span></p>
@@ -2855,7 +2855,7 @@
     <div class="overlay hidden" id="overlay-synopsis" role="dialog" aria-modal="true" aria-label="あらすじ">
       <div class="ending-stage" id="synopsis-stage" data-scene="1" tabindex="0" aria-label="タップで次の場面へ進む">
         <div class="ending-art-wrap">
-          <img id="synopsis-art" src="assets/synopsis-1.webp?v=20261211-5" alt="塔の頂上に腐神が現れ、紫と緑の腐った光をまとって咆哮している" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+          <img id="synopsis-art" src="assets/synopsis-1.webp?v=20261211-2" alt="塔の頂上に腐神が現れ、紫と緑の腐った光をまとって咆哮している" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
           <div class="ending-shade" aria-hidden="true"></div>
           <div class="ending-particles" id="synopsis-particles" aria-hidden="true"></div>
           <div class="ending-flash" aria-hidden="true"></div>
@@ -2874,7 +2874,7 @@
     <div class="overlay hidden" id="overlay-ending" role="dialog" aria-modal="true" aria-label="エンディング">
       <div class="ending-stage" id="ending-stage" data-scene="1" tabindex="0" aria-label="タップで次の場面へ進む">
         <div class="ending-art-wrap">
-          <img id="ending-art" src="assets/ending-1.webp?v=20261211-5" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="塔の頂上でフ=カミの咆哮が止み、腐った光が金色の光へほどけていく" />
+          <img id="ending-art" src="assets/ending-1.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="塔の頂上でフ=カミの咆哮が止み、腐った光が金色の光へほどけていく" />
           <div class="ending-shade" aria-hidden="true"></div>
           <div class="ending-particles" id="ending-particles" aria-hidden="true"></div>
           <div class="ending-flash" aria-hidden="true"></div>
@@ -2956,8 +2956,8 @@
        されない。
        ■ 配布パッケージ作成時の手順（重要）：
          アセット（assets/ 配下）を差し替えた公開では、下の ASSET_VERSION の
-         値と、HTML/CSS 内に直接書かれた同じ値（?v=20261211-5）を、すべて
-         新しい値へ一括置換すること（例：sed -i 's/20261211-5/20261212-1/g' index.html）。
+         値と、HTML/CSS 内に直接書かれた同じ値（?v=20261211-2）を、すべて
+         新しい値へ一括置換すること（例：sed -i 's/20261211-2/20261212-1/g' index.html）。
          index.html だけの変更（文面・ロジック等）では値を変えないこと
          （変えると全アセットが再ダウンロードされる）。
          1ファイルだけ差し替えた場合は、全体を上げずに
@@ -2970,7 +2970,7 @@
          先読みと表示・再生で同じURLになり、二重取得は起きない。
        ■ フォールバック：クエリ付きURLを読めない環境では、取得失敗時に
          クエリ無しで1回だけ再試行し、成功したら以後はクエリを付けない。 */
-    var ASSET_VERSION = '20261211-5';
+    var ASSET_VERSION = '20261211-2';
     var ASSET_VERSION_OVERRIDES = {};
     var _assetQueryDisabled = false;
     function assetCleanUrl(src){ return src ? String(src).split('?')[0] : src; }
@@ -5060,20 +5060,55 @@
           + '</div>';
       }).join('');
     }
+    /* 同名の記録は最高記録だけを表示する：最高到達が上、同到達なら完全クリア回数が
+       多い行を残す。同点なら自分の行（この端末の最終パーティ付き）を優先し、
+       パーティが無い行が残る場合は同点の相手行のパーティを引き継ぐ。
+       ニックネーム未登録の行（unnamed）は別人同士の可能性があるので寄せない */
+    function dedupeRankingRows(rows){
+      var byName = {}, order = [];
+      rows.forEach(function(r, i){
+        var key = r.unnamed ? ('__unnamed_' + i) : r.name.replace(/^\s+|\s+$/g, '');
+        var cur = byName[key];
+        if (!cur){ byName[key] = r; order.push(key); return; }
+        var tied = (r.best === cur.best && r.clears === cur.clears);
+        var better = (r.best !== cur.best) ? r.best > cur.best
+          : (r.clears !== cur.clears) ? r.clears > cur.clears
+          : (r.me && !cur.me) ? true
+          : (!!r.party && !cur.party);
+        if (better){
+          if (!r.party && tied) r.party = cur.party;
+          byName[key] = r;
+        } else if (!cur.party && r.party && tied){
+          cur.party = r.party;
+        }
+      });
+      return order.map(function(k){ return byName[k]; });
+    }
     /* 自分の順位：自分より上位（最高到達が上、または同到達で完全クリア回数が多い）の
-       件数を数えて +1 する。上位50件の外でも自分の行を出すために使う。
+       「名前」の数を数えて +1 する。同名の記録は最高記録だけを表示するので、
+       同じ名前の行が複数あっても1人分として数える（上位の行がある名前は、
+       その最高記録も上位にあるため、名前の重複を除けばよい）。
+       上位50人の外でも自分の行を出すために使う。
        取得に失敗したら null（順位は「―」表示のまま、行自体は出す） */
-    function fetchMyRankingRank(){
-      var best = onlineBestFloor();
-      var clears = Math.max(0, Math.floor(REC.fullClears) || 0);
+    function fetchMyRankingRank(best, clears){
+      if (typeof best !== 'number') best = onlineBestFloor();
+      if (typeof clears !== 'number') clears = Math.max(0, Math.floor(REC.fullClears) || 0);
       var or = '(best_floor.gt.' + best + ',and(best_floor.eq.' + best + ',clears.gt.' + clears + '))';
-      return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=name&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + '&or=' + encodeURIComponent(or), {
-        method: 'HEAD',
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'count=exact', 'Range': '0-0' }
+      return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=name&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + '&or=' + encodeURIComponent(or) + '&limit=1000', {
+        method: 'GET',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
       }).then(function(r){
-        var cr = (r && r.headers && r.headers.get) ? (r.headers.get('content-range') || '') : '';
-        var m = /\/(\d+)$/.exec(cr);
-        return m ? (parseInt(m[1], 10) + 1) : null;
+        if (!r || !r.ok) return null;
+        return r.json();
+      }).then(function(data){
+        if (!Array.isArray(data)) return null;
+        var seen = {}, count = 0;
+        data.forEach(function(r, i){
+          var nm = String((r && r.name) || '').replace(/^\s+|\s+$/g, '');
+          var key = nm ? nm : ('__unnamed_' + i);
+          if (!seen[key]){ seen[key] = true; count++; }
+        });
+        return count + 1;
       }).catch(function(){ return null; });
     }
     function openPersonalHistory(){
@@ -5095,9 +5130,10 @@
          その場合は party 無しで取り直して従来表示にフォールバックする */
       var fetchRankingList = function(withParty){
         /* client_id は取得しない（他プレイヤーの記録上書きキーになるため一覧に含めない）。
-           接続テスト行の除外はサーバー側フィルタで行い、自分の行はニックネームと記録の一致で判定する */
+           接続テスト行の除外はサーバー側フィルタで行い、自分の行はニックネームの一致で判定する。
+           同名の記録を最高記録だけに寄せたうえで上位50人を表示するため、多めに取得する */
         var cols = withParty ? 'name,best_floor,clears,party' : 'name,best_floor,clears';
-        return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=' + cols + '&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + '&order=best_floor.desc,clears.desc&limit=50', {
+        return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=' + cols + '&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + '&order=best_floor.desc,clears.desc,updated_at.desc&limit=500', {
           method: 'GET',
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
         }).then(function(r){
@@ -5114,28 +5150,37 @@
         return fetchRankingList(!_partyColumnMissing);
       }).then(function(data){
         if (seq !== _rankingSeq) return;
-        var _meMarked = false;
         var rows = (Array.isArray(data) ? data : [])
           .filter(function(r){ return !!r; })
           .map(function(r){
-            var row = {
+            return {
               name: String(r.name || '（未登録）').slice(0, 12),
+              unnamed: !String(r.name || '').replace(/^\s+|\s+$/g, ''),
               best: Math.max(0, Math.min(36, Math.floor(r.best_floor) || 0)),
               clears: Math.max(0, Math.floor(r.clears) || 0),
               party: normalizePartyIds(r.party),
               me: false
             };
-            /* 自分の行：ニックネームと記録がこの端末の記録と一致する最初の行（client_idは取得しない） */
-            if (!_meMarked && PLAYER_NAME && row.name === PLAYER_NAME.slice(0, 12)
-                && row.best === onlineBestFloor() && row.clears === (Math.floor(REC.fullClears) || 0)){
-              row.me = true; _meMarked = true;
-              /* 自分の行はこの端末の最終パーティを正とする（party 列が無い／
-                 送信が追いついていない環境でも自分のパーティは表示できる） */
-              if (REC.bestParty) row.party = REC.bestParty;
-            }
-            return row;
           });
+        /* 自分の記録も候補に入れてから同名を寄せる。送信が追いついていない場合でも、
+           この端末の記録が同名の中で最高ならそれを表示し、最終パーティも
+           この端末のものを使う（party 列が無い環境でも自分のパーティは表示できる） */
+        if (hasNickname() && hasRankingRecord()) rows.push(localRankingRow());
+        rows = dedupeRankingRows(rows);
         rows.sort(function(a, b){ return (b.best - a.best) || (b.clears - a.clears); });
+        /* 同名の最高記録の行を自分の行として扱う（別端末の同名記録の方が上でも、
+           自分の名前の行はその最高記録の1行だけを表示する） */
+        var myName = hasNickname() ? PLAYER_NAME.replace(/^\s+|\s+$/g, '').slice(0, 12) : '';
+        var myRow = null, myIndex = -1;
+        if (myName){
+          for (var ri = 0; ri < rows.length; ri++){
+            if (!rows[ri].unnamed && rows[ri].name.replace(/^\s+|\s+$/g, '') === myName){
+              myRow = rows[ri]; myIndex = ri; break;
+            }
+          }
+          if (myRow) myRow.me = true;
+        }
+        rows = rows.slice(0, 50);
         if (!rows.length){
           renderRanking();
           setRankingStatus(hasNickname()
@@ -5148,8 +5193,23 @@
           renderPersonalHistory();
           setRankingStatus(hasNickname() ? '' : '<span class="nw">ニックネームを登録すると、</span><span class="nw">あなたの記録も</span><span class="nw">ランキングに載ります。</span>');
         };
-        if (!_meMarked && hasRankingRecord()){
-          /* 上位50件に入っていなくても自分の行は常に出す。順位は後から取得して差し替える */
+        if (myRow && myIndex >= 50){
+          /* 上位50人に入っていなくても自分の行（同名の最高記録）は常に出す。
+             順位は同名を1人分として数え直して、後から取得して差し替える */
+          myRow.dividerBefore = true;
+          myRow.rankUnknown = true;
+          rows.push(myRow);
+          finishRanking();
+          fetchMyRankingRank(myRow.best, myRow.clears).then(function(rank){
+            if (seq !== _rankingSeq || !rank) return;
+            myRow.rankNo = rank;
+            myRow.rankUnknown = false;
+            renderRankingRows(rows);
+          });
+          return;
+        }
+        if (!myRow && hasRankingRecord()){
+          /* ニックネーム未登録でも、自分の記録は下に出す（順位は後から取得して差し替える） */
           var mine = localRankingRow();
           mine.dividerBefore = true;
           mine.rankUnknown = true;
@@ -5176,6 +5236,10 @@
        id は未読判定用：同じ日に複数回公開する場合は '2026-12-11-2' のように
        末尾へ連番を付けて、直前の id と重ならないようにすること。 */
     var UPDATE_HISTORY = [
+      { id: '2026-12-13', date: '2026年12月13日', items: [
+        '技の巻物で書き換わる技が、タイプを問わず、そのモンスターの適性に合う（こうげき型は物理技、とくこう型は特殊技）、まだ覚えていない攻撃技になりました',
+        'ランキングで、同じニックネームの記録は最高記録だけが表示されるようになりました'
+      ] },
       { id: '2026-12-12', date: '2026年12月12日', items: [
         'こだわり系の道具で技が固定されている間も、他の技が見えるようになりました（選択はできません）',
         'しんそくを覚えるモンスターを調整しました',
@@ -11929,7 +11993,7 @@
           {label:'キノコを 食べさせる', gold:true, disabled:(G.evSel===null || !G.evStat), onClick:doEvMushroom}
         ]);
       } else if (G.evKind==='scroll'){
-        desc.innerHTML='「<b>技の巻物</b>」が 落ちている。手持ち1匹と、その技1つを選ぶと、その技が <b>その子と タイプ一致で、まだ覚えていない 威力60以上の 攻撃技の中から ランダムな技に 書き換わる</b>という（効果は この塔の攻略中のみ）。';
+        desc.innerHTML='「<b>技の巻物</b>」が 落ちている。手持ち1匹と、その技1つを選ぶと、その技が <b>その子に合う、まだ覚えていない 威力60以上の 攻撃技の中から ランダムな技に 書き換わる</b>という（こうげき型の子は物理技、とくこう型の子は特殊技、同値の子はどちらも対象です。タイプは問いません。効果は この塔の攻略中のみ）。';
         body.appendChild(evMakeGrid('選ぶ'));
         if (G.evSel!==null){
           var wb=G.team[G.evSel], wv=document.createElement('div');
@@ -11976,20 +12040,21 @@
       if (G.evSel===null || G.evSelMove===null) return;
       var b=G.team[G.evSel];
       var known=b.moveSet.map(function(s){ return s.name; });
+      /* 書き換え先はタイプを問わず、その子の適性に合う攻撃技から選ぶ：
+         こうげき型（こうげき＞とくこう）は物理技、とくこう型は特殊技、
+         同値の子は物理・特殊の両方が対象。まだ覚えていない威力60以上の技に限る */
+      var wantCat=(b.stats.atk===b.stats.spa) ? null : (b.stats.atk>b.stats.spa ? 'p' : 's');
       var pool=Object.keys(MOVES).filter(function(mn){
         if (mn==='わるあがき' || isKamiMove(mn)) return false; /* カミノワザはフ=カミ専用 */
         if (known.indexOf(mn)>=0) return false;
         var mv=MOVES[mn];
         if (!mv || (mv.c!=='p' && mv.c!=='s')) return false;
+        if (wantCat && mv.c!==wantCat) return false;
         if (typeof mv.pw!=='number' || !(mv.pw>=60)) return false;
         if (mv.fx && mv.fx.fixedLevel) return false;
+        if (mv.fx && mv.fx.useOwnDef) return false; /* ボディプレスはぼうぎょ依存で、物理適性とは合わないため除く */
         return true;
       });
-      /* 書き換え先は、そのモンスターとタイプ一致で、まだ覚えていない攻撃技から選ぶ。
-         タイプ一致の候補がない場合だけ、従来通りタイプを問わず全体から選ぶ */
-      var myTypes=(b.baseTypes && b.baseTypes.length) ? b.baseTypes : (b.types || []);
-      var stabPool=pool.filter(function(mn){ return myTypes.indexOf(MOVES[mn].t)>=0; });
-      if (stabPool.length) pool=stabPool;
       if (!pool.length) return;
       var nn=pool[Math.floor(Math.random()*pool.length)];
       var old=b.moveSet[G.evSelMove].name;

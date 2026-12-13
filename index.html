@@ -1990,37 +1990,49 @@
       .ht-dot.on{ background:var(--teal); border-color:var(--teal); }
       .ht-rules-link{ margin-top:14px; }
 
-      /* ===== 読み込み画面（起動時：挿絵4種からランダムに1枚＋進捗） =====
-         全アセット先読みが終わるまでタイトル画面は触らせず、この画面で待たせる。
-         完了後はフェードアウトしてタイトル（再読み込み時は復帰先の画面）へ進む */
+      /* ===== 読み込み画面（挿絵3種からランダムに1枚＋進捗） =====
+         起動時は全アセット先読みが終わるまでタイトル画面は触らせず、この画面で
+         待たせる。完了後はフェードアウトしてタイトル（再読み込み時は復帰先の
+         画面）へ進む。「塔を登る」を押した後も、同じ画面を出発ロードとして
+         再表示し、あらすじへ進む前に挿絵を見せる */
       #screen-loading{ position:fixed; inset:0; z-index:120; overflow:hidden; background:#0a0e18;
         transition:opacity .45s ease; }
       #screen-loading.is-leaving{ opacity:0; pointer-events:none; }
+      #screen-loading.is-entering{ opacity:0; }
+      /* 挿絵ごとの上下位置は --art-shift（負で上寄せ）／下端が空かない分の
+         追加拡大 --art-zoom で調整する。指定のない挿絵は従来どおり */
       #loading-art{ position:absolute; inset:0; display:block; width:100%; height:100%;
         object-fit:cover; object-position:center 36%;
         filter:saturate(1.04) contrast(1.02); will-change:transform;
+        transform:translateY(var(--art-shift, 0%)) scale(calc(1.05 + var(--art-zoom, 0)));
         animation:loadingZoom 14s cubic-bezier(.16,.72,.24,1) both; }
-      @keyframes loadingZoom{ from{ transform:scale(1.05); } to{ transform:scale(1.13); } }
+      @keyframes loadingZoom{
+        from{ transform:translateY(var(--art-shift, 0%)) scale(calc(1.05 + var(--art-zoom, 0))); }
+        to{ transform:translateY(var(--art-shift, 0%)) scale(calc(1.13 + var(--art-zoom, 0))); } }
+      /* 挿絵のモンスターを隠さないよう、陰影は下端だけ薄く、文字パネルは
+         小さく半透明にして透かして見せる */
       .loading-shade{ position:absolute; inset:0; pointer-events:none;
-        background:linear-gradient(180deg, rgba(5,8,16,.20) 0%, rgba(5,8,16,0) 26%, rgba(5,8,16,0) 52%, rgba(4,6,12,.55) 76%, rgba(3,5,10,.90) 100%); }
-      .loading-panel{ position:absolute; left:16px; right:16px; max-width:520px; margin:0 auto;
-        bottom:max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px), calc(var(--bottom-padding, 0px) + 14px));
-        padding:15px 18px 14px; border:1px solid rgba(247,215,116,.5); border-radius:10px; text-align:center;
-        background:linear-gradient(180deg, rgba(16,20,34,.72), rgba(7,10,18,.9));
-        box-shadow:0 14px 38px rgba(0,0,0,.52), inset 0 1px 0 rgba(255,246,200,.16);
-        backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); }
-      .loading-caption{ margin:0 0 4px; color:#e6d9b8; font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
-        font-size:.88rem; font-weight:700; line-height:1.6; letter-spacing:.03em; text-shadow:0 2px 8px rgba(0,0,0,.7); }
-      .loading-title{ margin:0 0 12px; color:#fff7df; font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
-        font-size:1.28rem; font-weight:700; letter-spacing:.16em; text-shadow:0 2px 10px rgba(0,0,0,.72); }
+        background:linear-gradient(180deg, rgba(5,8,16,.14) 0%, rgba(5,8,16,0) 22%, rgba(5,8,16,0) 68%, rgba(4,6,12,.26) 86%, rgba(3,5,10,.52) 100%); }
+      .loading-panel{ position:absolute; left:12px; right:12px; max-width:400px; margin:0 auto;
+        bottom:max(10px, calc(env(safe-area-inset-bottom, 0px) + 8px), calc(var(--bottom-padding, 0px) + 8px));
+        padding:8px 14px 9px; border:1px solid rgba(247,215,116,.38); border-radius:10px; text-align:center;
+        background:linear-gradient(180deg, rgba(16,20,34,.40), rgba(7,10,18,.52));
+        box-shadow:0 8px 24px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,246,200,.14);
+        backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+      .loading-caption{ margin:0; color:#f0e3c0; font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+        font-size:.74rem; font-weight:700; line-height:1.45; letter-spacing:.03em; text-shadow:0 1px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
+      .loading-title{ margin:2px 0 7px; color:#fff7df; font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+        font-size:1.02rem; font-weight:700; letter-spacing:.14em; text-shadow:0 2px 8px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.9); }
       .loading-dots i{ font-style:normal; animation:loadingDot 1.2s ease-in-out infinite; }
       .loading-dots i:nth-child(2){ animation-delay:.2s; }
       .loading-dots i:nth-child(3){ animation-delay:.4s; }
       @keyframes loadingDot{ 0%,100%{ opacity:.25; } 50%{ opacity:1; } }
-      .load-progress{ margin:0 auto; max-width:420px; text-align:center; }
-      .load-bar{ height:8px; border-radius:5px; background:rgba(11,15,26,.85); border:1px solid rgba(247,215,116,.45); overflow:hidden; }
-      .load-bar > div{ height:100%; width:0; background:linear-gradient(90deg, var(--teal), var(--gold-bright)); border-radius:5px; transition:width .25s ease; }
-      .load-label{ margin-top:7px; font-size:.82rem; font-weight:700; color:#e6ddc6; font-variant-numeric:tabular-nums; text-shadow:0 1px 6px rgba(0,0,0,.8); }
+      .load-progress{ margin:0 auto; max-width:340px; text-align:center; }
+      .load-bar{ height:6px; border-radius:4px; background:rgba(11,15,26,.55); border:1px solid rgba(247,215,116,.4); overflow:hidden; }
+      .load-bar > div{ height:100%; width:0; background:linear-gradient(90deg, var(--teal), var(--gold-bright)); border-radius:4px; transition:width .25s ease; }
+      .loading-skip{ margin:5px 0 0; color:#e2d3a6; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-shadow:0 1px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
+      .loading-skip.hidden{ display:none; }
+      .load-label{ margin-top:4px; font-size:.74rem; font-weight:700; color:#efe6cd; font-variant-numeric:tabular-nums; text-shadow:0 1px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
       @media (prefers-reduced-motion: reduce){
         #loading-art{ animation:none; }
         .loading-dots i{ animation:none; opacity:.7; }
@@ -2120,25 +2132,34 @@
         <div class="loading-shade" aria-hidden="true"></div>
         <div class="loading-panel">
           <p class="loading-caption" id="loading-caption"></p>
-          <p class="loading-title">データを読み込み中<span class="loading-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+          <p class="loading-title"><span id="loading-title-text">データを読み込み中</span><span class="loading-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
           <div class="load-progress" data-load-progress aria-live="polite"><div class="load-bar"><div data-load-bar></div></div><div class="load-label" data-load-label>読み込みの準備をしています…</div></div>
+          <p class="loading-skip hidden" id="loading-skip">タップで進む</p>
         </div>
       </section>
       <script>
-      /* 読み込み挿絵は4種からランダムに1枚。大きな本体スクリプトの実行を待たず、
-         HTML解析のこの時点で画像取得を始める（版は ASSET_VERSION と同じ値） */
+      /* 読み込み挿絵は3種からランダムに1枚。大きな本体スクリプトの実行を待たず、
+         HTML解析のこの時点で画像取得を始める（版は ASSET_VERSION_OVERRIDES の
+         loading-*.webp と同じ値）。一覧と選択結果は本体側でも使うため window へ残す */
       (function(){
         var arts = [
-          { src:'assets/loading-1.webp?v=20261211-5', alt:'こたつでまったりするコタツニャオとゴマダンゴパンダ', caption:'コタツニャオとゴマダンゴパンダの、こたつ日和' },
-          { src:'assets/loading-2.webp?v=20261211-5', alt:'夜の森で大きなあくびをするカキゴオリベアーと、ランタンで照らすホタルダケ', caption:'ホタルダケとカキゴオリベアーの、夜の森' },
-          { src:'assets/loading-3.webp?v=20261211-5', alt:'お祭りの屋台でたこ焼きを焼くタコヤキダコと、目を輝かせるチャワンムシ', caption:'タコヤキダコとチャワンムシの、屋台の夕方' },
-          { src:'assets/loading-4.webp?v=20261211-5', alt:'朝の野原で大きく伸びをするデンチゴリラと、電池の上に止まるハトムギ', caption:'デンチゴリラとハトムギの、朝の野原' }
+          /* テツチンキシたちの挿絵は下段の2匹が文字パネルに隠れやすいので少し上寄せ */
+          { src:'assets/loading-1.webp', alt:'遺跡で構えるテツチンキシ、シューゴン、マサヒーロー、リュウキシ、リュウヤシャ', caption:'テツチンキシ・シューゴン・マサヒーロー<br>リュウキシ・リュウヤシャ', shift:'-3%', zoom:'0.01' },
+          { src:'assets/loading-2.webp', alt:'森の渓流でくつろぐガケハウス、ミツフォルテ、カワゾエル', caption:'ガケハウス・ミツフォルテ・カワゾエル' },
+          { src:'assets/loading-3.webp', alt:'遺跡の水辺で躍動するカレンヤー、ヒョードケン、スグル', caption:'カレンヤー・ヒョードケン・スグル' }
         ];
-        var pick = arts[Math.floor(Math.random() * arts.length)];
+        var pickIndex = Math.floor(Math.random() * arts.length);
+        var pick = arts[pickIndex];
+        window.__loadingArts = arts;
+        window.__loadingArtPick = pickIndex;
         var img = document.getElementById('loading-art');
-        if (img){ img.alt = pick.alt; img.src = pick.src; }
+        if (img){
+          img.alt = pick.alt; img.src = pick.src + '?v=20261213-1';
+          img.style.setProperty('--art-shift', pick.shift || '0%');
+          img.style.setProperty('--art-zoom', pick.zoom || '0');
+        }
         var cap = document.getElementById('loading-caption');
-        if (cap) cap.textContent = pick.caption;
+        if (cap) cap.innerHTML = pick.caption;
       })();
       </script>
 
@@ -2973,7 +2994,11 @@
        ■ フォールバック：クエリ付きURLを読めない環境では、取得失敗時に
          クエリ無しで1回だけ再試行し、成功したら以後はクエリを付けない。 */
     var ASSET_VERSION = '20261211-5';
-    var ASSET_VERSION_OVERRIDES = {};
+    var ASSET_VERSION_OVERRIDES = {
+      'assets/loading-1.webp':'20261213-1',
+      'assets/loading-2.webp':'20261213-1',
+      'assets/loading-3.webp':'20261213-1'
+    };
     var _assetQueryDisabled = false;
     function assetCleanUrl(src){ return src ? String(src).split('?')[0] : src; }
     function assetUrl(src){
@@ -7416,7 +7441,7 @@
        公開版で画像・音声の取得が進行に追いつかない問題への対策として、起動直後から
        全モンスター画像（原寸＋サムネイル、フ=カミのタイプ差分含む）・背景・教授・ロゴと、
        全音声（BGM・SE・ジングル・ボイス）を先読みする。読み込み中はタイトル画面を
-       触らせず、挿絵4種からランダムに選んだ1枚の読み込み画面に進捗を表示し、
+       触らせず、挿絵3種からランダムに選んだ1枚の読み込み画面に進捗を表示し、
        完了後にOP画面（再読み込みで元の画面へ復帰する場合はその画面）へ進む。
        取得は既存の画像先読みマネージャ（imgPreload）と音声Blobキャッシュ（audioFetch）を
        そのまま使うので、都度取得側と二重取得にはならない。2回目以降はブラウザキャッシュで
@@ -7549,6 +7574,86 @@
       el.classList.add('is-leaving');
       setTimeout(function(){ el.classList.add('hidden'); }, 500);
     }
+    /* ===== 出発ロード（「塔を登る」を押した後） =====
+       起動時と同じ読み込み画面を再表示し、挿絵をランダムに1枚（直前に見せた
+       1枚とは別のもの）見せてからあらすじへ進む。進捗バーは表示時間に合わせて
+       進み、1.2秒を過ぎたらタップでも進める。表示中はランをまだ生成しないので、
+       途中で再読み込みしてもタイトルに戻るだけ */
+    var DEPARTURE_LOADING_MS = 2800;
+    var _departure = { active:false, startedAt:0, raf:0, timer:0, done:null,
+      lastPick:(typeof window.__loadingArtPick === 'number' ? window.__loadingArtPick : -1) };
+    function finishDepartureLoading(){
+      if (!_departure.active) return;
+      _departure.active = false;
+      if (_departure.raf) cancelAnimationFrame(_departure.raf);
+      if (_departure.timer) clearTimeout(_departure.timer);
+      var el = $('screen-loading');
+      var cb = _departure.done; _departure.done = null;
+      if (cb) cb(); /* あらすじを下に用意してからフェードアウトする */
+      if (!el) return;
+      el.classList.add('is-leaving');
+      setTimeout(function(){
+        el.classList.add('hidden');
+        el.classList.remove('is-leaving');
+        var skip = $('loading-skip'); if (skip) skip.classList.add('hidden');
+        var title = $('loading-title-text'); if (title) title.textContent = 'データを読み込み中';
+      }, 500);
+    }
+    function showDepartureLoading(onDone){
+      var el = $('screen-loading'), arts = window.__loadingArts || [];
+      if (_departure.active) return; /* 二重起動では先行する表示をそのまま続ける */
+      if (!el || !arts.length){ if (onDone) onDone(); return; }
+      var idx = Math.floor(Math.random() * arts.length);
+      if (arts.length > 1 && idx === _departure.lastPick) idx = (idx + 1) % arts.length;
+      _departure.lastPick = idx;
+      var pick = arts[idx];
+      var img = $('loading-art');
+      if (img){
+        img.alt = pick.alt;
+        img.dataset.qfb = '';
+        img.style.setProperty('--art-shift', pick.shift || '0%');
+        img.style.setProperty('--art-zoom', pick.zoom || '0');
+        img.src = assetUrl(pick.src);
+        img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; /* ズーム演出を最初から */
+      }
+      var cap = $('loading-caption'); if (cap) cap.innerHTML = pick.caption;
+      var title = $('loading-title-text'); if (title) title.textContent = '塔へ向かっています';
+      var skip = $('loading-skip'); if (skip) skip.classList.remove('hidden');
+      var bar = el.querySelector('[data-load-bar]'), label = el.querySelector('[data-load-label]');
+      _departure.active = true;
+      _departure.done = (typeof onDone === 'function') ? onDone : null;
+      _departure.startedAt = performance.now();
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var duration = reduced ? 1400 : DEPARTURE_LOADING_MS;
+      el.classList.remove('hidden', 'is-leaving');
+      el.classList.add('is-entering');
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.remove('is-entering'); }); });
+      if (bar) bar.style.width = '0%';
+      if (label) label.textContent = '0%';
+      function tick(now){
+        if (!_departure.active) return;
+        var t = Math.min(1, (now - _departure.startedAt) / duration);
+        var pct = Math.floor((1 - Math.pow(1 - t, 2)) * 100); /* 終わり際はゆっくり進む */
+        if (bar) bar.style.width = pct + '%';
+        if (label) label.textContent = pct + '%';
+        if (t >= 1){
+          if (label) label.textContent = '読み込み完了';
+          _departure.timer = setTimeout(finishDepartureLoading, 300);
+          return;
+        }
+        _departure.raf = requestAnimationFrame(tick);
+      }
+      _departure.raf = requestAnimationFrame(tick);
+    }
+    (function wireDepartureLoading(){
+      var el = $('screen-loading');
+      if (!el) return;
+      el.addEventListener('click', function(){
+        if (!_departure.active) return; /* 起動時の読み込み中はタップで進めない */
+        if (performance.now() - _departure.startedAt < 1200) return; /* 挿絵を少しは見せる */
+        finishDepartureLoading();
+      });
+    })();
     function preloadAllAssets(){
       if (PRELOAD_ALL.started) return;
       PRELOAD_ALL.started = true;
@@ -7557,6 +7662,7 @@
       function addAud(src, key, apply){ if (src && !seen[src]){ seen[src] = 1; tasks.push({ kind:'aud', src:src, key:key, apply:apply }); } }
       /* 優先順：タイトル周り→SE→サムネイル→ジングル→他BGM→原寸→フ=カミ差分 */
       addImg('assets/title-logo.jpg');
+      (window.__loadingArts || []).forEach(function(a){ addImg(a.src); }); /* 挿絵3枚とも先読みし、「塔を登る」後の出発ロードでも即表示する */
       addAud(VOICE_SRC);
       addAud(BGM_SRC.title);
       addImg('assets/professor.webp');
@@ -12313,12 +12419,15 @@
         startRun();
         return;
       }
-      /* 新しい挑戦：「塔を登る」の後にあらすじ挿絵3枚を再生し、終わったら
-         博士の会話→レンタル紹介へ進む（ラン生成はあらすじ終了後。途中で
-         再読み込みしてもタイトルに戻るだけで、記録やランは進まない） */
-      showSynopsis(function(){
-        if (RUN.done){ RUN = defaultRUN(); saveRun(); }
-        startNewRun();
+      /* 新しい挑戦：「塔を登る」の後に出発ロード（読み込み挿絵）を挟み、
+         あらすじ挿絵3枚を再生し、終わったら博士の会話→レンタル紹介へ進む
+         （ラン生成はあらすじ終了後。途中で再読み込みしてもタイトルに戻る
+         だけで、記録やランは進まない） */
+      showDepartureLoading(function(){
+        showSynopsis(function(){
+          if (RUN.done){ RUN = defaultRUN(); saveRun(); }
+          startNewRun();
+        });
       });
     });
     $('btn-to-title-global').addEventListener('click', function(){ goToTitle(); });

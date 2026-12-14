@@ -1537,6 +1537,52 @@
       /* ===== タイトル画面の登場演出（金の放射光・炎・火の粉／あらすじは「塔を登る」の後に挿絵で出す） ===== */
       #screen-title{ position:relative; }
       #screen-title > *:not(.intro-fx):not(.intro-flash){ position:relative; z-index:1; }
+      /* ===== タイトル画面をスクロールなしで1画面に収める =====
+         ロゴは画面高さ連動で縮み、入口メニューは2列の小ボタンに集約する。
+         下部の共通操作行（bgm-row）はタイトルでは出さず、音声トグルは
+         「最初から やり直す」の横に置く（showScreen 側で bgm-row を隠す）。
+         下余白はセーフエリア分だけ残し、ブラウザ下部バーに隠れないようにする。 */
+      .wrap:has(> #screen-title:not(.hidden)){ padding-bottom:calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      #screen-title .title-logo{ width:auto; max-width:100%; height:min(23vh, 190px); height:min(23dvh, 190px); }
+      #screen-title #title-subtitle{ margin:-30px 0 2px !important; padding:0 6px; font-size:.82rem; line-height:1.4; }
+      #screen-title .player-line{ margin-top:6px; padding:6px 12px; }
+      #screen-title .player-line .pl-btn{ min-height:38px; padding:6px 12px; }
+      #screen-title .mode-select{ margin-top:8px; padding:8px 10px; }
+      #screen-title .mode-head b{ font-size:.88rem; }
+      #screen-title .mode-btns{ margin-top:6px; }
+      #screen-title .mode-btn{ min-height:50px; padding:6px 8px; }
+      #screen-title .mode-desc{ margin-top:6px; font-size:.74rem; line-height:1.5; }
+      #screen-title .mode-desc:empty{ display:none; }
+      #screen-title .title-actions{ gap:8px; margin-top:10px; }
+      #screen-title #btn-start{ padding:13px; font-size:1.18rem; }
+      .title-sub-actions{ display:flex; gap:8px; }
+      .title-sub-actions #btn-title-restart{ flex:1 1 auto; width:auto; min-height:44px; padding:10px; font-size:.98rem; }
+      .title-sub-actions #btn-audio-title{ flex:0 0 auto; min-height:44px; padding:10px 16px; }
+      #screen-title .cq-progress{ margin:7px 0 0; font-size:.8rem; line-height:1.55; }
+      .title-menu{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px; }
+      .title-menu .howto-open{ margin-top:0; min-height:48px; padding:11px 12px; gap:9px; }
+      .title-menu .howto-open-ic{ font-size:1.18rem; }
+      .title-menu .howto-open-main > b{ font-size:.95rem; white-space:nowrap; }
+      .title-menu .title-menu-wide{ grid-column:1 / -1; }
+      .title-menu .update-badge{ margin-left:auto; }
+      /* ブラウザの上下バーで表示高さが短い端末向けに、さらに詰める */
+      @media (max-height:720px){
+        #screen-title .title-logo{ height:min(20vh, 160px); height:min(20dvh, 160px); }
+        #screen-title #title-subtitle{ margin-top:-26px !important; font-size:.78rem; }
+        #screen-title .mode-btn{ min-height:46px; }
+        #screen-title #btn-start{ padding:11px; }
+        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-audio-title{ min-height:42px; }
+        .title-menu .howto-open{ min-height:44px; padding:9px 12px; }
+      }
+      @media (max-height:620px){
+        #screen-title .title-logo{ height:min(17vh, 128px); height:min(17dvh, 128px); }
+        #screen-title #title-subtitle{ display:none; }
+        #screen-title .mode-head{ display:none; } /* 進行中の固定メモは mode-desc 側に出す */
+        #screen-title .player-line{ padding:4px 12px; }
+        #screen-title .player-line .pl-btn{ min-height:36px; }
+        #screen-title .cq-progress{ font-size:.76rem; line-height:1.45; }
+        .title-menu .howto-open{ min-height:42px; padding:8px 10px; }
+      }
       /* 背景レイヤー：金の放射光・塔の炎・立ちのぼる火の粉 */
       .intro-fx{ position:absolute; inset:-8px -10px -70px; overflow:hidden; pointer-events:none; z-index:0;
         background:
@@ -2220,7 +2266,6 @@
           <span class="pl-name" id="title-player-name">（未登録）</span>
           <button class="btn pl-btn" id="btn-name-open" type="button">変更する</button>
         </div>
-        <button class="panel howto-open" id="btn-howto-open" type="button"><span class="howto-open-ic" aria-hidden="true">📖</span><span class="howto-open-main"><b>あそびかた</b><span>図解4ページで塔の登り方を<span class="nw">説明します</span></span></span></button>
         <div class="panel mode-select" id="mode-select">
           <div class="mode-head"><b>モード</b><span class="mode-lock-note" id="mode-lock-note"></span></div>
           <div class="mode-btns" role="group" aria-label="モード選択">
@@ -2231,16 +2276,21 @@
         </div>
         <div class="title-actions">
           <button class="btn btn-gold btn-big" id="btn-start" disabled>▶ 塔を 登る</button>
+          <div class="title-sub-actions">
           <button class="btn btn-big" id="btn-title-restart" disabled style="color:var(--brick);">最初から やり直す</button>
           <button class="btn js-audio-toggle" id="btn-audio-title" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button>
+          </div>
         </div>
-        <p class="cq-progress" id="cq-title-progress">全36フロア（3ステージ）を登り、ステージ3のボス（36F）を<span class="nw">倒せば完全クリア</span>。<span class="nw">負けたらステージ1から</span>。</p>
+        <p class="cq-progress" id="cq-title-progress"><span class="nw">負けたらステージ1から</span>。<span class="nw">36Fのボス</span>を倒せば<span class="nw">完全クリア</span></p>
+        <div class="title-menu">
+          <button class="panel howto-open" id="btn-howto-open" type="button"><span class="howto-open-ic" aria-hidden="true">📖</span><span class="howto-open-main"><b>あそびかた</b></span></button>
+          <button class="panel howto-open" id="btn-ranking-open" type="button"><span class="howto-open-ic" aria-hidden="true">🏆</span><span class="howto-open-main"><b>ランキング</b></span></button>
+          <button class="panel howto-open" id="btn-dex-open" type="button"><span class="howto-open-ic" aria-hidden="true">🔍</span><span class="howto-open-main"><b><span class="nw">モンスター図鑑</span></b></span></button>
+          <button class="panel howto-open" id="btn-history-open" type="button"><span class="howto-open-ic" aria-hidden="true">📒</span><span class="howto-open-main"><b><span class="nw">あなたの挑戦記録</span></b></span></button>
+          <button class="panel howto-open title-menu-wide" id="btn-changelog-open" type="button"><span class="howto-open-ic" aria-hidden="true">📜</span><span class="howto-open-main"><b><span class="nw">アップデート履歴</span></b></span><span class="update-badge hidden" id="update-new-badge">NEW</span></button>
+        </div>
         <!-- ハードボス戦テストの入口は一時非表示（hiddenを外せば復帰） -->
         <button class="panel howto-open hidden" id="btn-bosstest-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">👑</span><span class="howto-open-main"><b><span class="hard-badge">ハード</span> ボス戦テスト</b><span>ハードモードのボス戦を<span class="nw">ステージ1・2・3</span>で対戦できる<span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
-        <button class="panel howto-open" id="btn-ranking-open" type="button"><span class="howto-open-ic" aria-hidden="true">🏆</span><span class="howto-open-main"><b>ランキング</b><span><span class="nw">みんなの最高到達と</span><span class="nw">最終パーティを</span><span class="nw">一覧で確認できます</span></span></span></button>
-        <button class="panel howto-open" id="btn-history-open" type="button"><span class="howto-open-ic" aria-hidden="true">📒</span><span class="howto-open-main"><b><span class="nw">あなたの挑戦記録</span></b><span><span class="nw">各挑戦で到達したフロアを</span><span class="nw">新しい順に確認できます</span></span></span></button>
-        <button class="panel howto-open" id="btn-dex-open" type="button"><span class="howto-open-ic" aria-hidden="true">🔍</span><span class="howto-open-main"><b><span class="nw">モンスター図鑑</span></b><span>全75種＋特別枠の<span class="nw">イラスト</span>・種族値・特性・<span class="nw">覚える技</span>を<span class="nw">いつでも確認できます</span></span></span></button>
-        <button class="panel howto-open" id="btn-changelog-open" type="button"><span class="howto-open-ic" aria-hidden="true">📜</span><span class="howto-open-main"><b><span class="nw">アップデート履歴</span></b><span>公開ごとの<span class="nw">更新内容を</span><span class="nw">新しい順に確認できます</span></span></span><span class="update-badge hidden" id="update-new-badge">NEW</span></button>
         <!-- ステージ3／エンディングのテスト入口は一時非表示（hiddenを外せば復帰） -->
         <button class="panel howto-open hidden" id="btn-stage3test-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">🗼</span><span class="howto-open-main"><b>ステージ3テスト</b><span>ステージ3（25F〜36F）だけを通して遊べる<span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
         <button class="panel howto-open hidden" id="btn-endingtest-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">🌅</span><span class="howto-open-main"><b>エンディングテスト</b><span>完全クリア時のエンディング画面を<span class="nw">そのまま再生できる</span><span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
@@ -5552,12 +5602,13 @@
        id は未読判定用：同じ日に複数回公開する場合は '2026-12-11-2' のように
        末尾へ連番を付けて、直前の id と重ならないようにすること。 */
     var UPDATE_HISTORY = [
-      { id: '2026-12-14', date: '2026年12月14日', items: [
+      { id: '2026-12-14-2', date: '2026年12月14日', items: [
         '完全クリアした人向けに、ハードモードを追加しました',
         'ハードモードではプレイヤー補正がなく、敵が技を賢く選び、相手の手持ち情報も少なくなります',
         'ハードモードのボスの強さと技を、ステージが進むほど厳しくなるよう調整しました',
         'ハードモードの記録とランキングは、通常モードと分けて集計されます',
-        'ランキング画面に更新ボタンを追加しました'
+        'ランキング画面に更新ボタンを追加しました',
+        'タイトル画面を1画面に収め、ランキングやモンスター図鑑を見つけやすくしました'
       ] },
       { id: '2026-12-13', date: '2026年12月13日', items: [
         '技の巻物で書き換わる技が、タイプを問わず、そのモンスターの適性に合う（こうげき型は物理技、とくこう型は特殊技）、まだ覚えていない攻撃技になりました',
@@ -8143,9 +8194,10 @@
       ['op','title','map','rental','teamchoice','showcase','swap','battle','over','itemshop','event','howto','profile','ranking','history','changelog','dex','dexdetail','rules','bosstest'].forEach(function(s){
         $('screen-'+s).classList.toggle('hidden', s!==name);
       });
-      /* 最下部の共通操作行（タイトルへ もどる／音声）：読み込み・OP画面では行ごと出さない（OPには専用の音声ボタンがある） */
+      /* 最下部の共通操作行（タイトルへ もどる／音声）：読み込み・OP・タイトルでは行ごと出さない
+         （OPとタイトルには画面内の音声ボタンがあり、タイトルは1画面に収めるため） */
       var _brow = $('bgm-row');
-      if (_brow) _brow.classList.toggle('hidden', name==='loading' || name==='op');
+      if (_brow) _brow.classList.toggle('hidden', name==='loading' || name==='op' || name==='title');
       /* 最下部の共通「タイトルへ もどる」ボタン：タイトル画面では出さず、それ以外の全画面で出す */
       var _gtb = $('btn-to-title-global');
       if (_gtb){
@@ -12683,12 +12735,16 @@
         bh.setAttribute('aria-pressed', effMode === 'hard' ? 'true' : 'false');
         bh.disabled = hasContinue || !unlocked;
       }
+      /* 「完全クリアで解禁」はハードボタン内の表示だけに絞り、見出し横と説明文では繰り返さない
+         （タイトルを1画面に収めるため。進行中の固定メモは説明文側に出す） */
       var lockNote = $('mode-lock-note');
-      if (lockNote) lockNote.textContent = hasContinue ? ('進行中：' + modeLabel(effMode) + '（変更不可）') : (unlocked ? 'ハード解禁済み' : '完全クリアでハード解禁');
+      if (lockNote) lockNote.textContent = (!hasContinue && unlocked) ? 'ハード解禁済み' : '';
       var modeDesc = $('mode-desc');
-      if (modeDesc) modeDesc.innerHTML = effMode === 'hard'
-        ? '<b>ハード</b>：プレイヤー補正なし。敵AIが少し賢く、相手の手持ちタイプが分かる範囲も狭くなります。ボス戦のフ=カミは<b>通常技が厳選</b>されます。記録とランキングは通常と別です。'
-        : '<b>通常</b>：プレイヤー補正 +10。' + (unlocked ? '記録とランキングはハードと別です。' : '完全クリアするとハードモードが解禁されます。');
+      if (modeDesc) modeDesc.innerHTML = hasContinue
+        ? '進行中の挑戦は<b>' + modeLabel(effMode) + '</b>で固定されています（変更不可）'
+        : (effMode === 'hard'
+          ? '<b>ハード</b>：補正なし・敵AI強化・相手情報は狭く、記録は通常と別'
+          : (unlocked ? '<b>通常</b>：プレイヤー補正 +10。記録とランキングはハードと別' : ''));
       var recTxt = '記録 ― <span class="nw">通常：完全クリア</span> '+REC.fullClears+'回 ／ 最高到達 '+bestReachText('normal');
       if (unlocked || REC.hardBestTotal > 0 || REC.hardFullClears > 0){
         recTxt += '<br />ハード記録 ― <span class="nw">完全クリア</span> '+REC.hardFullClears+'回 ／ 最高到達 '+bestReachText('hard');
@@ -12697,13 +12753,13 @@
       var restartBtn = $('btn-title-restart');
       if (restartBtn) restartBtn.disabled = !hasContinue || !(typeof PRELOAD_ALL !== 'undefined' && PRELOAD_ALL.done);
       if (hasContinue){
-        if (el) el.innerHTML = '進行中の挑戦（'+modeLabel(effMode)+'）：ステージ'+runStage()+'・現在 <b>'+totalProgress()+' / 36</b> フロア踏破 ― <span class="nw">続きから再開できます</span><br />'+recTxt;
+        if (el) el.innerHTML = '進行中（'+modeLabel(effMode)+'）：ステージ'+runStage()+'・現在 <b>'+totalProgress()+' / 36</b> フロア踏破<br />'+recTxt;
         if (btn) btn.textContent = '▶ 塔の つづきから' + (effMode === 'hard' ? '（ハード）' : '');
       } else if (RUN.done){
-        if (el) el.innerHTML = '🌅 前回の挑戦（'+modeLabel(RUN.mode)+'）は <b>全<span class="nw">3ステージ</span>踏破で<span class="nw">完全クリア</span>！</b><br />'+recTxt;
+        if (el) el.innerHTML = '🌅 前回（'+modeLabel(RUN.mode)+'）は <b><span class="nw">完全クリア</span>！</b><br />'+recTxt;
         if (btn) btn.textContent = '▶ 新しく 塔を 登る' + (effMode === 'hard' ? '（ハード）' : '');
       } else {
-        if (el) el.innerHTML = '全<span class="nw">36フロア</span>（<span class="nw">3ステージ</span>）の<span class="nw">分岐マップ</span>を登り、<span class="nw">12F・24F・36F</span>のボス・腐神を倒して進む。<span class="nw">ステージ3</span>のボスを倒せば<span class="nw">完全クリア</span>。<span class="nw">負けたらステージ1から</span>。<br />'+recTxt;
+        if (el) el.innerHTML = '<span class="nw">負けたらステージ1から</span>。<span class="nw">36Fのボス</span>を倒せば<span class="nw">完全クリア</span><br />'+recTxt;
         if (btn) btn.textContent = '▶ 塔を 登る' + (effMode === 'hard' ? '（ハード）' : '');
       }
     }

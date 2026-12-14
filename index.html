@@ -1311,6 +1311,21 @@
       .rank-mon-face img{ width:100%; height:100%; object-fit:contain; display:block; box-sizing:border-box; padding:2px; }
       .rank-mon-name{ font-weight:800; font-size:.72rem; line-height:1.3; white-space:nowrap; word-break:keep-all; overflow-wrap:normal; max-width:100%; }
       /* ===== モンスター図鑑 ===== */
+      /* 図鑑は縦に長いため、見出し行の右端にも「タイトルへ もどる」を置く
+         （最下部の共通フッターまでスクロールしなくても戻れるように）。
+         下部ボタンと同じピル型を少し小さくした見た目で、動作も同じ goToTitle。 */
+      .dex-title-btn{ flex:0 0 auto; height:44px; min-height:44px; padding:0 14px; border-radius:999px;
+        border:1.5px solid var(--line-strong); background:var(--panel2); color:var(--ink);
+        font:inherit; font-size:.82rem; font-weight:800; letter-spacing:.03em; line-height:1;
+        white-space:nowrap; display:flex; align-items:center; justify-content:center; cursor:pointer;
+        box-shadow:0 4px 14px rgba(0,0,0,.25); touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+      .dex-title-btn:active{ transform:translateY(1px); }
+      /* 狭い画面では見出しとボタンが重ならないよう、両方を少し詰める */
+      @media (max-width:380px){
+        #screen-dex .ht-head{ gap:8px; }
+        #screen-dex .ht-head h2{ font-size:1.02rem; }
+        .dex-title-btn{ padding:0 10px; font-size:.76rem; }
+      }
       .dex-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
       @media (max-width:460px){ .dex-grid{ grid-template-columns:1fr; } }
       .dex-cell{ display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:7px 9px; font:inherit; color:var(--ink); cursor:pointer; min-height:58px; }
@@ -2356,6 +2371,7 @@
       <section id="screen-dex" class="hidden">
         <div class="ht-head">
           <h2>🔍 <span class="nw">モンスター図鑑</span></h2>
+          <button class="dex-title-btn" id="btn-dex-title" type="button">タイトルへ もどる</button>
         </div>
         <p class="sec-note">全75種＋特別枠の一覧です。タップすると詳細（種族値・特性・<span class="nw">覚える技</span>）が<span class="nw">見られます</span>。</p>
         <div class="panel dex-tools">
@@ -5602,13 +5618,14 @@
        id は未読判定用：同じ日に複数回公開する場合は '2026-12-11-2' のように
        末尾へ連番を付けて、直前の id と重ならないようにすること。 */
     var UPDATE_HISTORY = [
-      { id: '2026-12-14-2', date: '2026年12月14日', items: [
+      { id: '2026-12-14-3', date: '2026年12月14日', items: [
         '完全クリアした人向けに、ハードモードを追加しました',
         'ハードモードではプレイヤー補正がなく、敵が技を賢く選び、相手の手持ち情報も少なくなります',
         'ハードモードのボスの強さと技を、ステージが進むほど厳しくなるよう調整しました',
         'ハードモードの記録とランキングは、通常モードと分けて集計されます',
         'ランキング画面に更新ボタンを追加しました',
-        'タイトル画面を1画面に収め、ランキングやモンスター図鑑を見つけやすくしました'
+        'タイトル画面を1画面に収め、ランキングやモンスター図鑑を見つけやすくしました',
+        'モンスター図鑑の右上にも「タイトルへ もどる」ボタンを追加しました'
       ] },
       { id: '2026-12-13', date: '2026年12月13日', items: [
         '技の巻物で書き換わる技が、タイプを問わず、そのモンスターの適性に合う（こうげき型は物理技、とくこう型は特殊技）、まだ覚えていない攻撃技になりました',
@@ -12955,6 +12972,9 @@
     $('btn-changelog-open').addEventListener('click', openChangelog);
     syncUpdateBadge();
     $('btn-dex-open').addEventListener('click', openDex);
+    /* 図鑑見出し行の「タイトルへ もどる」：最下部の共通ボタンと全く同じ動作
+       （参照系画面として進行中ゲームの保存を上書きしない扱いも goToTitle 側で維持） */
+    $('btn-dex-title').addEventListener('click', function(){ goToTitle(); });
     /* 図鑑詳細→一覧へ戻る（上部・最下部の「図鑑へ もどる」共通）。
        一覧は再描画しないので、並び替え・タイプ絞り込みはそのまま維持される */
     function backToDexList(){

@@ -1562,7 +1562,8 @@
       .rg-flabel.cur{ fill:var(--brick); }
       .rg-ftick{ stroke:#8d8168; stroke-width:1.4; }
       .rg-boss-name{ font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:15px; font-weight:800; fill:var(--gold-bright); text-anchor:middle; letter-spacing:.18em; }
-      /* ボスマスの基本タイプ表示（フ=カミ＝タイプが変わる前の姿） */
+      /* ボスマスのタイプ表示：切り替わる前の基本タイプ（どく）は出さず、
+         登場時にタイプが変わることだけを示す（弱点・耐性も変わった後のタイプで決まる） */
       .rg-boss-type{ font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:11.5px; font-weight:800; fill:#fff; text-anchor:middle; letter-spacing:.04em; }
       .rg-start-lbl{ font-family:"Meiryo","メイリオ","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:11px; font-weight:900; fill:var(--gold); text-anchor:middle; letter-spacing:.08em; }
       .rg-legend{ display:flex; flex-wrap:wrap; gap:5px 12px; margin-top:10px; font-size:.74rem; color:var(--ink-dim); line-height:1.6; align-items:center; }
@@ -1586,7 +1587,8 @@
       .rg-detail h3{ margin:0 0 4px; font-size:1.12rem; }
       .rg-detail p{ margin:4px 0; font-size:.86rem; line-height:1.6; color:var(--ink-dim); }
       .rg-detail p b{ color:var(--ink); }
-      /* ボスマス詳細：フ=カミ（タイプが変わる前の姿）を見せる */
+      /* ボスマス詳細：フ=カミの姿を見せる。タイプは切り替わる前の基本タイプではなく
+         「登場時に変化」とだけ示し、弱点・耐性は出さない */
       .rg-boss-god{ display:flex; gap:12px; align-items:center; margin:8px 0 10px; padding:8px 10px;
         border:1.5px solid rgba(216,178,90,.55); border-radius:6px; background:rgba(28,15,30,.55); }
       .rg-boss-god-face{ width:88px; height:88px; flex:0 0 88px; }
@@ -1594,7 +1596,7 @@
       .rg-boss-god-main{ flex:1; min-width:0; text-align:left; }
       .rg-boss-god-lab{ display:block; font-size:.7rem; font-weight:900; letter-spacing:.08em; color:var(--gold-bright); }
       .rg-boss-god-name{ display:block; font-size:1.15rem; font-weight:800; line-height:1.3; white-space:nowrap; }
-      .rg-boss-god-type{ display:flex; align-items:center; gap:6px; margin-top:3px; font-size:.78rem; font-weight:800; color:#cfc4a6; white-space:nowrap; }
+      .rg-boss-god-type{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:3px; font-size:.78rem; font-weight:800; color:#cfc4a6; }
       .rg-detail .rg-boss-god-note{ margin:3px 0 0; font-size:.8rem; }
       .rg-boss-art{ pointer-events:none; }
 
@@ -1620,7 +1622,8 @@
       #screen-title .title-actions{ gap:8px; margin-top:10px; }
       #screen-title #btn-start{ padding:13px; font-size:1.18rem; }
       .title-sub-actions{ display:flex; gap:8px; }
-      .title-sub-actions #btn-title-restart{ flex:1 1 auto; width:auto; min-height:44px; padding:10px; font-size:.98rem; }
+      .title-sub-actions #btn-title-restart{ flex:1 1 auto; width:auto; min-width:0; min-height:44px; padding:10px; font-size:.94rem; white-space:nowrap; }
+      .title-sub-actions #btn-title-update{ flex:0 0 auto; min-height:44px; padding:10px 12px; }
       .title-sub-actions #btn-audio-title{ flex:0 0 auto; min-height:44px; padding:10px 16px; }
       #screen-title .cq-progress{ margin:7px 0 0; font-size:.8rem; line-height:1.55; }
       .title-menu{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px; }
@@ -1638,7 +1641,7 @@
         #screen-title #title-subtitle{ margin-top:-26px !important; font-size:.78rem; }
         #screen-title .mode-btn{ min-height:46px; }
         #screen-title #btn-start{ padding:11px; }
-        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-audio-title{ min-height:42px; }
+        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:42px; }
         .title-menu .howto-open{ min-height:44px; padding:9px 12px; }
       }
       @media (max-height:620px){
@@ -2346,6 +2349,7 @@
           <button class="btn btn-gold btn-big" id="btn-start" disabled>▶ 塔を 登る</button>
           <div class="title-sub-actions">
           <button class="btn btn-big" id="btn-title-restart" disabled style="color:var(--brick);">最初から やり直す</button>
+          <button class="btn rank-refresh" id="btn-title-update" type="button" title="最新版を確認して読み直します">🔄 更新</button>
           <button class="btn js-audio-toggle" id="btn-audio-title" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button>
           </div>
         </div>
@@ -2607,7 +2611,7 @@
         <div class="panel rules-sec">
           <h3 id="rules-god-title">ボスと？？？</h3>
           <div class="rules-body">
-            <p id="rules-god-hidden">各ステージの頂上（<span class="nw">12F・24F・36F</span>）では腐神（フカミ）が待ちます。マップの頂上では、その姿と<span class="nw">基本タイプ（どく）</span>が見えます。詳しい仕組みは、ボス戦で実際に遭遇するまで<span class="nw">伏せられています</span>。遭遇すると、この章の内容が<span class="nw">読めるようになります</span>。</p>
+            <p id="rules-god-hidden">各ステージの頂上（<span class="nw">12F・24F・36F</span>）では腐神（フカミ）が待ちます。マップの頂上では、その姿が見えます（タイプは<span class="nw">登場時に変わります</span>）。詳しい仕組みは、ボス戦で実際に遭遇するまで<span class="nw">伏せられています</span>。遭遇すると、この章の内容が<span class="nw">読めるようになります</span>。</p>
             <ul id="rules-god-detail" class="hidden">
               <li>各ステージの最終フロア（<span class="nw">12F・24F・36F</span>）の頂上で待つのは<b>腐神（フカミ）</b>です。1・2体目はランダムな編成で、構成は1匹がそのステージの通常の敵と同程度、もう1匹がそれより<b>上位の強めの構成</b>です。<b>3体目はフ=カミ</b>で、この編成は通常・ハード共通です。</li>
               <li>フ=カミは登場時に、向かい合っている相手とは関係なく、<b>ランダムな単タイプ</b>になります。現在のタイプは登場時の表示と<span class="nw">ステータス画面で確認できます</span>。</li>
@@ -5698,6 +5702,10 @@
        id は未読判定用：同じ日に複数回公開する場合は '2026-12-11-2' のように
        末尾へ連番を付けて、直前の id と重ならないようにすること。 */
     var UPDATE_HISTORY = [
+      { id: '2026-12-18', date: '2026年12月18日', items: [
+        'マップのボスマスで、フ=カミのタイプ情報が切り替わる前のものになっていたのを直しました',
+        'タイトル画面に更新ボタンを追加しました'
+      ] },
       { id: '2026-12-17', date: '2026年12月17日', items: [
         '「リュウキシ」の名前を「リュウキマン」に変更しました',
         '見たことがある挿絵を見返せる「ギャラリー」を追加しました'
@@ -6536,7 +6544,7 @@
       var avail = availableNodes();
       var availIds = avail.map(function(n){ return n.id; });
       if (G.selectedNode && availIds.indexOf(G.selectedNode)<0) G.selectedNode=null;
-      var W=380,H=932, top=104, bottom=860; /* 頂上はボス名＋基本タイプ表示の分だけ余白を取る */
+      var W=380,H=932, top=104, bottom=860; /* 頂上はボス名＋タイプ表示の分だけ余白を取る */
       /* 新マップ（gx あり）は5列グリッドの固定位置、旧セーブのマップ（gx なし）は従来配置のまま */
       function nx(n){ if (typeof n.gx==='number'){ var gxPos=[72,136,200,264,328]; return gxPos[Math.max(0,Math.min(4,n.gx))]; } return n.count===1 ? 220 : 104 + n.col*232/(n.count-1); }
       function ny(n){ return bottom - (n.floor-1)*(bottom-top)/11; }
@@ -6568,12 +6576,12 @@
       var bossN = null;
       RUN.nodes.forEach(function(n){ if (n.type==='boss') bossN=n; });
       if (bossN){
-        /* フ=カミ（タイプが変わる前の姿）の基本タイプを、ボス名の下に
-           タイプ色のピルで出す。登場時にランダムな単タイプへ変わることは詳細側で説明する */
-        var _bt = GODACID.types[0];
+        /* フ=カミのタイプは登場時にランダムな単タイプへ変わるため、切り替わる前の
+           基本タイプ（どく）はマップに出さない。ボス名の下には「登場時にタイプ変化」
+           のピルだけを出し、弱点・耐性も変わった後のタイプで決まることは詳細側で説明する */
         labelsSvg += '<text class="rg-boss-name" x="'+nx(bossN)+'" y="'+(ny(bossN)-68)+'">腐 神</text>'
-          + '<rect x="'+(nx(bossN)-56)+'" y="'+(ny(bossN)-60)+'" width="112" height="20" rx="10" fill="'+(TYPE_COLORS[_bt]||'#888888')+'" stroke="#e8c96a" stroke-width="1"/>'
-          + '<text class="rg-boss-type" x="'+nx(bossN)+'" y="'+(ny(bossN)-45.5)+'">基本タイプ：'+_bt+'</text>';
+          + '<rect x="'+(nx(bossN)-66)+'" y="'+(ny(bossN)-60)+'" width="132" height="20" rx="10" fill="#5a2a8a" stroke="#e8c96a" stroke-width="1"/>'
+          + '<text class="rg-boss-type" x="'+nx(bossN)+'" y="'+(ny(bossN)-45.5)+'">登場時にタイプ変化</text>';
       }
       if (!RUN.taken.length && RUN.active && !RUN.done){
         var f1Nodes = RUN.nodes.filter(function(n){ return n.floor===1; });
@@ -6596,7 +6604,7 @@
         else icon = rgIconNormal(1);
         var x = nx(n), y = ny(n);
         nodesSvg += (isAvail ? '<circle class="rg-halo '+n.type+'" cx="'+x+'" cy="'+y+'" r="'+(r+7)+'"/>' : '')
-          + '<g class="rg-node '+state+' '+n.type+(n.id===lastTakenId?' current':'')+(G.selectedNode===n.id?' selected':'')+'" data-id="'+n.id+'" transform="translate('+x+','+y+')" '+(isAvail?'tabindex="0" role="button" aria-label="'+globalFloor(runStage(), n.floor)+'F '+nodeTypeLabel(n.type)+(n.type==='boss' ? ' フ=カミ（基本タイプ '+GODACID.types[0]+'）' : '')+'"':'')+'>'
+          + '<g class="rg-node '+state+' '+n.type+(n.id===lastTakenId?' current':'')+(G.selectedNode===n.id?' selected':'')+'" data-id="'+n.id+'" transform="translate('+x+','+y+')" '+(isAvail?'tabindex="0" role="button" aria-label="'+globalFloor(runStage(), n.floor)+'F '+nodeTypeLabel(n.type)+(n.type==='boss' ? ' フ=カミ（タイプは登場時にランダムに変わる）' : '')+'"':'')+'>'
           + (n.id===lastTakenId && !RUN.done ? '<circle class="rg-cur-ring" r="'+(r+5.5)+'"/>' : '')
           + '<circle class="core" r="'+r+'"/>'
           + '<circle class="hit" r="'+(typeof n.gx==='number' ? Math.max(r+4, 30) : Math.max(34, r+4))+'"/>'
@@ -6635,12 +6643,14 @@
       var evFoot='<p>戦闘はありませんが、一度入ると必ず何かが起きます。<span class="nw">効果を解決するまで</span>、<span class="nw">先へは進めません</span>。</p>';
       if (n.type==='boss'){
         head='👑 ステージ'+runStage()+' '+(runStage()*12)+'F ― ボス：腐神（フカミ）';
-        /* マップではフ=カミのタイプが変わる前の姿（基本形）を見せる（通常・ハード共通） */
+        /* マップではフ=カミの姿（基本形のイラスト）を見せる（通常・ハード共通）。
+           タイプは登場時に変わるため、切り替わる前の基本タイプや、それに基づく
+           弱点・耐性は出さない（図鑑・拡大表示と同じ「変化」表記にそろえる） */
         bossGodHTML = '<div class="rg-boss-god"><span class="rg-boss-god-face">'+monsterArt(GODACID, {eager:true})+'</span>'
           + '<span class="rg-boss-god-main"><span class="rg-boss-god-lab">頂上で待つボス</span>'
           + '<span class="rg-boss-god-name">フ=カミ</span>'
-          + '<span class="rg-boss-god-type">基本タイプ '+typeChips(GODACID.types)+'</span>'
-          + '<p class="rg-boss-god-note">登場時に<span class="nw">ランダムな単タイプ</span>に変わります。イラストをタップで拡大できます。</p></span></div>';
+          + '<span class="rg-boss-god-type">タイプ <span class="tchip" style="background:#5a2a8a">登場時に変化</span></span>'
+          + '<p class="rg-boss-god-note">登場時に<span class="nw">ランダムな単タイプ</span>に変わります。弱点・耐性も、変わった後のタイプで決まります。イラストをタップで拡大できます。</p></span></div>';
         body='<p>すべてのルートが合流する頂上の決戦。'+(isHardRun() ? '腐神のチームは<b>'+bossCompText(runStage())+'</b>フ=カミの通常技は厳選されています。' : '腐神のチームは<b>1・2体目がランダムに選ばれる2匹</b>（1匹はそのステージの通常帯の構成、もう1匹はボス帯の上位構成）、<b>3体目はフ=カミ</b>で、強さは<span class="nw">エリートよりさらに上</span>（ただし理不尽ではない範囲）。')+'技の選び方は、'+(isHardRun() ? '<span class="nw">ステージ1では約3割</span>、<span class="nw">ステージ2では約1割がランダム</span>で、<span class="nw">ステージ3では常に的確です</span>。' : '<span class="nw">ステージ1・2では約半分がランダム</span>、<span class="nw">ステージ3では常に的確です</span>。')+(runStage()<3 ? '<b>勝てばステージ'+(runStage()+1)+'へ進みます！</b>' : (G.testMode==='stage3' ? '<b>勝てばステージ3テストのクリアです！</b>' : '<b>勝てば完全クリア！</b>'))+' <span class="nw">ボス戦では勝利後の交換はありません</span>。</p>';
         btnLabel='ボスに 挑戦する！'; foot=battleFoot;
       } else if (n.type==='elite'){
@@ -12880,7 +12890,7 @@
        ステータス表示など背後のクリックと競合させない。レンタル／交換カードから
        開いた場合は、ビューア内ボタンからそのまま選択もできる。 */
     var artViewerCtx = null;
-    function openArtViewer(sp, ctx, indivAbility){
+    function openArtViewer(sp, ctx, indivAbility, godCurrentType){
       if (!sp) return;
       artViewerCtx = ctx || null;
       var src = sp.id==='godacid' ? godArtSrc(sp) : MONSTER_IMAGES[sp.id];
@@ -12901,7 +12911,13 @@
         $('art-stage').innerHTML = '<span class="art-big-wrap"><span class="art-big-ph is-error"></span></span>';
       }
       $('art-name').textContent = sp.name;
-      $('art-types').innerHTML = sp.id==='godacid' ? '<span style="font-size:.78rem;font-weight:700;color:#d8c9a3;">ランダムな単タイプに変化</span>' : typeChips(sp.types || []);
+      /* フ=カミ：登場前（マップ・図鑑）では切り替わる前のタイプを出さず「変化」とだけ示し、
+         バトル中（ステータス詳細から開いた場合）は現在のタイプをそのまま出す */
+      $('art-types').innerHTML = sp.id==='godacid'
+        ? (godCurrentType
+            ? '<span class="types">'+typeChips([godCurrentType])+'</span> <span style="font-size:.78rem;font-weight:700;color:#d8c9a3;">現在のタイプ</span>'
+            : '<span style="font-size:.78rem;font-weight:700;color:#d8c9a3;">ランダムな単タイプに変化</span>')
+        : typeChips(sp.types || []);
       var ab = $('art-ability');
       /* 個体（カード／バトル）から開いた場合は その個体の特性を、種族（図鑑）から開いた場合は 2特性とも表示する */
       if (indivAbility){ ab.innerHTML = '特性：'+abilityLinkHTML(indivAbility)+' <span style="font-size:.72rem;color:#9a8a6c;">（タップで説明）</span>'; ab.style.display = ''; }
@@ -13128,6 +13144,32 @@
       /* 続きデータが無いときはボタン自体が無効だが、念のためここでも何もしない */
       if (RUN.active && RUN.nodes.length && !RUN.done) $('overlay-cq-reset').classList.remove('hidden');
     });
+    /* タイトルの「更新」：最新版を確認して読み直す。現在のページを cache:'reload' で
+       取得してHTTPキャッシュを最新に差し替えてから再読み込みするので、新しい版が
+       公開されていれば反映される。取得に失敗しても通常の再読み込みに落とす。
+       再読み込み前に saveSession しておくことで、進行中のラン・記録はそのまま残り、
+       タイトル画面（atTitle）へ戻って「つづきから」で復帰できる */
+    $('btn-title-update').addEventListener('click', function(){
+      var btn = this;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = '🔄 更新中…';
+      try{ saveSession(); }catch(e){}
+      var _done = false;
+      function _reload(){
+        if (_done) return;
+        _done = true;
+        try{ location.reload(); }
+        catch(e){ btn.disabled = false; btn.textContent = '🔄 更新'; }
+      }
+      try{
+        var _p = fetch(location.href, {cache:'reload', credentials:'same-origin'});
+        if (_p && _p.then){
+          _p.then(function(){ _reload(); }, function(){ _reload(); });
+          setTimeout(_reload, 4000); /* 取得が返らなくても読み直し自体は行う */
+        } else _reload();
+      }catch(e){ _reload(); }
+    });
     $('enemy-box').addEventListener('click', function(){ openStatusPanel('enemy'); });
     $('player-box').addEventListener('click', function(){ openStatusPanel('player'); });
     /* 「相手の手持ち」ボタン：相手側タップ（ステータス表示）へ伝播させず、タイプ一覧ポップアップを開く */
@@ -13335,7 +13377,9 @@
       else if (ctx && ctx.type==='tc') _indiv = (typeof tcCandidates!=='undefined' && tcCandidates[ctx.index]) || null;
       else if (ctx && ctx.type==='swapEnemy') _indiv = (G.enemyTeam && G.enemyTeam[ctx.index]) || null;
       else if (ctx && ctx.type==='swapMine') _indiv = (G.team && G.team[ctx.index]) || null;
-      openArtViewer(sp, ctx, _indiv ? _indiv.ability : null);
+      var _godCur = (_mid==='godacid' && e.target.closest('#overlay-status') && statusPanelMon && statusPanelMon.isGodAcid && statusPanelMon.godShown)
+        ? statusPanelMon.types[0] : null;
+      openArtViewer(sp, ctx, _indiv ? _indiv.ability : null, _godCur);
     }, true);
     $('overlay-art').addEventListener('click', function(e){
       if (e.target.closest && e.target.closest('#btn-art-pick')) return;

@@ -1331,10 +1331,50 @@
       }
       /* 狭い画面では見出しとボタンが重ならないよう、両方を少し詰める */
       @media (max-width:380px){
-        #screen-dex .ht-head, #screen-changelog .ht-head{ gap:8px; }
-        #screen-dex .ht-head h2, #screen-changelog .ht-head h2{ font-size:1.02rem; }
+        #screen-dex .ht-head, #screen-changelog .ht-head, #screen-gallery .ht-head{ gap:8px; }
+        #screen-dex .ht-head h2, #screen-changelog .ht-head h2, #screen-gallery .ht-head h2{ font-size:1.02rem; }
         .head-title-btn{ padding:0 10px; font-size:.76rem; }
       }
+      /* ===== ギャラリー（表示したことがある挿絵だけ見返せる） ===== */
+      .gal-sec{ margin-top:14px; }
+      .gal-head{ display:flex; align-items:baseline; gap:10px; margin:0 2px 4px; }
+      .gal-head h3{ margin:0; font-size:1rem; line-height:1.4; }
+      .gal-count{ margin-left:auto; font-size:.78rem; font-weight:800; color:var(--gold-bright); white-space:nowrap; }
+      .gal-note{ margin:0 2px 8px; font-size:.76rem; line-height:1.55; color:var(--ink-dim); }
+      .gal-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+      .gal-cell{ display:flex; flex-direction:column; gap:6px; width:100%; padding:7px; text-align:center;
+        font:inherit; color:var(--ink); }
+      button.gal-cell{ cursor:pointer; }
+      button.gal-cell:active{ transform:translateY(1px); }
+      .gal-thumb{ position:relative; display:block; width:100%; overflow:hidden; border-radius:5px;
+        border:1px solid var(--line); background:var(--panel-deep); }
+      .gal-thumb.ratio-tall{ aspect-ratio:1/2; }
+      .gal-thumb.ratio-port{ aspect-ratio:4/5; }
+      .gal-thumb img{ position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
+      .gal-cell.is-locked .gal-thumb{ background:radial-gradient(ellipse 90% 70% at 50% 38%, #232f45 0%, var(--panel-deep) 72%); }
+      .gal-q{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        font-size:1.15rem; font-weight:900; letter-spacing:.14em; color:var(--ink-dim); opacity:.75; }
+      .gal-name{ font-size:.78rem; font-weight:800; line-height:1.4; min-height:2.8em;
+        display:flex; align-items:flex-start; justify-content:center; overflow-wrap:anywhere; }
+      .gal-cell.is-locked .gal-name{ color:var(--ink-dim); letter-spacing:.14em; }
+      /* ギャラリー拡大表示（モンスターイラスト拡大と同じ暗い舞台） */
+      #overlay-gallery-art{ z-index:90; padding:0; background:radial-gradient(ellipse 130% 55% at 50% -5%, #3a2a12 0%, #171008 52%, #060302 100%); }
+      .gal-viewer{ position:relative; width:100%; max-width:600px; margin:0 auto; height:100%; height:100dvh;
+        display:flex; flex-direction:column; padding:8px 12px 0;
+        padding-bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .gal-viewer.gal-in{ animation:artIn .3s ease both; }
+      @media (prefers-reduced-motion: reduce){ .gal-viewer.gal-in{ animation:none; } }
+      .gal-stage{ flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; padding:48px 2px 4px; }
+      #gallery-art-img{ display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain;
+        border-radius:10px; border:2px solid var(--gold-bright);
+        box-shadow:0 0 0 5px rgba(184,146,42,.22), 0 0 42px rgba(184,146,42,.28), 0 22px 55px rgba(0,0,0,.85); }
+      .gal-caption{ flex:0 0 auto; margin-top:8px; text-align:center; padding:10px 14px 12px; border-radius:10px;
+        background:linear-gradient(180deg, rgba(43,32,16,.92), rgba(10,7,3,.94)); border:1px solid rgba(216,178,90,.75);
+        box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 0 8px 24px rgba(0,0,0,.5); }
+      .gal-cap-title{ color:#f7ecd2; font-size:1.25rem; font-weight:800; letter-spacing:.08em; line-height:1.35; text-shadow:0 2px 8px rgba(0,0,0,.8); }
+      .gal-cap-text{ color:#e6d9b8; font-size:.86rem; line-height:1.8; margin-top:5px; }
+      .gal-cap-text ruby rt{ font-size:.5em; line-height:1; color:#cbbd97; }
+      .gal-hint{ flex:0 0 auto; text-align:center; color:#9a8a6c; font-size:.74rem; margin:8px 0 2px; letter-spacing:.14em; }
       .dex-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
       @media (max-width:460px){ .dex-grid{ grid-template-columns:1fr; } }
       .dex-cell{ display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:7px 9px; font:inherit; color:var(--ink); cursor:pointer; min-height:58px; }
@@ -1588,7 +1628,10 @@
       .title-menu .howto-open-ic{ font-size:1.18rem; }
       .title-menu .howto-open-main > b{ font-size:.95rem; white-space:nowrap; }
       .title-menu .title-menu-wide{ grid-column:1 / -1; }
-      .title-menu .update-badge{ margin-left:auto; }
+      /* ギャラリー・アップデート履歴は半分幅のため、NEWバッジは
+         ボタン右上に重ねて置き、ラベルが切れないようにする */
+      .title-menu .howto-open{ position:relative; }
+      .title-menu .update-badge{ position:absolute; top:-8px; right:6px; margin:0; padding:1px 8px; font-size:.62rem; box-shadow:0 2px 8px rgba(0,0,0,.45); }
       /* ブラウザの上下バーで表示高さが短い端末向けに、さらに詰める */
       @media (max-height:720px){
         #screen-title .title-logo{ height:min(20vh, 160px); height:min(20dvh, 160px); }
@@ -2085,7 +2128,7 @@
       .ht-dot.on{ background:var(--teal); border-color:var(--teal); }
       .ht-rules-link{ margin-top:14px; }
 
-      /* ===== 読み込み画面（挿絵3種からランダムに1枚＋進捗） =====
+      /* ===== 読み込み画面（挿絵4種からランダムに1枚＋進捗） =====
          起動時は全アセット先読みが終わるまでタイトル画面は触らせず、この画面で
          待たせる。完了後はフェードアウトしてタイトル（再読み込み時は復帰先の
          画面）へ進む。「塔を登る」を押した後も、同じ画面を出発ロードとして
@@ -2233,15 +2276,16 @@
         </div>
       </section>
       <script>
-      /* 読み込み挿絵は3種からランダムに1枚。大きな本体スクリプトの実行を待たず、
+      /* 読み込み挿絵は4種からランダムに1枚。大きな本体スクリプトの実行を待たず、
          HTML解析のこの時点で画像取得を始める（版は ASSET_VERSION_OVERRIDES の
          loading-*.webp と同じ値）。一覧と選択結果は本体側でも使うため window へ残す */
       (function(){
         var arts = [
           /* テツチンキシたちの挿絵は下段の2匹が文字パネルに隠れやすいので少し上寄せ */
-          { src:'assets/loading-1.webp', alt:'遺跡で構えるテツチンキシ、シューゴン、マサヒーロー、リュウキシ、リュウヤシャ', caption:'テツチンキシ・シューゴン・マサヒーロー<br>リュウキシ・リュウヤシャ', shift:'-3%', zoom:'0.01' },
+          { src:'assets/loading-1.webp', alt:'遺跡で構えるテツチンキシ、シューゴン、マサヒーロー、リュウキマン、リュウヤシャ', caption:'テツチンキシ・シューゴン・マサヒーロー<br>リュウキマン・リュウヤシャ', shift:'-3%', zoom:'0.01' },
           { src:'assets/loading-2.webp', alt:'森の渓流でくつろぐガケハウス、ミツフォルテ、カワゾエル', caption:'ガケハウス・ミツフォルテ・カワゾエル' },
-          { src:'assets/loading-3.webp', alt:'遺跡の水辺で躍動するカレンヤー、ヒョードケン、スグル', caption:'カレンヤー・ヒョードケン・スグル' }
+          { src:'assets/loading-3.webp', alt:'遺跡の水辺で躍動するカレンヤー、ヒョードケン、スグル', caption:'カレンヤー・ヒョードケン・スグル' },
+          { src:'assets/loading-4.webp', alt:'赤い空の下、剣でフ=カミに斬りかかるテツチンキシ', caption:'テツチンキシ・フ=カミ', title:'塔頂の激突' }
         ];
         var pickIndex = Math.floor(Math.random() * arts.length);
         var pick = arts[pickIndex];
@@ -2249,7 +2293,7 @@
         window.__loadingArtPick = pickIndex;
         var img = document.getElementById('loading-art');
         if (img){
-          img.alt = pick.alt; img.src = pick.src + '?v=20261213-1';
+          img.alt = pick.alt; img.src = pick.src + '?v=' + (pick.src.indexOf('loading-4') >= 0 ? '20261217-1' : '20261213-1');
           img.style.setProperty('--art-shift', pick.shift || '0%');
           img.style.setProperty('--art-zoom', pick.zoom || '0');
         }
@@ -2311,7 +2355,8 @@
           <button class="panel howto-open" id="btn-ranking-open" type="button"><span class="howto-open-ic" aria-hidden="true">🏆</span><span class="howto-open-main"><b>ランキング</b></span></button>
           <button class="panel howto-open" id="btn-dex-open" type="button"><span class="howto-open-ic" aria-hidden="true">🔍</span><span class="howto-open-main"><b><span class="nw">モンスター図鑑</span></b></span></button>
           <button class="panel howto-open" id="btn-history-open" type="button"><span class="howto-open-ic" aria-hidden="true">📒</span><span class="howto-open-main"><b><span class="nw">あなたの挑戦記録</span></b></span></button>
-          <button class="panel howto-open title-menu-wide" id="btn-changelog-open" type="button"><span class="howto-open-ic" aria-hidden="true">📜</span><span class="howto-open-main"><b><span class="nw">アップデート履歴</span></b></span><span class="update-badge hidden" id="update-new-badge">NEW</span></button>
+          <button class="panel howto-open" id="btn-gallery-open" type="button"><span class="howto-open-ic" aria-hidden="true">🖼️</span><span class="howto-open-main"><b>ギャラリー</b></span><span class="update-badge hidden" id="gallery-new-badge">NEW</span></button>
+          <button class="panel howto-open" id="btn-changelog-open" type="button"><span class="howto-open-ic" aria-hidden="true">📜</span><span class="howto-open-main"><b><span class="nw">アップデート履歴</span></b></span><span class="update-badge hidden" id="update-new-badge">NEW</span></button>
         </div>
         <!-- ハードボス戦テストの入口は一時非表示（hiddenを外せば復帰） -->
         <button class="panel howto-open hidden" id="btn-bosstest-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">👑</span><span class="howto-open-main"><b><span class="hard-badge">ハード</span> ボス戦テスト</b><span>ハードモードのボス戦を<span class="nw">ステージ1・2・3</span>で対戦できる<span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
@@ -2376,6 +2421,16 @@
         </div>
         <p class="sec-note">公開ごとの<span class="nw">更新内容です</span>。<span class="nw">新しいものから</span><span class="nw">順に表示しています</span>。</p>
         <div id="changelog-list"></div>
+      </section>
+
+      <!-- ======== GALLERY（ギャラリー：表示したことがある挿絵だけ見返せる） ======== -->
+      <section id="screen-gallery" class="hidden">
+        <div class="ht-head">
+          <h2>🖼️ ギャラリー</h2>
+          <button class="head-title-btn" id="btn-gallery-title" type="button">タイトルへ もどる</button>
+        </div>
+        <p class="sec-note"><span class="nw">ゲーム内で表示された</span><span class="nw">挿絵だけ</span>見返せます。まだ見ていない挿絵は「？？？」で伏せてあります。<span class="nw" id="gallery-count"></span></p>
+        <div id="gallery-list"></div>
       </section>
 
       <!-- ======== DEX（モンスター図鑑） ======== -->
@@ -3005,6 +3060,19 @@
       </div>
     </div>
 
+    <!-- ======== GALLERY ART VIEWER（ギャラリー挿絵の拡大表示） ======== -->
+    <div class="overlay hidden" id="overlay-gallery-art" role="dialog" aria-modal="true" aria-label="挿絵の拡大表示">
+      <div class="gal-viewer" id="gallery-viewer">
+        <button class="art-close" id="btn-gallery-art-close" type="button" aria-label="閉じる">✕</button>
+        <div class="gal-stage"><img id="gallery-art-img" alt="" decoding="async" onerror="assetImgQueryFallback(this)" /></div>
+        <div class="gal-caption">
+          <div class="gal-cap-title" id="gallery-art-title"></div>
+          <div class="gal-cap-text" id="gallery-art-text"></div>
+        </div>
+        <p class="gal-hint">画面タップで 閉じる</p>
+      </div>
+    </div>
+
     <!-- ======== SYNOPSIS（あらすじ挿絵3枚＋タップ送り／「塔を登る」の後、博士の会話の前） ======== -->
     <div class="overlay hidden" id="overlay-synopsis" role="dialog" aria-modal="true" aria-label="あらすじ">
       <div class="ending-stage" id="synopsis-stage" data-scene="1" tabindex="0" aria-label="タップで次の場面へ進む">
@@ -3128,7 +3196,8 @@
     var ASSET_VERSION_OVERRIDES = {
       'assets/loading-1.webp':'20261213-1',
       'assets/loading-2.webp':'20261213-1',
-      'assets/loading-3.webp':'20261213-1'
+      'assets/loading-3.webp':'20261213-1',
+      'assets/loading-4.webp':'20261217-1'
     };
     var _assetQueryDisabled = false;
     function assetCleanUrl(src){ return src ? String(src).split('?')[0] : src; }
@@ -4038,7 +4107,7 @@
       {id:'shimapooppo', name:'シマポッポ', types:['ノーマル','ひこう'], base:[83,88,77,87,77,102], tier:1, ability:'てんのめぐみ', ability2:'はやあし', art:['#fdfefe','#8f83d6','dove'], moves:['エアカッター','のしかかり','ドリルくちばし','フェザーダンス']},
       {id:'fukugashira', name:'フクガシラ', types:['こおり','かくとう'], base:[110,115,95,60,80,55], tier:2, ability:'あついしぼう', ability2:'きもったま', art:['#dff6ff','#3f9db0','ape'], moves:['こおりのキバ','ドレインパンチ','いわなだれ','こわいかお']}, /* 新規追加：雪山の頭領。福々しい体格に雪の冠、豪快な笑い声で部下を率いる */
       {id:'ryoperion', name:'リョペリオン', types:['エスパー','でんき'], base:[76,67,76,118,91,100], tier:3, ability:'シンクロ', ability2:'おみとおし', art:['#c39bd3','#f2c14e','ghost'], moves:['サイケこうせん','ほうでん','でんじは','めいそう']},
-      {id:'ryuukishi', name:'リュウキシ', types:['ドラゴン','かくとう'], base:[78,118,77,77,77,102], tier:3, ability:'せいしんりょく', ability2:'きもったま', art:['#5b3fd4','#b23a2e','dragon'], moves:['ドラゴンクロー','かわらわり','つばめがえし','ほのおのパンチ']},
+      {id:'ryuukishi', name:'リュウキマン', types:['ドラゴン','かくとう'], base:[78,118,77,77,77,102], tier:3, ability:'せいしんりょく', ability2:'きもったま', art:['#5b3fd4','#b23a2e','dragon'], moves:['ドラゴンクロー','かわらわり','つばめがえし','ほのおのパンチ']},
       {id:'amakakerudragon', name:'アマカケルドラゴン', types:['ドラゴン','ひこう'], base:[83,94,80,99,85,84], tier:3, ability:'てんのめぐみ', ability2:'じゅうなん', art:['#7fc4c9','#d4a017','dragon2'], moves:['りゅうのはどう','エアカッター','こわいかお','ほのおのキバ']}, /* バランス調整：特性を マルチスケイル→てんのめぐみ に変更（じこさいせいでの再発動ループ解消のため L5/L6 の じこさいせい も差し替え済み）。第2特性は プレッシャー→じゅうなん に変更（深見決定：まひ無効を採用） */
       {id:'takatuun', name:'タカトゥーン', types:['ひこう','フェアリー'], base:[71,102,65,96,74,115], tier:2, ability:'てんのめぐみ', ability2:'ふくがん', art:['#e58fb1','#f2c14e','hawk'], moves:['ドリルくちばし','じゃれつく','ねこだまし','かげぶんしん']},
       {id:'petchi', name:'ペッチ', types:['こおり','でんき'], base:[67,77,67,110,76,110], tier:2, ability:'せいでんき', ability2:'ふくがん', art:['#dff6ff','#f2c14e','dove'], moves:['こごえるかぜ','かみなりパンチ','でんじは','ムーンフォース']}, /* バランス調整：でんきタイプは元々まひにならないため、じゅうなん（まひ無効）は無意味だった。第1特性を せいでんき（接触で30%まひ）に変更。旧セーブの じゅうなん個体は復元時の特性照合で現行特性に置き換わる */
@@ -5629,6 +5698,10 @@
        id は未読判定用：同じ日に複数回公開する場合は '2026-12-11-2' のように
        末尾へ連番を付けて、直前の id と重ならないようにすること。 */
     var UPDATE_HISTORY = [
+      { id: '2026-12-17', date: '2026年12月17日', items: [
+        '「リュウキシ」の名前を「リュウキマン」に変更しました',
+        '見たことがある挿絵を見返せる「ギャラリー」を追加しました'
+      ] },
       { id: '2026-12-14-4', date: '2026年12月14日', items: [
         '完全クリアした人向けに、ハードモードを追加しました',
         'ハードモードではプレイヤー補正がなく、敵が技を賢く選び、相手の手持ち情報も少なくなります',
@@ -5681,6 +5754,146 @@
       /* 開いた時点で最新まで見たものとして記録し、入口の NEW を消す */
       try{ storeSet(UPDATE_SEEN_KEY, latestUpdateId()); }catch(e){}
       syncUpdateBadge();
+    }
+
+    /* ================= ギャラリー =================
+       読み込み挿絵4枚・あらすじ挿絵3枚・エンディング挿絵3枚のうち、
+       実際にゲーム内で表示されたものだけ見返せる画面。見た記録は
+       bf_gallery_seen_v1（端末内）に挿絵IDの配列で保存し、再起動後も残る。
+       まだ見ていない挿絵は画像も題名も出さず「？？？」で伏せる（特に
+       エンディングのネタバレ防止）。既存プレイヤーは記録から確実に分かる分
+       （挑戦記録があればあらすじ3枚、完全クリア記録があればエンディング
+       3枚）を最初から見られる扱いにし、読み込み挿絵は実際に表示された
+       ものだけを記録する（起動時の1枚も含む）。テスト表示では記録しない。
+       NEW表示：見られるようになった挿絵のうち、ギャラリー画面でまだ
+       確認していないものがあればタイトルの「ギャラリー」にNEWを出す。
+       確認済みの挿絵IDは bf_gallery_checked_v1（端末内）に保存し、
+       ギャラリーを開いた時点でそのとき見られる分すべてを確認済みに
+       する。次に新しい挿絵が解禁されたら、またNEWが付く。既存
+       プレイヤーで最初から見られる扱いの分も、初回はNEWが付く。 */
+    var GALLERY_SEEN_KEY = 'bf_gallery_seen_v1';
+    var GALLERY_CHECKED_KEY = 'bf_gallery_checked_v1';
+    var gallerySeen = {};
+    var galleryChecked = {};
+    (function initGallerySeen(){
+      try{
+        var arr = JSON.parse(storeGet(GALLERY_SEEN_KEY) || 'null');
+        if (Array.isArray(arr)) arr.forEach(function(id){ if (typeof id === 'string') gallerySeen[id] = true; });
+      }catch(e){}
+      try{
+        var carr = JSON.parse(storeGet(GALLERY_CHECKED_KEY) || 'null');
+        if (Array.isArray(carr)) carr.forEach(function(id){ if (typeof id === 'string') galleryChecked[id] = true; });
+      }catch(e){}
+      var changed = false;
+      function unlock(id){ if (!gallerySeen[id]){ gallerySeen[id] = true; changed = true; } }
+      var started = (REC.runs > 0) || (REC.history && REC.history.length > 0)
+        || REC.bestTotal > 0 || REC.hardBestTotal > 0 || REC.fullClears > 0 || REC.hardFullClears > 0;
+      if (started){ unlock('synopsis-1'); unlock('synopsis-2'); unlock('synopsis-3'); }
+      var cleared = REC.fullClears > 0 || REC.hardFullClears > 0
+        || (REC.history || []).some(function(h){ return h && h.result === 'clear'; });
+      if (cleared){ unlock('ending-1'); unlock('ending-2'); unlock('ending-3'); }
+      /* 起動時の読み込み画面で今まさに表示されている1枚 */
+      if (typeof window.__loadingArtPick === 'number') unlock('loading-' + (window.__loadingArtPick + 1));
+      if (changed) saveGallerySeen();
+    })();
+    function saveGallerySeen(){
+      try{ storeSet(GALLERY_SEEN_KEY, JSON.stringify(Object.keys(gallerySeen))); }catch(e){}
+    }
+    function saveGalleryChecked(){
+      try{ storeSet(GALLERY_CHECKED_KEY, JSON.stringify(Object.keys(galleryChecked))); }catch(e){}
+    }
+    /* 見られるようになったのにギャラリーで未確認の挿絵があればNEWを出す */
+    function syncGalleryBadge(){
+      var badge = $('gallery-new-badge'); if (!badge) return;
+      var hasNew = Object.keys(gallerySeen).some(function(id){ return !galleryChecked[id]; });
+      badge.classList.toggle('hidden', !hasNew);
+    }
+    function markGallerySeen(id){
+      if (!id || gallerySeen[id]) return;
+      gallerySeen[id] = true;
+      saveGallerySeen();
+      syncGalleryBadge(); /* 新しく解禁されたら、タイトルに戻ったときNEWが見える */
+    }
+    var GALLERY_GROUPS = [
+      { key:'loading', label:'読み込み挿絵', ratio:'ratio-tall', count:4,
+        note:'起動時と「塔を登る」の後の読み込み画面で表示されます。表示されたものだけ見られるようになります。' },
+      { key:'synopsis', label:'あらすじ', ratio:'ratio-port', count:3,
+        note:'新しい挑戦の始まりに表示されます。表示された場面だけ見られるようになります。' },
+      { key:'ending', label:'エンディング', ratio:'ratio-port', count:3,
+        note:'完全クリアで表示されます。表示された場面だけ見られるようになります。' }
+    ];
+    function galleryItem(groupKey, i){
+      var id = groupKey + '-' + (i + 1);
+      if (groupKey === 'loading'){
+        var a = (window.__loadingArts || [])[i] || {};
+        return { id:id, src:a.src || ('assets/loading-' + (i + 1) + '.webp'),
+          title:a.title || ('読み込み挿絵 ' + (i + 1)), text:a.caption || '', alt:a.alt || '' };
+      }
+      if (groupKey === 'synopsis'){
+        return { id:id, src:SYNOPSIS_ART[i], title:SYNOPSIS_SCENES[i].title,
+          text:SYNOPSIS_SCENES[i].html, alt:SYNOPSIS_SCENES[i].alt };
+      }
+      return { id:id, src:ENDING_ART[i], title:ENDING_SCENES[i].title,
+        text:ENDING_SCENES[i].html, alt:ENDING_SCENES[i].alt };
+    }
+    function renderGallery(){
+      var wrap = $('gallery-list'); if (!wrap) return;
+      var totalSeen = 0, totalCount = 0;
+      wrap.innerHTML = GALLERY_GROUPS.map(function(g){
+        var seenCount = 0;
+        totalCount += g.count;
+        var cells = [];
+        for (var ci = 0; ci < g.count; ci++) cells.push(ci);
+        cells = cells.map(function(i){
+          var it = galleryItem(g.key, i);
+          if (!gallerySeen[it.id]){
+            return '<div class="panel gal-cell is-locked" aria-label="まだ見ていない挿絵">'
+              + '<span class="gal-thumb ' + g.ratio + '"><span class="gal-q" aria-hidden="true">？？？</span></span>'
+              + '<span class="gal-name">？？？</span></div>';
+          }
+          seenCount++; totalSeen++;
+          return '<button class="panel gal-cell" type="button" data-gal="' + it.id + '" aria-label="' + escapeHtml(it.title) + 'を大きく見る">'
+            + '<span class="gal-thumb ' + g.ratio + '"><img src="' + assetUrl(it.src) + '" alt="' + escapeHtml(it.alt) + '" loading="lazy" decoding="async" onerror="assetImgQueryFallback(this)" /></span>'
+            + '<span class="gal-name">' + escapeHtml(it.title) + '</span></button>';
+        }).join('');
+        return '<section class="gal-sec" aria-label="' + escapeHtml(g.label) + '">'
+          + '<div class="gal-head"><h3>' + escapeHtml(g.label) + '</h3><span class="gal-count">' + seenCount + ' / ' + g.count + '</span></div>'
+          + '<p class="gal-note">' + escapeHtml(g.note) + '</p>'
+          + '<div class="gal-grid" style="grid-template-columns:repeat(' + g.count + ',minmax(0,1fr))">' + cells + '</div></section>';
+      }).join('');
+      var c = $('gallery-count');
+      if (c) c.textContent = '見た挿絵 ' + totalSeen + ' / ' + totalCount;
+      Array.prototype.forEach.call(wrap.querySelectorAll('[data-gal]'), function(btn){
+        btn.addEventListener('click', function(){ openGalleryArt(btn.getAttribute('data-gal')); });
+      });
+    }
+    function openGallery(){
+      renderGallery();
+      showScreen('gallery');
+      /* 開いた時点で、今見られる挿絵はすべて確認済みにしてNEWを消す */
+      Object.keys(gallerySeen).forEach(function(id){ galleryChecked[id] = true; });
+      saveGalleryChecked();
+      syncGalleryBadge();
+    }
+    function openGalleryArt(id){
+      var m = /^(loading|synopsis|ending)-(\d+)$/.exec(id || '');
+      if (!m || !gallerySeen[id]) return;
+      var group = null;
+      GALLERY_GROUPS.forEach(function(g){ if (g.key === m[1]) group = g; });
+      if (!group || Number(m[2]) < 1 || Number(m[2]) > group.count) return;
+      var it = galleryItem(m[1], Number(m[2]) - 1);
+      var img = $('gallery-art-img');
+      if (img){ img.dataset.qfb = ''; img.alt = it.alt; img.src = assetUrl(it.src); }
+      var t = $('gallery-art-title'); if (t) t.textContent = it.title;
+      var x = $('gallery-art-text'); if (x) x.innerHTML = it.text;
+      $('overlay-gallery-art').classList.remove('hidden');
+      var v = $('gallery-viewer');
+      if (v){ v.classList.remove('gal-in'); void v.offsetWidth; v.classList.add('gal-in'); }
+      document.body.style.overflow = 'hidden';
+    }
+    function closeGalleryArt(){
+      $('overlay-gallery-art').classList.add('hidden');
+      document.body.style.overflow = '';
     }
 
     /* ================= モンスター図鑑 =================
@@ -7307,7 +7520,7 @@
       }
       if (name === 'event' || name === 'itemshop') return 'event'; /* イベント・道具屋は同じレクイエム調トラック（導入の語り〜解決まで） */
       if (name === 'map' || name === 'swap' || name === 'rental' || name === 'showcase' || name === 'teamchoice') return 'map'; /* マップ・レンタル・博士・交換・ステージ2/3のチーム選び直しはマップ曲 */
-      if (name === 'title' || name === 'dex' || name === 'howto' || name === 'profile' || name === 'ranking' || name === 'history' || name === 'changelog' || name === 'dexdetail' || name === 'rules' || name === 'bosstest') return 'title'; /* タイトル・図鑑・あそびかた・プロフィール・ランキング・図鑑詳細・くわしい仕様はタイトル曲（エレクトロ・スウィング） */
+      if (name === 'title' || name === 'dex' || name === 'howto' || name === 'profile' || name === 'ranking' || name === 'history' || name === 'changelog' || name === 'gallery' || name === 'dexdetail' || name === 'rules' || name === 'bosstest') return 'title'; /* タイトル・図鑑・あそびかた・プロフィール・ランキング・図鑑詳細・くわしい仕様はタイトル曲（エレクトロ・スウィング） */
       return null; /* over（ゲームオーバー）はBGMなし：遷移時にジングルを1回鳴らして無音 */
     }
     /* BGMのない場面へ移ったとき：再生中の曲をクロスフェードで止め、無音にする */
@@ -7835,7 +8048,7 @@
        公開版で画像・音声の取得が進行に追いつかない問題への対策として、起動直後から
        全モンスター画像（原寸＋サムネイル、フ=カミのタイプ差分含む）・背景・教授・ロゴと、
        全音声（BGM・SE・ジングル・ボイス）を先読みする。読み込み中はタイトル画面を
-       触らせず、挿絵3種からランダムに選んだ1枚の読み込み画面に進捗を表示し、
+       触らせず、挿絵4種からランダムに選んだ1枚の読み込み画面に進捗を表示し、
        完了後にOP画面（再読み込みで元の画面へ復帰する場合はその画面）へ進む。
        取得は既存の画像先読みマネージャ（imgPreload）と音声Blobキャッシュ（audioFetch）を
        そのまま使うので、都度取得側と二重取得にはならない。2回目以降はブラウザキャッシュで
@@ -8000,6 +8213,7 @@
       var idx = Math.floor(Math.random() * arts.length);
       if (arts.length > 1 && idx === _departure.lastPick) idx = (idx + 1) % arts.length;
       _departure.lastPick = idx;
+      markGallerySeen('loading-' + (idx + 1)); /* 出発ロードで表示する挿絵をギャラリーに記録 */
       var pick = arts[idx];
       var img = $('loading-art');
       if (img){
@@ -8056,7 +8270,7 @@
       function addAud(src, key, apply){ if (src && !seen[src]){ seen[src] = 1; tasks.push({ kind:'aud', src:src, key:key, apply:apply }); } }
       /* 優先順：タイトル周り→SE→サムネイル→ジングル→他BGM→原寸→フ=カミ差分 */
       addImg('assets/title-logo.jpg');
-      (window.__loadingArts || []).forEach(function(a){ addImg(a.src); }); /* 挿絵3枚とも先読みし、「塔を登る」後の出発ロードでも即表示する */
+      (window.__loadingArts || []).forEach(function(a){ addImg(a.src); }); /* 挿絵4枚とも先読みし、「塔を登る」後の出発ロードでも即表示する */
       addAud(VOICE_SRC);
       addAud(BGM_SRC.title);
       addImg('assets/professor.webp');
@@ -8162,7 +8376,7 @@
     }
 
     /* ================= UI HELPERS ================= */
-    var OVERLAY_IDS = ['overlay-status','overlay-ability','overlay-item','overlay-move','overlay-statusdesc','overlay-help','overlay-art','overlay-foeteam','overlay-boss','overlay-stageclear','overlay-synopsis','overlay-ending','overlay-cq-reset','overlay-testresult'];
+    var OVERLAY_IDS = ['overlay-status','overlay-ability','overlay-item','overlay-move','overlay-statusdesc','overlay-help','overlay-art','overlay-gallery-art','overlay-foeteam','overlay-boss','overlay-stageclear','overlay-synopsis','overlay-ending','overlay-cq-reset','overlay-testresult'];
     function closeAllOverlays(){
       OVERLAY_IDS.forEach(function(id){ var el = $(id); if (el) el.classList.add('hidden'); });
       document.body.style.overflow = '';
@@ -8219,7 +8433,7 @@
       if (name === 'title' && typeof playTitleVoice === 'function') playTitleVoice();
       bgmSyncScreen(name); /* 場面に合わせてBGMを切り替える */
       if (name !== 'op' && bgmTrackForScreen(name) !== 'title') voiceStop(); /* タイトル曲以外の場面へ離れたらボイスロゴを止める（図鑑等の参照画面では言い切らせる） */
-      ['op','title','map','rental','teamchoice','showcase','swap','battle','over','itemshop','event','howto','profile','ranking','history','changelog','dex','dexdetail','rules','bosstest'].forEach(function(s){
+      ['op','title','map','rental','teamchoice','showcase','swap','battle','over','itemshop','event','howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','bosstest'].forEach(function(s){
         $('screen-'+s).classList.toggle('hidden', s!==name);
       });
       /* 最下部の共通操作行（タイトルへ もどる／音声）：読み込み・OP・タイトルでは行ごと出さない
@@ -8422,7 +8636,7 @@
             return;
           }
         }
-        if (['howto','profile','ranking','history','changelog','dex','dexdetail','rules','bosstest'].indexOf(G.screen)>=0){
+        if (['howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','bosstest'].indexOf(G.screen)>=0){
           /* タイトルから寄り道で開く参照系画面（あそびかた・プロフィール・ランキング・
              図鑑・図鑑詳細・くわしい仕様）は復帰先を上書きしない：進行中のゲーム画面
              （バトル・マップ等）の保存があれば atTitle のまま保持し、タイトルに戻って
@@ -8814,6 +9028,7 @@
         else if (raw.screen==='ranking'){ openRanking(); done = true; }
         else if (raw.screen==='history'){ openPersonalHistory(); done = true; }
         else if (raw.screen==='changelog'){ openChangelog(); done = true; }
+        else if (raw.screen==='gallery'){ openGallery(); done = true; }
         else if (raw.screen==='dex'){ openDex(); done = true; }
         else if (raw.screen==='dexdetail'){ if (raw.dexId && (raw.dexId==='godacid' ? godSeen : !!speciesById(raw.dexId))) openDexDetail(raw.dexId); else openDex(); done = true; }
         else if (raw.screen==='rules'){ showScreen('rules'); done = true; }
@@ -8831,7 +9046,7 @@
       if (!RUN.active || !RUN.nodes.length || RUN.done){
         /* ランが無くても、参照系画面・ゲームオーバー・完全クリア表示中だった場合はその画面へ戻る */
         if (raw && raw.v===2 && raw.screen && !raw.atTitle
-            && ['howto','profile','ranking','history','changelog','dex','dexdetail','rules','over','bosstest'].indexOf(raw.screen)>=0){
+            && ['howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','over','bosstest'].indexOf(raw.screen)>=0){
           if (dispatchSessionRestore(raw)) return;
         }
         if (raw && raw.v===2 && raw.overlay==='ending' && RUN.done){
@@ -11657,6 +11872,7 @@
       var next = Math.max(0, Math.min(3, Math.floor(Number(scene) || 0)));
       endingScene = next;
       var artIndex = Math.min(next, 2);
+      if (!endingTest) markGallerySeen('ending-' + (artIndex + 1)); /* 表示したエンディング場面をギャラリーに記録（テスト表示は記録しない） */
       var stage = $('ending-stage'), art = $('ending-art');
       if (stage){
         stage.setAttribute('data-scene', String(artIndex + 1));
@@ -11801,6 +12017,7 @@
     function renderSynopsisScene(scene){
       var next = Math.max(0, Math.min(2, Math.floor(Number(scene) || 0)));
       synopsisScene = next;
+      markGallerySeen('synopsis-' + (next + 1)); /* 表示したあらすじ場面をギャラリーに記録 */
       var stage = $('synopsis-stage'), art = $('synopsis-art');
       if (stage){
         stage.setAttribute('data-scene', String(next + 1));
@@ -12747,6 +12964,7 @@
       var el = $('cq-title-progress'); var btn = $('btn-start');
       var pn = $('title-player-name'); if (pn) pn.textContent = playerDisplayName();
       if (typeof syncUpdateBadge === 'function') syncUpdateBadge(); /* 未読の更新があれば入口に NEW を出す */
+      if (typeof syncGalleryBadge === 'function') syncGalleryBadge(); /* 未確認の新しい挿絵があればギャラリー入口に NEW を出す */
       var unlocked = hardUnlocked();
       var hasContinue = !!(RUN.active && RUN.nodes.length && !RUN.done);
       /* 進行中はそのランのモードで固定。新規開始前だけタイトルで選べる */
@@ -12981,7 +13199,9 @@
     $('btn-ranking-refresh').addEventListener('click', function(){ openRanking(true); });
     $('btn-history-open').addEventListener('click', openPersonalHistory);
     $('btn-changelog-open').addEventListener('click', openChangelog);
+    $('btn-gallery-open').addEventListener('click', openGallery);
     syncUpdateBadge();
+    syncGalleryBadge();
     $('btn-dex-open').addEventListener('click', openDex);
     /* 図鑑・ランキング・アップデート履歴の見出し行の「タイトルへ もどる」：
        最下部の共通ボタンと全く同じ動作（参照系画面として進行中ゲームの
@@ -12989,6 +13209,9 @@
     $('btn-dex-title').addEventListener('click', function(){ goToTitle(); });
     $('btn-ranking-title').addEventListener('click', function(){ goToTitle(); });
     $('btn-changelog-title').addEventListener('click', function(){ goToTitle(); });
+    $('btn-gallery-title').addEventListener('click', function(){ goToTitle(); });
+    $('overlay-gallery-art').addEventListener('click', function(){ seCancel(); closeGalleryArt(); });
+    $('btn-gallery-art-close').addEventListener('click', function(e){ e.stopPropagation(); seCancel(); closeGalleryArt(); });
     /* 図鑑詳細→一覧へ戻る（上部・最下部の「図鑑へ もどる」共通）。
        一覧は再描画しないので、並び替え・タイプ絞り込みはそのまま維持される */
     function backToDexList(){
@@ -13130,6 +13353,7 @@
         if (!$('overlay-move').classList.contains('hidden')){ closeMovePopup(); return; }
         if (!$('overlay-item').classList.contains('hidden')){ closeItemPopup(); return; }
         if (!$('overlay-ability').classList.contains('hidden')){ closeAbilityPopup(); return; }
+        if (!$('overlay-gallery-art').classList.contains('hidden')){ closeGalleryArt(); return; }
         if (!$('overlay-art').classList.contains('hidden')){ closeArtViewer(); return; }
         if (!$('overlay-status').classList.contains('hidden')){ $('overlay-status').classList.add('hidden'); return; }
         return;

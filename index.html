@@ -1416,6 +1416,29 @@
       .gal-cap-text{ color:#e6d9b8; font-size:.86rem; line-height:1.8; }
       .gal-cap-text ruby rt{ font-size:.5em; line-height:1; color:#cbbd97; }
       .gal-hint{ flex:0 0 auto; text-align:center; color:#9a8a6c; font-size:.74rem; margin:8px 0 2px; letter-spacing:.14em; }
+      /* 完全クリア画面（エンディング4項目目）：クリアした人だけのギャラリーに
+         入る、クリアパーティ＋記録パネルのフィナーレ画面そのもの。サムネイルは
+         ending-3 の上に小さな記録パネルを重ね、拡大時は背景＋パネルを再構成する */
+      .gal-clear-thumb-panel{ position:absolute; left:6px; right:6px; bottom:6px; padding:6px 4px 5px;
+        border:1px solid rgba(247,215,116,.55); border-radius:6px; color:#fff3cf;
+        background:linear-gradient(180deg, rgba(24,27,42,.88), rgba(8,11,20,.95)); }
+      .gal-clear-thumb-panel b{ display:block; font-size:.6rem; font-weight:900; letter-spacing:.03em; line-height:1.3; white-space:nowrap; }
+      .gal-clear-thumb-party{ display:flex; justify-content:center; gap:2px; margin-top:2px; }
+      .gal-thumb .gal-clear-thumb-party img{ position:static; width:20px; height:20px; object-fit:contain; }
+      .gal-clear{ position:relative; width:min(100%,520px); height:100%; max-height:840px; overflow:hidden;
+        border-radius:10px; border:2px solid var(--gold-bright); background:#10182b; text-align:center;
+        box-shadow:0 0 0 5px rgba(184,146,42,.22), 0 0 42px rgba(184,146,42,.28), 0 22px 55px rgba(0,0,0,.85); }
+      .gal-clear::before{ content:''; position:absolute; inset:-24px;
+        background:var(--ending3-bg, none) center / cover no-repeat;
+        filter:blur(18px) brightness(.58) saturate(1.05); transform:scale(1.08); }
+      .gal-clear-bg{ position:absolute; inset:0; display:block; width:100%; height:100%;
+        object-fit:contain; object-position:center 12%; filter:saturate(1.08) brightness(.9); }
+      .gal-clear .ending-finale{ left:12px; right:12px; bottom:12px; padding:16px; }
+      .gal-clear-stats{ margin:10px 0 0; color:var(--ink-dim); font-size:.88rem; line-height:1.65; }
+      @media (max-height:680px){
+        .gal-clear .ending-finale{ padding:14px; }
+        .gal-clear-stats{ margin-top:7px; }
+      }
       .dex-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
       @media (max-width:460px){ .dex-grid{ grid-template-columns:1fr; } }
       .dex-cell{ display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:7px 9px; font:inherit; color:var(--ink); cursor:pointer; min-height:58px; }
@@ -3256,7 +3279,7 @@
     <div class="overlay hidden" id="overlay-gallery-art" role="dialog" aria-modal="true" aria-label="挿絵の拡大表示">
       <div class="gal-viewer" id="gallery-viewer">
         <button class="art-close" id="btn-gallery-art-close" type="button" aria-label="閉じる">✕</button>
-        <div class="gal-stage"><img id="gallery-art-img" alt="" decoding="async" onerror="assetImgQueryFallback(this)" /></div>
+        <div class="gal-stage"><img id="gallery-art-img" alt="" decoding="async" onerror="assetImgQueryFallback(this)" /><div class="gal-clear hidden" id="gallery-clear-view" role="img" aria-label="完全クリア画面（クリアパーティと記録）"></div></div>
         <div class="gal-caption" id="gallery-art-caption">
           <div class="gal-cap-text" id="gallery-art-text"></div>
         </div>
@@ -6426,7 +6449,7 @@
        まだ見ていない挿絵は画像を出さず「？？？」で伏せる（特に
        エンディングのネタバレ防止）。既存プレイヤーは記録から確実に分かる分
        （挑戦記録があればあらすじ3枚、完全クリア記録があればエンディング
-       3枚）を最初から見られる扱いにし、読み込み挿絵は実際に表示された
+       3枚＋完全クリア画面）を最初から見られる扱いにし、読み込み挿絵は実際に表示された
        ものだけを記録する（起動時の1枚も含む）。テスト表示では記録しない。
        NEW表示：見られるようになった挿絵のうち、ギャラリー画面でまだ
        確認していないものがあればタイトルの「ギャラリー」にNEWを出す。
@@ -6452,9 +6475,11 @@
       var started = (REC.runs > 0) || (REC.history && REC.history.length > 0)
         || REC.bestTotal > 0 || REC.hardBestTotal > 0 || REC.fullClears > 0 || REC.hardFullClears > 0;
       if (started){ unlock('synopsis-1'); unlock('synopsis-2'); unlock('synopsis-3'); }
+      /* 解禁は実際のクリア記録だけ（到達階だけでは解禁しない） */
       var cleared = REC.fullClears > 0 || REC.hardFullClears > 0
         || (REC.history || []).some(function(h){ return h && h.result === 'clear'; });
-      if (cleared){ unlock('ending-1'); unlock('ending-2'); unlock('ending-3'); }
+      /* 既にクリア済みの人も、完全クリア画面（ending-4）まで自動で入る */
+      if (cleared){ unlock('ending-1'); unlock('ending-2'); unlock('ending-3'); unlock('ending-4'); }
       /* 取り替え済みの旧読み込み挿絵の記録は掃除する（NEWの張り付き防止） */
       var loadingIds = {};
       (window.__loadingArts || []).forEach(function(a){ if (a && a.id) loadingIds[a.id] = true; });
@@ -6491,13 +6516,103 @@
       saveGallerySeen();
       syncGalleryBadge(); /* 新しく解禁されたら、タイトルに戻ったときNEWが見える */
     }
+    /* 完全クリア画面のスナップショット（端末内のみ）：実際の完全クリア到達時に
+       クリアパーティ・モード・バトル挑戦回数・完全クリア回数を保存し、ギャラリー
+       では背景（ending-3）＋記録パネルとして再構成表示する。クリアするたびに
+       最新のクリア画面へ更新する。エンディングテストでは保存も解禁もしない。
+       スナップショットが無い既存クリア者は、保存済みの最高到達パーティと
+       現在の完全クリア回数で表示し、不明な挑戦回数は省略する（捏造しない） */
+    var GALLERY_CLEAR_KEY = 'bf_gallery_clear_v1';
+    function loadGalleryClearSnapshot(){
+      try{
+        var o = JSON.parse(storeGet(GALLERY_CLEAR_KEY) || 'null');
+        if (!o || typeof o !== 'object') return null;
+        var attempts = Math.floor(Number(o.attempts));
+        var clears = Math.floor(Number(o.clears));
+        if (!(attempts >= 0) || !(clears >= 1)) return null;
+        return { party:normalizePartyIds(o.party) || [], mode:(o.mode === 'hard' ? 'hard' : 'normal'),
+          attempts:attempts, clears:clears };
+      }catch(e){ return null; }
+    }
+    function hasFullClearRecord(){
+      return REC.fullClears > 0 || REC.hardFullClears > 0
+        || (REC.history || []).some(function(h){ return h && h.result === 'clear'; });
+    }
+    /* 表示用データ：スナップショットがあればそれ、無ければ既存記録から組み立てる。
+       どちらも無ければ null（未クリア者には「？？？」で伏せたまま） */
+    function galleryClearData(){
+      var snap = loadGalleryClearSnapshot();
+      if (snap) return snap;
+      if (!hasFullClearRecord()) return null;
+      var mode = null;
+      (REC.history || []).forEach(function(h){ if (h && h.result === 'clear') mode = (h.mode === 'hard' ? 'hard' : 'normal'); });
+      if (!mode){
+        mode = (REC.hardFullClears > 0 && !(REC.fullClears > 0)) ? 'hard' : 'normal';
+      }
+      var clears = Math.floor(Number(recFullClears(mode)) || 0);
+      return { party:normalizePartyIds(recBestParty(mode)) || [], mode:mode,
+        attempts:null, clears:(clears >= 1 ? clears : null) };
+    }
+    function saveGalleryClearSnapshot(){
+      if (G.testStage || !RUN) return; /* テスト表示では保存も解禁もしない */
+      var mode = (RUN.mode === 'hard' ? 'hard' : 'normal');
+      var ids = null;
+      if (G.team && G.team.length === 3) ids = normalizePartyIds(G.team.map(function(b){ return (b && b.sp) ? b.sp.id : null; }));
+      if ((!ids || ids.length !== 3) && Array.isArray(RUN.team) && RUN.team.length === 3)
+        ids = normalizePartyIds(RUN.team.map(function(sv){ return sv ? sv.id : null; }));
+      if (!ids || ids.length !== 3) ids = normalizePartyIds(recBestParty(mode));
+      var snap = { party:(ids && ids.length === 3) ? ids : [], mode:mode,
+        attempts:Math.max(0, Math.floor(Number(RUN.attempts) || 0)),
+        clears:Math.max(1, Math.floor(Number(recFullClears(mode)) || 0)) };
+      try{ storeSet(GALLERY_CLEAR_KEY, JSON.stringify(snap)); }catch(e){}
+      markGallerySeen('ending-4');
+    }
+    /* クリアパーティ3匹のカードHTML（完全クリア画面とギャラリー再構成で共用） */
+    function clearPartyHtml(ids){
+      if (!ids || ids.length !== 3) return '';
+      var mons = ids.map(function(id){
+        var sp = speciesById(id);
+        if (!sp || !MONSTER_IMAGES[id]) return '';
+        var full = MONSTER_IMAGES[id];
+        var thumb = full.replace('assets/monsters/', 'assets/monsters/thumbs/');
+        /* 長い名前は1行に収まるよう文字サイズを縮める（最長9文字）。
+           狭い画面でも切れないよう vw でも上限をかける */
+        var len = sp.name.length;
+        var rem = len >= 9 ? .6 : (len === 8 ? .68 : (len === 7 ? .78 : .84));
+        var fs = 'min(' + rem + 'rem,' + (23.3 / len).toFixed(2) + 'vw)';
+        return '<div class="ending-mon"><span class="ending-mon-face"><img src="' + assetUrl(thumb) + '" data-full="' + full + '" alt="' + escapeHtml(sp.name) + '" decoding="async" onerror="dexImgError(this)" /></span>'
+          + '<span class="ending-mon-name" style="font-size:' + fs + ';">' + escapeHtml(sp.name) + '</span>'
+          + '<span class="types">' + typeChips(sp.types) + '</span></div>';
+      }).join('');
+      if (!mons) return '';
+      return '<h3 class="ending-party-lab">クリアパーティ</h3><div class="ending-party-grid">' + mons + '</div>';
+    }
+    function galleryClearStatsText(data){
+      var parts = ['記録 ― ' + (data && data.mode === 'hard' ? 'ハード／' : '') + '全3ステージ（全36フロア）踏破'];
+      if (data && typeof data.attempts === 'number') parts.push('バトル挑戦回数：' + data.attempts + '回');
+      if (data && typeof data.clears === 'number'){
+        parts.push((data.mode === 'hard' ? 'ハード' : '通常') + '完全クリア回数：' + data.clears + '回');
+        if (data.mode !== 'hard' && data.clears === 1) parts.push('ハードモード解禁！');
+      }
+      return parts.join(' ／ ');
+    }
+    /* ギャラリー拡大表示用の完全クリア画面再構成（導線ボタンは出さない） */
+    function galleryClearHtml(){
+      var data = galleryClearData();
+      var party = data ? clearPartyHtml(data.party) : '';
+      return '<img class="gal-clear-bg" src="' + assetUrl(ENDING_ART[2]) + '" alt="" decoding="async" onerror="assetImgQueryFallback(this)" />'
+        + '<div class="ending-shade" aria-hidden="true"></div>'
+        + '<div class="ending-finale"><h2>完全クリア ― <ruby>腐神<rt>フカミ</rt></ruby>、鎮まる</h2>'
+        + (party ? '<div class="ending-party">' + party + '</div>' : '')
+        + '<p class="gal-clear-stats">' + escapeHtml(galleryClearStatsText(data)) + '</p></div>';
+    }
     var GALLERY_GROUPS = [
       { key:'loading', label:'読み込み挿絵', ratio:'ratio-tall', count:6,
         note:'起動時と「塔を登る」の後の読み込み画面で表示されます。表示されたものだけ見られるようになります。' },
       { key:'synopsis', label:'あらすじ', ratio:'ratio-port', count:3,
         note:'新しい挑戦の始まりに表示されます。表示された場面だけ見られるようになります。' },
-      { key:'ending', label:'エンディング', ratio:'ratio-port', count:3,
-        note:'完全クリアで表示されます。表示された場面だけ見られるようになります。' }
+      { key:'ending', label:'エンディング', ratio:'ratio-port', count:4,
+        note:'完全クリアで表示されます。最後の「完全クリア」画面は、クリアした人のギャラリーにだけ、クリアパーティと記録つきで入ります。' }
     ];
     function galleryItem(groupKey, i){
       var id = groupKey + '-' + (i + 1);
@@ -6509,6 +6624,10 @@
       if (groupKey === 'synopsis'){
         return { id:id, src:SYNOPSIS_ART[i],
           text:SYNOPSIS_SCENES[i].html, alt:SYNOPSIS_SCENES[i].alt };
+      }
+      if (i >= 3){
+        return { id:'ending-4', src:ENDING_ART[2], text:'', clear:true,
+          alt:'完全クリア画面（クリアパーティと記録）' };
       }
       return { id:id, src:ENDING_ART[i],
         text:ENDING_SCENES[i].html, alt:ENDING_SCENES[i].alt };
@@ -6528,6 +6647,20 @@
               + '<span class="gal-thumb ' + g.ratio + '"><span class="gal-q" aria-hidden="true">？？？</span></span></div>';
           }
           seenCount++; totalSeen++;
+          if (it.clear){
+            var cdata = galleryClearData();
+            var minis = (cdata && cdata.party && cdata.party.length === 3)
+              ? '<span class="gal-clear-thumb-party">' + cdata.party.map(function(pid){
+                  var sp = speciesById(pid);
+                  var full = MONSTER_IMAGES[pid];
+                  if (!sp || !full) return '';
+                  return '<img src="' + assetUrl(full.replace('assets/monsters/', 'assets/monsters/thumbs/')) + '" data-full="' + full + '" alt="" loading="lazy" decoding="async" onerror="dexImgError(this)" />';
+                }).join('') + '</span>'
+              : '';
+            return '<button class="panel gal-cell" type="button" data-gal="' + it.id + '" aria-label="完全クリア画面を大きく見る">'
+              + '<span class="gal-thumb ' + g.ratio + '"><img src="' + assetUrl(it.src) + '" alt="' + escapeHtml(it.alt) + '" loading="lazy" decoding="async" onerror="assetImgQueryFallback(this)" />'
+              + '<span class="gal-clear-thumb-panel"><b>完全クリア</b>' + minis + '</span></span></button>';
+          }
           return '<button class="panel gal-cell" type="button" data-gal="' + it.id + '" aria-label="' + escapeHtml(it.alt) + 'の挿絵を大きく見る">'
             + '<span class="gal-thumb ' + g.ratio + '"><img src="' + assetUrl(it.src) + '" alt="' + escapeHtml(it.alt) + '" loading="lazy" decoding="async" onerror="assetImgQueryFallback(this)" /></span></button>';
         }).join('');
@@ -6562,7 +6695,14 @@
       });
       if (!it) return;
       var img = $('gallery-art-img');
-      if (img){ img.dataset.qfb = ''; img.alt = it.alt; img.src = assetUrl(it.src); }
+      var clearBox = $('gallery-clear-view');
+      if (it.clear){
+        if (img) img.classList.add('hidden');
+        if (clearBox){ clearBox.innerHTML = galleryClearHtml(); clearBox.classList.remove('hidden'); }
+      } else {
+        if (clearBox){ clearBox.innerHTML = ''; clearBox.classList.add('hidden'); }
+        if (img){ img.classList.remove('hidden'); img.dataset.qfb = ''; img.alt = it.alt; img.src = assetUrl(it.src); }
+      }
       var x = $('gallery-art-text'); if (x) x.innerHTML = it.text;
       var capBox = $('gallery-art-caption'); if (capBox) capBox.style.display = it.text ? '' : 'none';
       $('overlay-gallery-art').classList.remove('hidden');
@@ -6572,6 +6712,8 @@
     }
     function closeGalleryArt(){
       $('overlay-gallery-art').classList.add('hidden');
+      var clearBox = $('gallery-clear-view');
+      if (clearBox){ clearBox.innerHTML = ''; clearBox.classList.add('hidden'); }
       document.body.style.overflow = '';
     }
 
@@ -13166,7 +13308,15 @@
       var next = Math.max(0, Math.min(3, Math.floor(Number(scene) || 0)));
       endingScene = next;
       var artIndex = Math.min(next, 2);
-      if (!endingTest) markGallerySeen('ending-' + (artIndex + 1)); /* 表示したエンディング場面をギャラリーに記録（テスト表示は記録しない） */
+      if (!endingTest){
+        markGallerySeen('ending-' + (artIndex + 1)); /* 表示したエンディング場面をギャラリーに記録（テスト表示は記録しない） */
+        if (next >= 3){
+          /* 完全クリア画面もギャラリーへ。スナップショットが無い場合（更新前に
+             クリアして記録画面のままだった等）は、この時点のランから保存する */
+          if (!loadGalleryClearSnapshot() && RUN && RUN.done) saveGalleryClearSnapshot();
+          else markGallerySeen('ending-4');
+        }
+      }
       var stage = $('ending-stage'), art = $('ending-art');
       if (stage){
         stage.setAttribute('data-scene', String(artIndex + 1));
@@ -13229,22 +13379,9 @@
     }
     function renderEndingParty(){
       var box = $('ending-party'); if (!box) return;
-      var ids = endingPartyIds();
-      if (!ids || ids.length !== 3){ box.innerHTML = ''; box.classList.add('hidden'); return; }
-      var mons = ids.map(function(id){
-        var sp = speciesById(id);
-        var full = MONSTER_IMAGES[id];
-        var thumb = full.replace('assets/monsters/', 'assets/monsters/thumbs/');
-        /* 長い名前は1行に収まるよう文字サイズを縮める（最長9文字）。
-           狭い画面でも切れないよう vw でも上限をかける */
-        var len = sp.name.length;
-        var rem = len >= 9 ? .6 : (len === 8 ? .68 : (len === 7 ? .78 : .84));
-        var fs = 'min(' + rem + 'rem,' + (23.3 / len).toFixed(2) + 'vw)';
-        return '<div class="ending-mon"><span class="ending-mon-face"><img src="' + assetUrl(thumb) + '" data-full="' + full + '" alt="' + escapeHtml(sp.name) + '" decoding="async" onerror="dexImgError(this)" /></span>'
-          + '<span class="ending-mon-name" style="font-size:' + fs + ';">' + escapeHtml(sp.name) + '</span>'
-          + '<span class="types">' + typeChips(sp.types) + '</span></div>';
-      }).join('');
-      box.innerHTML = '<h3 class="ending-party-lab">クリアパーティ</h3><div class="ending-party-grid">' + mons + '</div>';
+      var html = clearPartyHtml(endingPartyIds());
+      if (!html){ box.innerHTML = ''; box.classList.add('hidden'); return; }
+      box.innerHTML = html;
       box.classList.remove('hidden');
     }
     var _endingShowSeq = 0;
@@ -13422,6 +13559,7 @@
         REC.clears++;
         if (isHardRun()) REC.hardFullClears++; else REC.fullClears++; /* 完全クリア回数はモード別に数える */
         captureBestPartyAtRunEnd(true); /* 最高到達を更新したランなら最終パーティを記録（saveRecords で保存＋送信） */
+        saveGalleryClearSnapshot(); /* 完全クリア画面を本人のギャラリーへ（パーティ・モード・挑戦回数・クリア回数を保存） */
         if (!G.hasSymbol){ G.hasSymbol = true; storeSet('neziki_symbol','1'); }
         saveRun(); saveRecords();
         showScreen('map'); renderMap();

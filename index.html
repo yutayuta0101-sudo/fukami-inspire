@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <!-- アセット・バージョン（?v=20261219-21）：JS側の ASSET_VERSION と同じ値を
+    <!-- アセット・バージョン（?v=20261220-1）：JS側の ASSET_VERSION と同じ値を
          head/CSS/HTML内にも直接書いている（OGPはクローラーがJSを実行しないため
          静的URLが必須）。assets/ を差し替えた公開では、この値の全出現を新しい値へ
-         一括置換すること（例：sed -i 's/20261219-21/20261212-1/g' index.html）。
+         一括置換すること（例：sed -i 's/20261220-1/20261212-1/g' index.html）。
          index.htmlだけの変更では値を変えない（全アセット再取得になるため）。
          CSS背景2件（バトル背景・エンディング3枚目）はJS定数からCSS変数を生成する。 -->
     <meta name="description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
@@ -17,14 +17,14 @@
     <meta property="og:title" content="フカミインスパイア" />
     <meta property="og:description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
     <meta property="og:url" content="https://yutayuta0101-sudo.github.io/fukami-inspire/" />
-    <meta property="og:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261219-21" />
+    <meta property="og:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261220-1" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="金色の「fkm inspire」ロゴと、燃える塔を見上げるモンスターたち" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="フカミインスパイア" />
     <meta name="twitter:description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
-    <meta name="twitter:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261219-21" />
+    <meta name="twitter:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261220-1" />
     <!-- タイトルロゴの preload は置かない：起動直後は読み込み挿絵が最優先で、
          ロゴは全アセット先読みの先頭で取得され、タイトル表示までに間に合う -->
     <title>フカミインスパイア</title>
@@ -1327,6 +1327,26 @@
       .rank-mon{ display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; padding:6px 2px 5px; background:var(--panel-deep); border:1px solid var(--line); border-radius:6px; }
       .rank-mon-face{ width:46px; height:46px; flex:0 0 46px; border-radius:6px; overflow:hidden; display:block; }
       .rank-mon-face img{ width:100%; height:100%; object-fit:contain; display:block; box-sizing:border-box; padding:2px; }
+      button.rank-mon{ font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+      button.rank-mon:active{ transform:translateY(1px); border-color:var(--brick); }
+      .rank-mon-detail-hint{ font-size:.58rem; font-weight:800; color:var(--brick); line-height:1.2; }
+      #overlay-rankmon{ z-index:129; }
+      #overlay-rankmon .ability-link{ color:var(--ink); }
+      .rankmon-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .rankmon-head h2{ margin:0; }
+      .rankmon-body{ display:flex; gap:12px; margin-top:10px; align-items:flex-start; }
+      .rankmon-img{ width:104px; height:104px; flex:0 0 104px; object-fit:contain; background:var(--panel-deep); border:1px solid var(--line); border-radius:8px; box-sizing:border-box; padding:4px; }
+      .rankmon-info{ flex:1; min-width:0; font-size:.86rem; line-height:1.75; }
+      .rankmon-info .k{ color:var(--brick); font-weight:800; margin-right:8px; }
+      .rankmon-moves{ margin-top:12px; display:grid; gap:6px; }
+      .rankmon-moves h3{ margin:0 0 2px; font-size:.95rem; }
+      .rankmon-move{ display:flex; align-items:center; gap:8px; background:var(--panel-deep); border:1px solid var(--line); border-radius:6px; padding:7px 10px; }
+      .rankmon-move .mn{ font-weight:800; flex:1; min-width:0; white-space:nowrap; }
+      .rankmon-move .mm{ font-size:.72rem; color:var(--ink-dim); white-space:nowrap; }
+      .rankmon-val{ white-space:nowrap; margin-top:-4px; }
+      .rankmon-stats{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px 8px; white-space:nowrap; }
+      .rankmon-stats b{ font-variant-numeric:tabular-nums; }
+      .rankmon-note{ font-size:.8rem; color:var(--ink-dim); line-height:1.7; margin:8px 0 0; }
       .rank-mon-name{ font-weight:800; font-size:.72rem; line-height:1.3; white-space:nowrap; word-break:keep-all; overflow-wrap:normal; max-width:100%; }
       /* ===== モンスター図鑑 ===== */
       /* 縦に長い参照系画面（図鑑・ランキング・アップデート履歴）は、見出し行の
@@ -2445,12 +2465,12 @@
          固定ID。一覧と選択結果は本体側でも使うため window へ残す */
       (function(){
         var arts = [
-          { id:'loading-6', src:'assets/loading-6.webp', ver:'20261219-21', alt:'雪の湖で氷に穴を開けて釣りをするモンスターたち' },
-          { id:'loading-7', src:'assets/loading-7.webp', ver:'20261219-21', alt:'クリスマスツリーとプレゼントに囲まれて温かい飲み物を楽しむモンスターたち' },
-          { id:'loading-8', src:'assets/loading-8.webp', ver:'20261219-21', alt:'雪の工事現場で丸太を運び、指示を出すモンスターたち' },
-          { id:'loading-9', src:'assets/loading-9.webp', ver:'20261219-21', alt:'鳥居の前でこまとおもちゃを手に跳ね回り、雪だるまたちと遊ぶモンスターたち' },
-          { id:'loading-10', src:'assets/loading-10.webp', ver:'20261219-21', alt:'ボーリングのレーンでボールを転がし、ピンが弾け飛ぶ中ではしゃぐモンスターたち' },
-          { id:'loading-11', src:'assets/loading-11.webp', ver:'20261219-21', alt:'こたつに入ってコントローラーを握り、ゲームに熱中するモンスターたち' }
+          { id:'loading-6', src:'assets/loading-6.webp', ver:'20261220-1', alt:'雪の湖で氷に穴を開けて釣りをするモンスターたち' },
+          { id:'loading-7', src:'assets/loading-7.webp', ver:'20261220-1', alt:'クリスマスツリーとプレゼントに囲まれて温かい飲み物を楽しむモンスターたち' },
+          { id:'loading-8', src:'assets/loading-8.webp', ver:'20261220-1', alt:'雪の工事現場で丸太を運び、指示を出すモンスターたち' },
+          { id:'loading-9', src:'assets/loading-9.webp', ver:'20261220-1', alt:'鳥居の前でこまとおもちゃを手に跳ね回り、雪だるまたちと遊ぶモンスターたち' },
+          { id:'loading-10', src:'assets/loading-10.webp', ver:'20261220-1', alt:'ボーリングのレーンでボールを転がし、ピンが弾け飛ぶ中ではしゃぐモンスターたち' },
+          { id:'loading-11', src:'assets/loading-11.webp', ver:'20261220-1', alt:'こたつに入ってコントローラーを握り、ゲームに熱中するモンスターたち' }
         ];
         var pickIndex = Math.floor(Math.random() * arts.length);
         var pick = arts[pickIndex];
@@ -2465,12 +2485,12 @@
 
       <!-- ======== OP（読み込み後・タイトル前。タップでタイトルボイス→タイトル／登録画面） ======== -->
       <section id="screen-op" class="hidden" aria-label="フカミインスパイア OP画面">
-        <img class="op-bg" src="assets/title-logo.jpg?v=20261219-21" alt="" aria-hidden="true" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+        <img class="op-bg" src="assets/title-logo.jpg?v=20261220-1" alt="" aria-hidden="true" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
         <div class="op-shade" aria-hidden="true"></div>
         <div class="op-glow" aria-hidden="true"></div>
         <div class="op-particles" id="op-particles" aria-hidden="true"></div>
         <button class="op-start" id="btn-op-start" type="button" aria-label="タップして はじめる">
-          <span class="op-logo-wrap"><img class="op-logo" src="assets/title-logo.jpg?v=20261219-21" alt="fkm inspire" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" /></span>
+          <span class="op-logo-wrap"><img class="op-logo" src="assets/title-logo.jpg?v=20261220-1" alt="fkm inspire" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" /></span>
           <span class="op-title-ja">フカミインスパイア</span>
           <span class="op-hint" id="op-hint">タップして はじめる</span>
         </button>
@@ -2487,7 +2507,7 @@
         </div>
         <div class="hazard"></div>
         <div class="title-block intro-logo-wrap">
-          <img class="title-logo" src="assets/title-logo.jpg?v=20261219-21" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+          <img class="title-logo" src="assets/title-logo.jpg?v=20261220-1" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
           <p class="subtitle" id="title-subtitle" style="margin-top:10px;"><span class="nw">レンタルモンスターで挑む、</span><span class="nw">全3ステージ・全36フロアの</span><span class="nw">ローグライクバトル</span></p>
         </div>
         <div class="panel player-line">
@@ -2827,7 +2847,7 @@
         </div>
         <div class="panel ht-stage" id="ht-stage">
           <div class="ht-page" data-ht-page>
-            <div class="ht-fig"><img loading="lazy" decoding="async" src="assets/title-logo.jpg?v=20261219-21" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="タイトルロゴ「fkm inspire」。燃える塔と金色の英字題字" /></div>
+            <div class="ht-fig"><img loading="lazy" decoding="async" src="assets/title-logo.jpg?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="タイトルロゴ「fkm inspire」。燃える塔と金色の英字題字" /></div>
             <div class="ht-fig" style="margin-top:8px;"><div class="ht-flow ht-flow-big"><span class="ht-unit"><span class="ht-step">レンタル</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">マップ</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">バトル</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">交換</span><span class="ht-arr">→</span></span><span class="ht-step ht-step-boss">ボス</span></div></div>
             <h3 class="ht-title">① 塔を登る</h3>
             <div class="ht-body">
@@ -2869,9 +2889,9 @@
           </div>
           <div class="ht-page" data-ht-page>
             <div class="ht-fig"><div class="ht-fig-art">
-              <img loading="lazy" decoding="async" src="assets/monsters/kawatokong.webp?v=20261219-21" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：自分のモンスター（カワトコング）" />
+              <img loading="lazy" decoding="async" src="assets/monsters/kawatokong.webp?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：自分のモンスター（カワトコング）" />
               <span class="ht-vs">VS</span>
-              <img loading="lazy" decoding="async" src="assets/monsters/danbiransu.webp?v=20261219-21" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：相手のモンスター（ダンビランス）" />
+              <img loading="lazy" decoding="async" src="assets/monsters/danbiransu.webp?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：相手のモンスター（ダンビランス）" />
             </div></div>
             <h3 class="ht-title">③ バトル</h3>
             <div class="ht-body">
@@ -2984,7 +3004,7 @@
         <!-- 博士シーン（タップで紹介へ進む） -->
         <div id="sc-doctor-view" role="button" tabindex="0" aria-label="タップでモンスター紹介へ進む">
           <div class="panel doc-scene">
-            <div class="doc-figure"><img loading="lazy" decoding="async" class="doc-img" src="assets/professor.webp?v=20261219-21" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="後退した生え際に白髪混じりの黒髪を後ろへ流し、黒縁の眼鏡をかけてほんのり企むような笑みを浮かべる、白シャツに黒いスーツの博士" /></div>
+            <div class="doc-figure"><img loading="lazy" decoding="async" class="doc-img" src="assets/professor.webp?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="後退した生え際に白髪混じりの黒髪を後ろへ流し、黒縁の眼鏡をかけてほんのり企むような笑みを浮かべる、白シャツに黒いスーツの博士" /></div>
             <div class="doc-bubble">
               <span class="doc-name">博士</span>
               <p class="doc-text">「ほっほっほ… <span class="nw">よく来たな、</span><span class="nw">挑戦者よ。</span><br />まずは貴様に <b><span class="nw">レンタルモンスター</span></b><span class="nw">を授けよう。</span><br /><span class="nw">この中から</span> <b>3匹</b> <span class="nw">選ぶのじゃ。</span><span class="nw">心して見るがよい！」</span></p>
@@ -3190,6 +3210,14 @@
       </div>
     </div>
 
+    <!-- ======== ランキング最終パーティ詳細ポップアップ ======== -->
+    <div class="overlay hidden" id="overlay-rankmon" role="dialog" aria-modal="true" aria-label="最終パーティのモンスター詳細">
+      <div class="panel box" style="text-align:left;">
+        <div id="rankmon-detail"></div>
+        <button class="btn btn-gold btn-big" id="btn-rankmon-close" style="margin-top:14px;">とじる</button>
+      </div>
+    </div>
+
     <!-- ======== 説明ポップアップ（各画面の「？説明」ボタンから開く） ======== -->
     <div class="overlay hidden" id="overlay-help" role="dialog" aria-modal="true" aria-label="説明">
       <div class="panel box" style="text-align:left;">
@@ -3240,7 +3268,7 @@
     <div class="overlay hidden" id="overlay-synopsis" role="dialog" aria-modal="true" aria-label="あらすじ">
       <div class="ending-stage" id="synopsis-stage" data-scene="1" tabindex="0" aria-label="タップで次の場面へ進む">
         <div class="ending-art-wrap">
-          <img id="synopsis-art" src="assets/synopsis-1.webp?v=20261219-21" alt="塔の頂上に腐神が現れ、紫と緑の腐った光をまとって咆哮している" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+          <img id="synopsis-art" src="assets/synopsis-1.webp?v=20261220-1" alt="塔の頂上に腐神が現れ、紫と緑の腐った光をまとって咆哮している" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
           <div class="ending-shade" aria-hidden="true"></div>
           <div class="ending-particles" id="synopsis-particles" aria-hidden="true"></div>
           <div class="ending-flash" aria-hidden="true"></div>
@@ -3259,7 +3287,7 @@
     <div class="overlay hidden" id="overlay-ending" role="dialog" aria-modal="true" aria-label="エンディング">
       <div class="ending-stage" id="ending-stage" data-scene="1" tabindex="0" aria-label="タップで次の場面へ進む">
         <div class="ending-art-wrap">
-          <img id="ending-art" src="assets/ending-1.webp?v=20261219-21" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="塔の頂上でフ=カミの咆哮が止み、腐った光が金色の光へほどけていく" />
+          <img id="ending-art" src="assets/ending-1.webp?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="塔の頂上でフ=カミの咆哮が止み、腐った光が金色の光へほどけていく" />
           <div class="ending-shade" aria-hidden="true"></div>
           <div class="ending-particles" id="ending-particles" aria-hidden="true"></div>
           <div class="ending-flash" aria-hidden="true"></div>
@@ -3341,8 +3369,8 @@
        されない。
        ■ 配布パッケージ作成時の手順（重要）：
          アセット（assets/ 配下）を差し替えた公開では、下の ASSET_VERSION の
-         値と、HTML/CSS 内に直接書かれた同じ値（?v=20261219-21）を、すべて
-         新しい値へ一括置換すること（例：sed -i 's/20261219-21/20261212-1/g' index.html）。
+         値と、HTML/CSS 内に直接書かれた同じ値（?v=20261220-1）を、すべて
+         新しい値へ一括置換すること（例：sed -i 's/20261220-1/20261212-1/g' index.html）。
          index.html だけの変更（文面・ロジック等）では値を変えないこと
          （変えると全アセットが再ダウンロードされる）。
          1ファイルだけ差し替えた場合は、全体を上げずに
@@ -3355,46 +3383,46 @@
          先読みと表示・再生で同じURLになり、二重取得は起きない。
        ■ フォールバック：クエリ付きURLを読めない環境では、取得失敗時に
          クエリ無しで1回だけ再試行し、成功したら以後はクエリを付けない。 */
-    var ASSET_VERSION = '20261219-21';
+    var ASSET_VERSION = '20261220-1';
     var ASSET_VERSION_OVERRIDES = {
-      'assets/loading-6.webp':'20261219-21',
-      'assets/loading-7.webp':'20261219-21',
-      'assets/loading-8.webp':'20261219-21',
-      'assets/loading-9.webp':'20261219-21',
-      'assets/loading-10.webp':'20261219-21',
-      'assets/loading-11.webp':'20261219-21',
-      'assets/monsters/kotatsugame.webp':'20261219-21',
-      'assets/monsters/thumbs/kotatsugame.webp':'20261219-21',
-      'assets/monsters/jamiya.webp':'20261219-21',
-      'assets/monsters/thumbs/jamiya.webp':'20261219-21',
-      'assets/monsters/wabisabisai.webp':'20261219-21',
-      'assets/monsters/thumbs/wabisabisai.webp':'20261219-21',
-      'assets/monsters/yukinominion.webp':'20261219-21',
-      'assets/monsters/thumbs/yukinominion.webp':'20261219-21',
-      'assets/monsters/homura.webp':'20261219-21',
-      'assets/monsters/thumbs/homura.webp':'20261219-21',
-      'assets/monsters/fukugashira.webp':'20261219-21',
-      'assets/monsters/thumbs/fukugashira.webp':'20261219-21',
-      'assets/monsters/masahiiroo.webp':'20261219-21',
-      'assets/monsters/thumbs/masahiiroo.webp':'20261219-21',
-      'assets/monsters/dragonyant.webp':'20261219-21',
-      'assets/monsters/thumbs/dragonyant.webp':'20261219-21',
-      'assets/monsters/tsukiyodaikon.webp':'20261219-21',
-      'assets/monsters/thumbs/tsukiyodaikon.webp':'20261219-21',
-      'assets/monsters/petchi.webp':'20261219-21',
-      'assets/monsters/thumbs/petchi.webp':'20261219-21',
-      'assets/monsters/hatomugi.webp':'20261219-21',
-      'assets/monsters/thumbs/hatomugi.webp':'20261219-21',
-      'assets/monsters/gomadangopanda.webp':'20261219-21',
-      'assets/monsters/thumbs/gomadangopanda.webp':'20261219-21',
-      'assets/monsters/loveflask.webp':'20261219-21',
-      'assets/monsters/thumbs/loveflask.webp':'20261219-21',
-      'assets/monsters/gakehausu.webp':'20261219-21',
-      'assets/monsters/thumbs/gakehausu.webp':'20261219-21',
-      'assets/monsters/kawatokong.webp':'20261219-21',
-      'assets/monsters/thumbs/kawatokong.webp':'20261219-21',
-      'assets/monsters/kawazoeru.webp':'20261219-21',
-      'assets/monsters/thumbs/kawazoeru.webp':'20261219-21'
+      'assets/loading-6.webp':'20261220-1',
+      'assets/loading-7.webp':'20261220-1',
+      'assets/loading-8.webp':'20261220-1',
+      'assets/loading-9.webp':'20261220-1',
+      'assets/loading-10.webp':'20261220-1',
+      'assets/loading-11.webp':'20261220-1',
+      'assets/monsters/kotatsugame.webp':'20261220-1',
+      'assets/monsters/thumbs/kotatsugame.webp':'20261220-1',
+      'assets/monsters/jamiya.webp':'20261220-1',
+      'assets/monsters/thumbs/jamiya.webp':'20261220-1',
+      'assets/monsters/wabisabisai.webp':'20261220-1',
+      'assets/monsters/thumbs/wabisabisai.webp':'20261220-1',
+      'assets/monsters/yukinominion.webp':'20261220-1',
+      'assets/monsters/thumbs/yukinominion.webp':'20261220-1',
+      'assets/monsters/homura.webp':'20261220-1',
+      'assets/monsters/thumbs/homura.webp':'20261220-1',
+      'assets/monsters/fukugashira.webp':'20261220-1',
+      'assets/monsters/thumbs/fukugashira.webp':'20261220-1',
+      'assets/monsters/masahiiroo.webp':'20261220-1',
+      'assets/monsters/thumbs/masahiiroo.webp':'20261220-1',
+      'assets/monsters/dragonyant.webp':'20261220-1',
+      'assets/monsters/thumbs/dragonyant.webp':'20261220-1',
+      'assets/monsters/tsukiyodaikon.webp':'20261220-1',
+      'assets/monsters/thumbs/tsukiyodaikon.webp':'20261220-1',
+      'assets/monsters/petchi.webp':'20261220-1',
+      'assets/monsters/thumbs/petchi.webp':'20261220-1',
+      'assets/monsters/hatomugi.webp':'20261220-1',
+      'assets/monsters/thumbs/hatomugi.webp':'20261220-1',
+      'assets/monsters/gomadangopanda.webp':'20261220-1',
+      'assets/monsters/thumbs/gomadangopanda.webp':'20261220-1',
+      'assets/monsters/loveflask.webp':'20261220-1',
+      'assets/monsters/thumbs/loveflask.webp':'20261220-1',
+      'assets/monsters/gakehausu.webp':'20261220-1',
+      'assets/monsters/thumbs/gakehausu.webp':'20261220-1',
+      'assets/monsters/kawatokong.webp':'20261220-1',
+      'assets/monsters/thumbs/kawatokong.webp':'20261220-1',
+      'assets/monsters/kawazoeru.webp':'20261220-1',
+      'assets/monsters/thumbs/kawazoeru.webp':'20261220-1'
     };
     var _assetQueryDisabled = false;
     function assetCleanUrl(src){ return src ? String(src).split('?')[0] : src; }
@@ -5640,7 +5668,7 @@
        ランキングに表示するのはニックネーム・最高到達・完全クリア回数と、最高到達を
        出したランの最終パーティ（3匹）。個人の挑戦記録（回数・各回の到達フロア）は
        この端末だけに残し、ランキングへの送信・順位判定には使わない。
-       最終パーティは rankings テーブルの party 列（text、種ID配列のJSON文字列）
+       最終パーティは rankings テーブルの party 列（text、種ID・特性・持ち物・技構成・能力のJSON文字列。旧記録は種ID配列）
        に送る。party 列がまだ無い環境では、party付き送信・取得が失敗したら
        party無しで再試行し、表示はパーティ無しの従来表示にフォールバックする。 */
     var NAME_KEY = 'bf_player_name_v1'; /* 既存の登録済みニックネームを引き継ぐため保存キーは変えない */
@@ -5654,7 +5682,7 @@
        入力は配列（ローカル記録）でもJSON文字列（Supabase の party 列）でも受け、
        実在する種だけを正規の種IDに直して最大3件返す。空なら null
        （＝パーティ未記録。ランキングでは従来どおりパーティ無しで表示する） */
-    function normalizePartyIds(input){
+    function normalizeParty(input){
       var arr = input;
       if (typeof arr === 'string'){
         if (!arr) return null;
@@ -5663,13 +5691,40 @@
       if (!Array.isArray(arr)) return null;
       var out = [];
       for (var i = 0; i < arr.length && out.length < 3; i++){
-        var sp = (typeof arr[i] === 'string') ? speciesById(arr[i]) : null;
-        if (sp && MONSTER_IMAGES[sp.id]) out.push(sp.id);
+        var e = arr[i];
+        var id = (typeof e === 'string') ? e : (e && e.id);
+        var sp = id ? speciesById(id) : null;
+        if (!sp || !MONSTER_IMAGES[sp.id]) continue;
+        var entry = {id:sp.id};
+        if (e && typeof e === 'object'){
+          if (e.ability && (e.ability === sp.ability || e.ability === sp.ability2)) entry.ability = e.ability;
+          if (e.item && ITEMS[e.item]) entry.item = e.item;
+          if (Array.isArray(e.moves)){
+            var mv = e.moves.filter(function(m){ return !!MOVES[m]; }).slice(0, 4);
+            if (mv.length) entry.moves = mv;
+          }
+          if (e.stats && typeof e.stats === 'object'){
+            var st = {}, ok = true;
+            ['hp','atk','def','spa','spd','spe'].forEach(function(k){
+              var v = Math.floor(Number(e.stats[k]));
+              if (!(v >= 1 && v <= 999)) ok = false; else st[k] = v;
+            });
+            if (ok) entry.stats = st;
+          }
+        }
+        out.push(entry);
       }
       return out.length ? out : null;
     }
-    REC.bestParty = normalizePartyIds(REC.bestParty); /* 旧記録・壊れた値は null に落とす */
-    REC.hardBestParty = normalizePartyIds(REC.hardBestParty);
+    function normalizePartyIds(input){
+      var party = normalizeParty(input);
+      return party ? party.map(function(e){ return e.id; }) : null;
+    }
+    function partyHasDetails(party){
+      return !!(party && party.some(function(e){ return e && e.moves && e.moves.length; }));
+    }
+    REC.bestParty = normalizeParty(REC.bestParty); /* 旧記録・壊れた値は null に落とす */
+    REC.hardBestParty = normalizeParty(REC.hardBestParty);
     /* ラン終了時に呼ぶ：このランが最高到達を更新していれば、その時点の
        最終パーティ（手持ち3匹）を REC.bestParty に記録する。
        判定はラン開始時点の最高踏破数 RUN.bestBefore との比較で行う
@@ -5686,13 +5741,20 @@
       var mode = currentRunMode();
       var before = (RUN && typeof RUN.bestBefore === 'number') ? RUN.bestBefore : recBestTotal(mode);
       var isNewBest = tp > before;
-      var fillsMissing = !recBestParty(mode) && tp >= recBestTotal(mode) && (tp > 0 || finished);
+      var fillsMissing = (!recBestParty(mode) || !partyHasDetails(recBestParty(mode))) && tp >= recBestTotal(mode) && (tp > 0 || finished);
       if (!isNewBest && !fillsMissing) return;
-      var ids = null;
-      if (G.team && G.team.length === 3) ids = G.team.map(function(b){ return b && b.sp ? b.sp.id : null; });
-      else if (RUN && Array.isArray(RUN.team) && RUN.team.length === 3) ids = RUN.team.map(function(sv){ return sv ? sv.id : null; });
-      ids = normalizePartyIds(ids);
-      if (ids && ids.length === 3){ if (mode === 'hard') REC.hardBestParty = ids; else REC.bestParty = ids; }
+      var party = null;
+      if (G.team && G.team.length === 3) party = G.team.map(function(b){
+        if (!b || !b.sp) return null;
+        return {id:b.sp.id, ability:(typeof originalAbility === 'function' ? originalAbility(b) : b.ability) || null,
+          item:b.item || null, moves:(b.moveSet ? b.moveSet.map(function(x){ return x.name; }) : null),
+          stats:(b.stats ? {hp:b.stats.hp, atk:b.stats.atk, def:b.stats.def, spa:b.stats.spa, spd:b.stats.spd, spe:b.stats.spe} : null)};
+      });
+      else if (RUN && Array.isArray(RUN.team) && RUN.team.length === 3) party = RUN.team.map(function(sv){
+        return sv ? {id:sv.id, ability:sv.ability || null, item:sv.item || null, moves:sv.moves || null, stats:sv.stats || null} : null;
+      });
+      party = normalizeParty(party);
+      if (party && party.length === 3){ if (mode === 'hard') REC.hardBestParty = party; else REC.bestParty = party; }
     }
 
     var SUPABASE_URL = 'https://eeonqwmjaalzmmxcoszu.supabase.co';
@@ -5904,19 +5966,50 @@
     }
     /* 最高到達時の最終パーティ表示（サムネイル＋名前×3）。party 未記録なら何も出さない */
     function rankPartyHTML(party){
-      var ids = normalizePartyIds(party);
-      if (!ids) return '';
-      var mons = ids.map(function(id){
-        var sp = speciesById(id);
-        var full = MONSTER_IMAGES[id];
+      var entries = normalizeParty(party);
+      if (!entries) return '';
+      var hasDetail = partyHasDetails(entries);
+      var mons = entries.map(function(entry){
+        var sp = speciesById(entry.id);
+        var full = MONSTER_IMAGES[entry.id];
         var thumb = full.replace('assets/monsters/', 'assets/monsters/thumbs/');
-        /* 長い名前は1行に収まるよう文字サイズを縮める（最長9文字） */
         var fs = sp.name.length >= 9 ? '.6rem' : (sp.name.length >= 8 ? '.65rem' : '.72rem');
-        return '<span class="rank-mon"><span class="rank-mon-face"><img src="' + assetUrl(thumb) + '" data-full="' + full + '" alt="' + escapeHtml(sp.name) + '" loading="lazy" onerror="dexImgError(this)" /></span>'
-          + '<span class="rank-mon-name" style="font-size:' + fs + ';">' + escapeHtml(sp.name) + '</span></span>';
+        return '<button type="button" class="rank-mon" data-rankmon="' + encodeURIComponent(JSON.stringify(entry)) + '" aria-label="' + escapeHtml(sp.name) + 'の詳細を見る"><span class="rank-mon-face"><img src="' + assetUrl(thumb) + '" data-full="' + full + '" alt="' + escapeHtml(sp.name) + '" loading="lazy" onerror="dexImgError(this)" /></span>'
+          + '<span class="rank-mon-name" style="font-size:' + fs + ';">' + escapeHtml(sp.name) + '</span>'
+          + (entry.moves ? '<span class="rank-mon-detail-hint">タップで詳細</span>' : '') + '</button>';
       }).join('');
-      return '<div class="rank-party"><div class="rank-party-lab">最高到達時の最終パーティ</div><div class="rank-party-grid">' + mons + '</div></div>';
+      return '<div class="rank-party"><div class="rank-party-lab">最高到達時の最終パーティ' + (hasDetail ? '（タップで技構成などの詳細）' : '') + '</div><div class="rank-party-grid">' + mons + '</div></div>';
     }
+    function openRankMonDetail(entry){
+      var entries = normalizeParty([entry]);
+      if (!entries) return;
+      var e = entries[0], sp = speciesById(e.id);
+      var types = sp.types.map(function(t){ return '<span class="tchip" style="background:' + (TYPE_COLORS[t] || '#888') + '">' + escapeHtml(t) + '</span>'; }).join('');
+      var st = e.stats || {hp:sp.base[0], atk:sp.base[1], def:sp.base[2], spa:sp.base[3], spd:sp.base[4], spe:sp.base[5]};
+      var catName = {p:'物理', s:'特殊', st:'変化'};
+      var movesHTML;
+      if (e.moves && e.moves.length){
+        movesHTML = '<div class="rankmon-moves"><h3>技構成</h3>' + e.moves.map(function(m){
+          var mv = MOVES[m];
+          return '<div class="rankmon-move"><span class="tchip" style="background:' + (TYPE_COLORS[mv.t] || '#888') + '">' + escapeHtml(mv.t) + '</span>'
+            + '<span class="mn">' + escapeHtml(m) + '</span><span class="mm">' + (catName[mv.c] || '') + (mv.pw ? '・威力' + mv.pw : '') + '</span></div>';
+        }).join('') + '</div>';
+      } else {
+        movesHTML = '<p class="rankmon-note">この記録は技構成を残す前のものです。次に最高到達を更新した（または並んだ）ランから、技構成・特性・持ち物も表示されます。</p>';
+      }
+      $('rankmon-detail').innerHTML =
+        '<div class="rankmon-head"><h2>' + escapeHtml(sp.name) + '</h2>' + types + '</div>'
+        + '<div class="rankmon-body"><img class="rankmon-img" src="' + assetUrl(MONSTER_IMAGES[sp.id]) + '" alt="' + escapeHtml(sp.name) + '" onerror="dexImgError(this)" />'
+        + '<div class="rankmon-info">'
+        + (e.ability ? '<div><span class="k">特性</span></div><div class="rankmon-val">' + abilityLinkHTML(e.ability) + '</div>' : '')
+        + (e.item ? '<div><span class="k">持ち物</span></div><div class="rankmon-val">' + escapeHtml((ITEMS[e.item] && ITEMS[e.item].icon ? ITEMS[e.item].icon + ' ' : '') + e.item) + '</div>' : '')
+        + '<div><span class="k">' + (e.stats ? '能力' : '種族値') + '</span></div>'
+        + '<div class="rankmon-stats"><span>HP <b>' + st.hp + '</b></span><span>攻 <b>' + st.atk + '</b></span><span>防 <b>' + st.def + '</b></span>'
+        + '<span>特攻 <b>' + st.spa + '</b></span><span>特防 <b>' + st.spd + '</b></span><span>速 <b>' + st.spe + '</b></span></div>'
+        + '</div></div>' + movesHTML;
+      $('overlay-rankmon').classList.remove('hidden');
+    }
+    function closeRankMonDetail(){ $('overlay-rankmon').classList.add('hidden'); }
     function renderRankingRows(rows){
       var wrap = $('ranking-list'); if (!wrap) return;
       wrap.innerHTML = rows.map(function(r, i){
@@ -5948,7 +6041,7 @@
         var better = (r.best !== cur.best) ? r.best > cur.best
           : (r.clears !== cur.clears) ? r.clears > cur.clears
           : (r.me && !cur.me) ? true
-          : (!!r.party && !cur.party);
+          : (partyHasDetails(r.party) && !partyHasDetails(cur.party));
         if (better){
           if (!r.party && tied) r.party = cur.party;
           byName[key] = r;
@@ -6050,7 +6143,7 @@
               unnamed: !String(r.name || '').replace(/^\s+|\s+$/g, ''),
               best: Math.max(0, Math.min(36, Math.floor(r.best_floor) || 0)),
               clears: Math.max(0, Math.floor(r.clears) || 0),
-              party: normalizePartyIds(r.party),
+              party: normalizeParty(r.party),
               me: false
             };
           });
@@ -6134,6 +6227,9 @@
        末尾へ連番を付けて、直前の id と重ならないようにすること。
        tag は任意：付けると日付の横にバッジとして表示される（例：'大型アプデ'）。 */
     var UPDATE_HISTORY = [
+      { id: '2026-12-20', date: '2026年12月20日', items: [
+        'ランキングの最終パーティのモンスターをタップすると、その時の技構成・特性・持ち物・能力が見られるようになりました'
+      ] },
       { id: '2026-12-19', date: '2026年12月19日', tag: '大型アプデ', items: [
         '新モンスター7種を追加しました',
         '新しい技11種を追加しました\n（カウンター／ミラーコート／\nミサイルばり／タネマシンガン／\nつららばり／ロックブラスト／\nダブルニードル／トリックルーム／\nハロウィン／みずびたし／じゅうでん）',
@@ -8918,7 +9014,7 @@
     }
 
     /* ================= UI HELPERS ================= */
-    var OVERLAY_IDS = ['overlay-status','overlay-ability','overlay-item','overlay-move','overlay-statusdesc','overlay-help','overlay-art','overlay-gallery-art','overlay-foeteam','overlay-boss','overlay-stageclear','overlay-synopsis','overlay-ending','overlay-cq-reset','overlay-testresult'];
+    var OVERLAY_IDS = ['overlay-status','overlay-rankmon','overlay-ability','overlay-item','overlay-move','overlay-statusdesc','overlay-help','overlay-art','overlay-gallery-art','overlay-foeteam','overlay-boss','overlay-stageclear','overlay-synopsis','overlay-ending','overlay-cq-reset','overlay-testresult'];
     function closeAllOverlays(){
       OVERLAY_IDS.forEach(function(id){ var el = $(id); if (el) el.classList.add('hidden'); });
       document.body.style.overflow = '';
@@ -14282,6 +14378,13 @@
     $('overlay-help').addEventListener('click', function(e){ if (e.target === $('overlay-help')) closeHelp(); });
     $('btn-ability-close').addEventListener('click', function(){ closeAbilityPopup(); });
     $('overlay-ability').addEventListener('click', function(e){ if (e.target === $('overlay-ability')) closeAbilityPopup(); });
+    $('btn-rankmon-close').addEventListener('click', closeRankMonDetail);
+    $('overlay-rankmon').addEventListener('click', function(e){ if (e.target === $('overlay-rankmon')) closeRankMonDetail(); });
+    document.addEventListener('click', function(e){
+      var btn = e.target.closest ? e.target.closest('[data-rankmon]') : null;
+      if (!btn) return;
+      try { openRankMonDetail(JSON.parse(decodeURIComponent(btn.getAttribute('data-rankmon')))); } catch(err){}
+    });
     $('btn-item-close').addEventListener('click', function(){ closeItemPopup(); });
     $('overlay-item').addEventListener('click', function(e){ if (e.target === $('overlay-item')) closeItemPopup(); });
     $('btn-move-close').addEventListener('click', function(){ closeMovePopup(); });

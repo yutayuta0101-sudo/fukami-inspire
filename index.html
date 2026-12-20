@@ -5768,6 +5768,32 @@
         : 'c-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
       try{ storeSet(CLIENT_ID_KEY, CLIENT_ID); }catch(e){}
     }
+    /* 同率の並び順（2026-12-20）：最高到達と完全クリア回数が同じ人は同率で、
+       早くその記録に到達した人を上に表示する。到達時刻はサーバーの updated_at
+       で表すため、記録（最高到達・完全クリア回数）が変わった時だけ updated_at
+       を新しい時刻にし、ニックネーム変更やランキングを開いただけの再送信では
+       変えない。この端末で記録が変わった時刻はモード別に保存しておく */
+    var RANKING_ACHIEVED_KEY = 'bf_ranking_achieved_v1';
+    function loadRankingAchieved(){
+      try{ var o = JSON.parse(storeGet(RANKING_ACHIEVED_KEY) || 'null'); return (o && typeof o === 'object') ? o : {}; }
+      catch(e){ return {}; }
+    }
+    function rankingAchievedEntry(mode){
+      var e = loadRankingAchieved()[mode === 'hard' ? 'hard' : 'normal'];
+      return (e && typeof e === 'object' && e.at) ? e : null;
+    }
+    /* 保存済みの到達時刻が今の記録と一致する時だけ返す（リセット前の時刻は無効） */
+    function rankingAchievedAt(mode, best, clears){
+      var e = rankingAchievedEntry(mode);
+      if (!e || e.best !== best || e.clears !== clears) return null;
+      if (typeof RANKING_RESET_AT === 'string' && Date.parse(e.at) < Date.parse(RANKING_RESET_AT)) return null;
+      return e.at;
+    }
+    function setRankingAchieved(mode, best, clears, at){
+      var o = loadRankingAchieved();
+      o[mode === 'hard' ? 'hard' : 'normal'] = {best:best, clears:clears, at:at};
+      try{ storeSet(RANKING_ACHIEVED_KEY, JSON.stringify(o)); }catch(e){}
+    }
     /* ランキング記録リセット（2026-12-11）：既存の記録をいったん消して
        まっさらな状態から始める。サーバー側の旧行はこのキーでは物理削除
        できないため、一覧取得ではリセット時刻より前に更新された行を除外する。
@@ -5788,6 +5814,7 @@
         ? crypto.randomUUID()
         : 'c-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
       try{ storeSet(CLIENT_ID_KEY, CLIENT_ID); }catch(e){}
+      try{ storeSet(RANKING_ACHIEVED_KEY, ''); }catch(e){}
       try{ storeSet(RANKING_EPOCH_KEY, RANKING_EPOCH); }catch(e){}
     }
     /* 最高到達フロア（通し番号1〜36）。REC.bestTotal は踏破したフロア数なので、
@@ -5849,6 +5876,42 @@
         body: JSON.stringify(payload)
       });
     }
+    /* 送信する updated_at（＝今の記録に到達した時刻）を決める。
+       記録が変わっていなければ保存済みの到達時刻をそのまま使い、
+       同率の並び順が再送信で崩れないようにする。
+       到達時刻の保存がまだ無い端末（この仕組みより前からの記録）は、
+       サーバーの自分の行の updated_at を引き継ぐ。取得に失敗したら
+       時刻を新しくしてしまわないよう、今回は送らず次回に回す（null を返す） */
+    function resolveRankingUpdatedAt(m, best, clears){
+      var stored = rankingAchievedAt(m, best, clears);
+      if (stored) return Promise.resolve(stored);
+      var entry = rankingAchievedEntry(m);
+      if (entry && Date.parse(entry.at) >= Date.parse(RANKING_RESET_AT)){
+        /* 保存済みの記録と違う＝記録が変わった直後。到達時刻は今 */
+        var now = new Date().toISOString();
+        setRankingAchieved(m, best, clears, now);
+        return Promise.resolve(now);
+      }
+      var cid = m === 'hard' ? CLIENT_ID + '-hard' : CLIENT_ID;
+      return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=best_floor,clears,updated_at&client_id=eq.' + encodeURIComponent(cid) + '&limit=1', {
+        method: 'GET',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+      }).then(function(r){
+        if (!r || !r.ok) return null;
+        return r.json();
+      }).then(function(data){
+        if (!Array.isArray(data)) return null;
+        var row = data[0];
+        if (row && Math.floor(row.best_floor) === best && Math.floor(row.clears) === clears
+            && typeof row.updated_at === 'string' && Date.parse(row.updated_at) >= Date.parse(RANKING_RESET_AT)){
+          setRankingAchieved(m, best, clears, row.updated_at);
+          return row.updated_at;
+        }
+        var now2 = new Date().toISOString();
+        setRankingAchieved(m, best, clears, now2);
+        return now2;
+      }).catch(function(){ return null; });
+    }
     function syncOnlineRanking(force, mode){
       var m = mode === 'hard' ? 'hard' : 'normal';
       if (G.testStage) return Promise.resolve(false); /* テストモードの結果は送信しない */
@@ -5858,8 +5921,7 @@
         name: PLAYER_NAME.slice(0, 12),
         best_floor: onlineBestFloor(m),
         clears: Math.max(0, Math.floor(recFullClears(m)) || 0),
-        attempts: m === 'hard' ? 1 : 0, /* モード判別用（1=ハード／0=通常）。挑戦回数自体は送らない */
-        updated_at: new Date().toISOString()
+        attempts: m === 'hard' ? 1 : 0 /* モード判別用（1=ハード／0=通常）。挑戦回数自体は送らない */
       };
       var party = recBestParty(m);
       var partyStr = party ? JSON.stringify(party) : '';
@@ -5874,30 +5936,34 @@
         if (withParty) body.party = partyStr;
         return postRankingPayload(body);
       };
-      var attempt = (partyStr && !_partyColumnMissing) ? send(true) : send(false);
-      st.promise = attempt.then(function(r){
-        if (r && r.ok){ st.promise = null; st.synced = sig; return true; }
-        if (partyStr && !_partyColumnMissing){
-          if (r && r.status === 400) _partyColumnMissing = true;
-          return send(false).then(function(r2){
-            st.promise = null;
-            if (r2 && r2.ok){ st.synced = sig; return true; }
-            return false;
-          });
-        }
-        st.promise = null;
-        return false;
-      }).catch(function(){
-        if (partyStr && !_partyColumnMissing){
-          return send(false).then(function(r2){
-            st.promise = null;
-            if (r2 && r2.ok){ st.synced = sig; return true; }
-            return false;
-          }).catch(function(){ st.promise = null; return false; });
-        }
-        st.promise = null;
-        return false;
-      }); /* 失敗しても止めない */
+      st.promise = resolveRankingUpdatedAt(m, payload.best_floor, payload.clears).then(function(updatedAt){
+        if (!updatedAt){ st.promise = null; return false; } /* 到達時刻を確認できなかった。次回の送信で再試行する */
+        payload.updated_at = updatedAt;
+        var attempt = (partyStr && !_partyColumnMissing) ? send(true) : send(false);
+        return attempt.then(function(r){
+          if (r && r.ok){ st.promise = null; st.synced = sig; return true; }
+          if (partyStr && !_partyColumnMissing){
+            if (r && r.status === 400) _partyColumnMissing = true;
+            return send(false).then(function(r2){
+              st.promise = null;
+              if (r2 && r2.ok){ st.synced = sig; return true; }
+              return false;
+            });
+          }
+          st.promise = null;
+          return false;
+        }).catch(function(){
+          if (partyStr && !_partyColumnMissing){
+            return send(false).then(function(r2){
+              st.promise = null;
+              if (r2 && r2.ok){ st.synced = sig; return true; }
+              return false;
+            }).catch(function(){ st.promise = null; return false; });
+          }
+          st.promise = null;
+          return false;
+        });
+      }).catch(function(){ st.promise = null; return false; }); /* 失敗しても止めない */
       return st.promise;
     }
     function scheduleOnlineRankingSync(){
@@ -5936,7 +6002,10 @@
     function localRankingRow(mode){
       var m = mode === 'hard' ? 'hard' : 'normal';
       var has = hasRankingRecord(m);
-      return {name:playerDisplayName(), clears:recFullClears(m), best:has ? onlineBestFloor(m) : 0, party:recBestParty(m), me:true, mode:m};
+      var best = has ? onlineBestFloor(m) : 0;
+      var clears = Math.max(0, Math.floor(recFullClears(m)) || 0);
+      return {name:playerDisplayName(), clears:clears, best:best, party:recBestParty(m), me:true, mode:m,
+        updatedAt:rankingAchievedAt(m, best, clears)};
     }
     /* 個人の挑戦記録表示。ランキング行とは別に、端末内の履歴だけを新しい順に出す */
     function renderPersonalHistory(){
@@ -6012,6 +6081,10 @@
     function closeRankMonDetail(){ $('overlay-rankmon').classList.add('hidden'); }
     function renderRankingRows(rows){
       var wrap = $('ranking-list'); if (!wrap) return;
+      /* 同率判定：最高到達と完全クリア回数が同じ人は同じ順位番号にする
+         （1位が2人いたら次は3位）。rows は記録の良い順・同率では
+         早く到達した順に並んでいる前提 */
+      var prevBest = -1, prevClears = -1, prevRankNo = 0;
       wrap.innerHTML = rows.map(function(r, i){
         /* 取得データ（他プレイヤーの名前・記録）は innerHTML に入れる前に
            名前は escapeHtml、数値は整数化してから使う */
@@ -6019,7 +6092,11 @@
         var best = Math.max(0, Math.min(36, Math.floor(Number(r.best) || 0)));
         var bestTxt = best ? rankReachText(best, clears) : '―';
         var explicitRankNo = Math.floor(Number(r.rankNo) || 0);
-        var rankNo = r.rankUnknown ? '―' : (explicitRankNo >= 1 ? explicitRankNo : (i + 1));
+        var rankNo = r.rankUnknown ? '―'
+          : (explicitRankNo >= 1 ? explicitRankNo
+          : (prevRankNo >= 1 && best === prevBest && clears === prevClears ? prevRankNo : (i + 1)));
+        prevBest = best; prevClears = clears;
+        if (typeof rankNo === 'number') prevRankNo = rankNo;
         return (r.dividerBefore ? '<div class="rank-divider">あなたの記録</div>' : '')
           + '<div class="panel rank-row' + (r.me ? ' me' : '') + '">'
           + '<div class="rank-top"><span class="rank-no mono">' + rankNo + '</span><span class="rank-main"><span class="rank-name">' + escapeHtml(r.name) + (rankingMode === 'hard' ? ' <span class="hard-badge">ハード</span>' : '') + '</span><span class="rank-sub"><span class="nw">完全クリア ' + clears + '回</span> ／ <span class="nw">最高到達 ' + bestTxt + '</span></span></span>' + (r.me ? '<span class="rank-you">あなた</span>' : '') + '</div>'
@@ -6030,7 +6107,15 @@
     /* 同名の記録は最高記録だけを表示する：最高到達が上、同到達なら完全クリア回数が
        多い行を残す。同点なら自分の行（この端末の最終パーティ付き）を優先し、
        パーティが無い行が残る場合は同点の相手行のパーティを引き継ぐ。
+       到達時刻（updatedAt）は同点の行の中で一番早いものを引き継ぐ
+       （同率の並び順は、その記録に最初に到達した時刻で決めるため）。
        ニックネーム未登録の行（unnamed）は別人同士の可能性があるので寄せない */
+    function earlierUpdatedAt(a, b){
+      var ta = a ? Date.parse(a) : NaN, tb = b ? Date.parse(b) : NaN;
+      if (isNaN(ta)) return b || null;
+      if (isNaN(tb)) return a || null;
+      return ta <= tb ? a : b;
+    }
     function dedupeRankingRows(rows){
       var byName = {}, order = [];
       rows.forEach(function(r, i){
@@ -6043,16 +6128,21 @@
           : (r.me && !cur.me) ? true
           : (partyHasDetails(r.party) && !partyHasDetails(cur.party));
         if (better){
-          if (!r.party && tied) r.party = cur.party;
+          if (tied){
+            if (!r.party) r.party = cur.party;
+            r.updatedAt = earlierUpdatedAt(r.updatedAt, cur.updatedAt);
+          }
           byName[key] = r;
-        } else if (!cur.party && r.party && tied){
-          cur.party = r.party;
+        } else if (tied){
+          if (!cur.party && r.party) cur.party = r.party;
+          cur.updatedAt = earlierUpdatedAt(cur.updatedAt, r.updatedAt);
         }
       });
       return order.map(function(k){ return byName[k]; });
     }
     /* 自分の順位：自分より上位（最高到達が上、または同到達で完全クリア回数が多い）の
-       「名前」の数を数えて +1 する。同名の記録は最高記録だけを表示するので、
+       「名前」の数を数えて +1 する。最高到達と完全クリア回数が同じ人は上位に
+       数えないので同率になる。同名の記録は最高記録だけを表示するので、
        同じ名前の行が複数あっても1人分として数える（上位の行がある名前は、
        その最高記録も上位にあるため、名前の重複を除けばよい）。
        上位50人の外でも自分の行を出すために使う。
@@ -6116,8 +6206,8 @@
         /* client_id は取得しない（他プレイヤーの記録上書きキーになるため一覧に含めない）。
            接続テスト行の除外はサーバー側フィルタで行い、自分の行はニックネームの一致で判定する。
            同名の記録を最高記録だけに寄せたうえで上位50人を表示するため、多めに取得する */
-        var cols = (withParty ? 'name,best_floor,clears,party' : 'name,best_floor,clears') + (withMode ? ',attempts' : '');
-        return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=' + cols + '&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + (withMode ? rankingModeFilter(modeAtOpen) : '') + '&order=best_floor.desc,clears.desc,updated_at.desc&limit=500', {
+        var cols = (withParty ? 'name,best_floor,clears,party,updated_at' : 'name,best_floor,clears,updated_at') + (withMode ? ',attempts' : '');
+        return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=' + cols + '&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + (withMode ? rankingModeFilter(modeAtOpen) : '') + '&order=best_floor.desc,clears.desc,updated_at.asc&limit=500', {
           method: 'GET',
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
         }).then(function(r){
@@ -6144,6 +6234,7 @@
               best: Math.max(0, Math.min(36, Math.floor(r.best_floor) || 0)),
               clears: Math.max(0, Math.floor(r.clears) || 0),
               party: normalizeParty(r.party),
+              updatedAt: (typeof r.updated_at === 'string' ? r.updated_at : null),
               me: false
             };
           });
@@ -6152,7 +6243,18 @@
            この端末のものを使う（party 列が無い環境でも自分のパーティは表示できる） */
         if (hasNickname() && hasRankingRecord(modeAtOpen)) rows.push(localRankingRow(modeAtOpen));
         rows = dedupeRankingRows(rows);
-        rows.sort(function(a, b){ return (b.best - a.best) || (b.clears - a.clears); });
+        /* 同率（最高到達・完全クリア回数が同じ）は早く到達した人を上に。
+           到達時刻が分からない行は同率の中で後ろに置く */
+        rows.sort(function(a, b){
+          var d = (b.best - a.best) || (b.clears - a.clears);
+          if (d) return d;
+          var ta = a.updatedAt ? Date.parse(a.updatedAt) : NaN;
+          var tb = b.updatedAt ? Date.parse(b.updatedAt) : NaN;
+          if (isNaN(ta) && isNaN(tb)) return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+          if (isNaN(ta)) return 1;
+          if (isNaN(tb)) return -1;
+          return (ta - tb) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0));
+        });
         /* 同名の最高記録の行を自分の行として扱う（別端末の同名記録の方が上でも、
            自分の名前の行はその最高記録の1行だけを表示する） */
         var myName = hasNickname() ? PLAYER_NAME.replace(/^\s+|\s+$/g, '').slice(0, 12) : '';
@@ -6165,7 +6267,12 @@
           }
           if (myRow) myRow.me = true;
         }
-        rows = rows.slice(0, 50);
+        /* 上位50人まで表示する。同率の人が50人の境目にまたがる場合は、
+           同率の全員が載るよう表示を延ばす（最大100人まで） */
+        var cut = Math.min(50, rows.length);
+        while (cut < rows.length && cut < 100
+            && rows[cut].best === rows[cut - 1].best && rows[cut].clears === rows[cut - 1].clears) cut++;
+        rows = rows.slice(0, cut);
         if (!rows.length){
           renderRanking(modeAtOpen);
           setRankingStatus(modeAtOpen === 'hard'
@@ -6182,9 +6289,10 @@
           setRankingStatus(hasNickname() ? '' : '<span class="nw">ニックネームを登録すると、</span><span class="nw">あなたの記録も</span><span class="nw">ランキングに載ります。</span>');
           setRankingRefreshLoading(false);
         };
-        if (myRow && myIndex >= 50){
-          /* 上位50人に入っていなくても自分の行（同名の最高記録）は常に出す。
-             順位は同名を1人分として数え直して、後から取得して差し替える */
+        if (myRow && myIndex >= cut){
+          /* 上位50人（同率で延ばした分を含む）に入っていなくても自分の行
+             （同名の最高記録）は常に出す。順位は同率を同じ番号として、
+             同名を1人分として数え直して、後から取得して差し替える */
           myRow.dividerBefore = true;
           myRow.rankUnknown = true;
           rows.push(myRow);

@@ -1697,13 +1697,13 @@
       #screen-title #title-subtitle{ margin:-30px 0 2px !important; padding:0 6px; font-size:.82rem; line-height:1.4; }
       #screen-title .player-line{ margin-top:6px; padding:6px 12px; }
       #screen-title .player-line .pl-btn{ min-height:38px; padding:6px 12px; }
-      #screen-title .mode-select{ margin-top:8px; padding:8px 10px; }
+      #screen-title .mode-select{ margin-top:7px; padding:7px 10px; }
       #screen-title .mode-head b{ font-size:.88rem; }
       #screen-title .mode-btns{ margin-top:6px; }
       #screen-title .mode-btn{ min-height:48px; padding:6px 8px; }
       #screen-title .mode-desc{ margin-top:6px; font-size:.74rem; line-height:1.5; }
       #screen-title .mode-desc:empty{ display:none; }
-      #screen-title .title-actions{ gap:8px; margin-top:10px; }
+      #screen-title .title-actions{ gap:7px; margin-top:8px; }
       #screen-title #btn-start{ padding:12px; font-size:1.18rem; }
       .title-sub-actions{ display:flex; gap:8px; }
       .title-sub-actions #btn-title-restart{ flex:1 1 auto; width:auto; min-width:0; min-height:44px; padding:10px; font-size:.94rem; white-space:nowrap; }
@@ -1720,8 +1720,14 @@
       .music-priority-toggle.is-on .mp-icon{ color:var(--teal); }
       .music-priority-toggle.is-on .mp-state{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal); }
       #screen-title .cq-progress{ margin:7px 0 0; font-size:.8rem; line-height:1.55; }
-      .title-menu{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px; }
-      .title-menu .howto-open{ margin-top:0; min-height:46px; padding:10px 12px; gap:9px; }
+      .title-menu{ display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px; }
+      .title-menu .howto-open{ margin-top:0; min-height:44px; padding:9px 12px; gap:9px; }
+      /* たいせん入口：メニュー最上段の横長ボタン。対戦らしい橙の枠で目立たせる */
+      .title-menu .pvp-open{ border:1.5px solid var(--brick); background:linear-gradient(180deg, #3a2430, #2a1e2e 60%, var(--panel)); justify-content:center; }
+      .title-menu .pvp-open .howto-open-main{ flex:0 1 auto; }
+      .title-menu .pvp-open .howto-open-main > b{ font-size:1.08rem; letter-spacing:.14em; }
+      .pvp-open-sub{ font-size:.72rem; font-weight:700; color:var(--ink-dim); white-space:nowrap; }
+      @media (max-width:400px){ .pvp-open-sub{ display:none; } }
       .title-menu .howto-open-ic{ font-size:1.18rem; }
       .title-menu .howto-open-main > b{ font-size:.95rem; white-space:nowrap; }
       .title-menu .title-menu-wide{ grid-column:1 / -1; }
@@ -2463,6 +2469,92 @@
         .op-particles{ display:none; }
       }
       .howto-open:disabled{ opacity:.45; cursor:not-allowed; }
+
+      /* ===== たいせん（リアルタイム対戦：部屋コード／レンタル選択） ===== */
+      .pvp-panel{ padding:16px 14px; margin-top:10px; }
+      .pvp-panel h3{ margin:0 0 6px; font-size:1.02rem; }
+      .pvp-panel p{ margin:0 0 12px; font-size:.88rem; line-height:1.75; color:var(--ink-dim); }
+      .pvp-panel p b{ color:var(--ink); }
+      .pvp-code-row{ display:flex; gap:8px; align-items:stretch; }
+      .pvp-code-input{ flex:1 1 auto; min-width:0; font:inherit; font-size:1.5rem; font-weight:900; letter-spacing:.35em;
+        text-align:center; color:var(--ink); background:var(--panel-deep); border:1.5px solid var(--line-strong);
+        border-radius:6px; padding:8px 6px 8px calc(6px + .35em); min-height:56px; }
+      .pvp-code-row .btn{ flex:0 0 auto; }
+      .pvp-room-code{ font-size:3rem; font-weight:900; letter-spacing:.3em; text-align:center; line-height:1.2;
+        color:var(--gold-bright); text-shadow:0 2px 14px rgba(224,150,20,.35); margin:6px 0 2px; padding-left:.3em; }
+      .pvp-status{ text-align:center; font-size:.92rem; font-weight:700; line-height:1.7; color:var(--ink); min-height:1.7em; }
+      .pvp-status .nw{ white-space:nowrap; }
+      .pvp-wait-dots::after{ content:'…'; animation:pvpDots 1.2s steps(4) infinite; }
+      @keyframes pvpDots{ 0%{ opacity:.25; } 50%{ opacity:1; } 100%{ opacity:.25; } }
+      @media (prefers-reduced-motion: reduce){ .pvp-wait-dots::after{ animation:none; } }
+      .pvp-vs-line{ display:flex; align-items:center; justify-content:center; gap:12px; margin:4px 0 10px;
+        font-weight:900; font-size:1rem; }
+      .pvp-vs-line .pvp-vs{ color:var(--brick); font-size:.82rem; letter-spacing:.12em; }
+      .pvp-vs-line .pvp-vs-name{ max-width:42%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      #btn-pvp-surrender{ color:var(--brick); }
+      /* 待機画面：ルール選択（部屋を作った側）＋両者の準備状態 */
+      .pvp-rule{ display:block; width:100%; text-align:left; font:inherit; color:var(--ink);
+        background:var(--panel-deep); border:1.5px solid var(--line-strong); border-radius:8px;
+        padding:12px 14px; margin:0 0 8px; }
+      button.pvp-rule{ cursor:pointer; }
+      .pvp-rule.selected{ border-color:var(--brick);
+        background:linear-gradient(180deg, #3a2430, #2a1e2e 60%, var(--panel-deep)); }
+      .pvp-rule-head{ display:flex; align-items:center; gap:8px; }
+      .pvp-rule-name{ font-weight:900; font-size:1rem; }
+      .pvp-rule-check{ margin-left:auto; flex:0 0 auto; font-size:.72rem; font-weight:900;
+        color:#241a05; background:var(--gold-bright); border-radius:999px; padding:2px 10px; }
+      .pvp-rule-desc{ display:block; margin-top:4px; font-size:.86rem; line-height:1.7; color:var(--ink-dim); }
+      .pvp-member{ display:flex; align-items:center; gap:10px; padding:8px 2px; }
+      .pvp-member-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
+      .pvp-member-name{ font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .pvp-member-role{ font-size:.72rem; font-weight:700; color:var(--ink-dim); }
+      .pvp-ready-badge{ flex:0 0 auto; font-size:.8rem; font-weight:900; border-radius:999px;
+        padding:4px 12px; border:1.5px solid var(--line-strong); color:var(--ink-dim); }
+      .pvp-ready-badge.is-ready{ border-color:var(--teal); color:var(--teal); background:var(--teal-soft); }
+      #pvp-room .pvp-vs-line{ margin:0; }
+      /* 同じ部屋での勝利数（待機・レンタル選択・決着で共通表示） */
+      .pvp-score-line{ text-align:center; font-weight:900; font-size:1.02rem; line-height:1.6;
+        margin:10px 0 2px; color:var(--ink); }
+      .pvp-score-line:empty{ display:none; }
+      #pvp-draft .pvp-score-line{ margin:0 0 6px; }
+      #overlay-pvp-result .pvp-score-line{ margin:6px 0 0; }
+      /* 決着画面の再戦方法（選び直し／同じモンスター）：選択中を金枠で示す */
+      .pvp-rematch-choice{ flex-direction:column; gap:2px; }
+      .pvp-rematch-sub{ font-size:.78rem; font-weight:700; color:var(--ink-dim); line-height:1.4; }
+      .pvp-rematch-choice.selected{ border-color:var(--gold-bright);
+        background:linear-gradient(180deg, #3a2f14, #2a2416 60%, var(--panel-deep));
+        box-shadow:inset 0 0 0 1px var(--gold-bright); }
+      .pvp-rematch-choice.selected .pvp-rematch-sub{ color:var(--ink); }
+      /* たいせんの演出は本編よりゆっくり（1.6倍）。待ち時間（sleep）とHP数値は
+         JS側の fxTempo()、CSSアニメーションとHPバーはここで同じ倍率にそろえる。
+         ホストの進行に合わせてゲストへ演出が流れるため、両画面の間合いは一致する */
+      @media (prefers-reduced-motion: no-preference){
+        body.pvp-slow .arena .face.anim-attack .monster-art{ animation-duration:.99s; }
+        body.pvp-slow .arena .face.anim-attack-big .monster-art{ animation-duration:1.12s; }
+        body.pvp-slow .arena .face.anim-hurt .monster-art{ animation-duration:.70s; }
+        body.pvp-slow .arena .face.anim-crit .monster-art{ animation-duration:1.04s; }
+        body.pvp-slow .arena .face.anim-dodge .monster-art{ animation-duration:.90s; }
+        body.pvp-slow .arena .face.anim-heal .monster-art{ animation-duration:1.2s; }
+        body.pvp-slow .arena .face.anim-status .monster-art{ animation-duration:1.09s; }
+        body.pvp-slow .arena .face.anim-faint .monster-art{ animation-duration:1.6s; }
+        body.pvp-slow .arena .face.anim-enter .monster-art{ animation-duration:.99s; }
+        body.pvp-slow .fighter.lunge-r, body.pvp-slow .fighter.lunge-l{ animation-duration:.77s; }
+        body.pvp-slow .fx-shake-x{ animation-duration:.99s; }
+        body.pvp-slow .arena.arena-shake{ animation-duration:.99s; }
+        body.pvp-slow .fx-ring{ animation-duration:1.6s; }
+        body.pvp-slow .fx-ring.r2{ animation-delay:.19s; }
+        body.pvp-slow .fx-ring.r3{ animation-delay:.08s; }
+        body.pvp-slow .fx-p{ animation-duration:1.57s; }
+        body.pvp-slow .fx-flash{ animation-duration:.88s; }
+        body.pvp-slow .fx-layer.fx-big .fx-flash{ animation-duration:1.12s; }
+        body.pvp-slow .fx-up{ animation-duration:1.76s; }
+        body.pvp-slow .fx-emoji{ animation-duration:1.68s; }
+        body.pvp-slow .fx-emoji.sub{ animation-delay:.13s; }
+        body.pvp-slow .fx-emoji.s2{ animation-delay:.26s; }
+        body.pvp-slow .fx-item-pop, body.pvp-slow .fx-ability-pop{ animation-duration:1.68s; }
+        body.pvp-slow .fighter-item.fi-flash{ animation-duration:1.84s; }
+        body.pvp-slow .hpbar > div{ transition:width 1.44s ease; }
+      }
     </style>
   </head>
   <body>
@@ -2557,6 +2649,7 @@
         </div>
         <p class="cq-progress" id="cq-title-progress"><span class="nw">負けたらステージ1から</span>。<span class="nw">36Fのボス</span>を倒せば<span class="nw">完全クリア</span></p>
         <div class="title-menu">
+          <button class="panel howto-open title-menu-wide pvp-open" id="btn-pvp-open" type="button"><span class="howto-open-ic" aria-hidden="true">⚔️</span><span class="howto-open-main"><b>たいせん</b></span><span class="pvp-open-sub">部屋コードで友達とリアルタイム対戦</span></button>
           <button class="panel howto-open" id="btn-howto-open" type="button"><span class="howto-open-ic" aria-hidden="true">📖</span><span class="howto-open-main"><b>あそびかた</b></span></button>
           <button class="panel howto-open" id="btn-ranking-open" type="button"><span class="howto-open-ic" aria-hidden="true">🏆</span><span class="howto-open-main"><b>ランキング</b></span></button>
           <button class="panel howto-open" id="btn-dex-open" type="button"><span class="howto-open-ic" aria-hidden="true">🔍</span><span class="howto-open-main"><b><span class="nw">モンスター図鑑</span></b></span></button>
@@ -3141,6 +3234,7 @@
               <div class="move-grid" id="move-grid"></div>
               <div class="sub-actions">
                 <button class="btn" id="btn-switch">🔀 モンスター交代</button>
+                <button class="btn hidden" id="btn-pvp-surrender" type="button">🏳️ 降参する</button>
               </div>
             </div>
             <div id="switch-area" class="hidden">
@@ -3176,6 +3270,74 @@
         <button class="panel howto-open bt-stage-btn" type="button" data-stage="1"><span class="howto-open-ic" aria-hidden="true">⛩️</span><span class="howto-open-main"><b>ステージ1のボス（12F）</b><span>ランダム編成2体＋フ=カミ。候補6匹から<span class="nw">3匹を選んで</span>挑戦します</span></span></button>
         <button class="panel howto-open bt-stage-btn" type="button" data-stage="2"><span class="howto-open-ic" aria-hidden="true">⛩️</span><span class="howto-open-main"><b>ステージ2のボス（24F）</b><span>ランダム編成2体＋フ=カミ。候補6匹から<span class="nw">3匹を選んで</span>挑戦します</span></span></button>
         <button class="panel howto-open bt-stage-btn" type="button" data-stage="3"><span class="howto-open-ic" aria-hidden="true">⛩️</span><span class="howto-open-main"><b>ステージ3のボス（36F）</b><span>ランダム編成2体＋フ=カミ。候補6匹から<span class="nw">3匹を選んで</span>挑戦します</span></span></button>
+      </section>
+
+      <!-- ======== PVP（たいせん：部屋コードで友達とリアルタイム対戦） ======== -->
+      <section id="screen-pvp" class="hidden">
+        <div class="ht-head">
+          <h2>⚔️ たいせん</h2>
+        </div>
+        <div id="pvp-lobby">
+          <p class="sec-note"><span class="nw">部屋コード4桁</span>で友達と<span class="nw">リアルタイム対戦</span>できます。それぞれ別の<span class="nw">レンタル候補6匹</span>から<b>3匹</b>を選んで戦います。候補はどちらも<span class="nw">強めの構成</span>でそろっています。入室後は<span class="nw">待機画面</span>でルールを確認し、<span class="nw">両者が準備OK</span>になるとレンタル選択に進みます。</p>
+          <div class="panel pvp-panel">
+            <h3>部屋を作る</h3>
+            <p>部屋コードが出ます。コードを友達に伝えて、入ってもらってください。</p>
+            <button class="btn btn-gold btn-big" id="btn-pvp-create" type="button">部屋を作る</button>
+          </div>
+          <div class="panel pvp-panel">
+            <h3>部屋に入る</h3>
+            <p>友達から聞いた<span class="nw">部屋コード4桁</span>を入力してください。</p>
+            <div class="pvp-code-row">
+              <input class="pvp-code-input mono" id="pvp-code-input" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" aria-label="部屋コード4桁" />
+              <button class="btn btn-gold" id="btn-pvp-join" type="button">入る</button>
+            </div>
+          </div>
+          <p class="pvp-status" id="pvp-lobby-status" role="status"></p>
+        </div>
+        <div id="pvp-wait" class="hidden">
+          <div class="panel pvp-panel" style="text-align:center;">
+            <p style="margin-bottom:0;">部屋コード</p>
+            <div class="pvp-room-code mono" id="pvp-room-code">----</div>
+            <p>このコードを友達に伝えてください</p>
+            <p class="pvp-status pvp-wait-dots" id="pvp-wait-status" role="status">相手の入室を待っています</p>
+            <button class="btn btn-big" id="btn-pvp-cancel" type="button">やめる</button>
+          </div>
+        </div>
+        <div id="pvp-room" class="hidden">
+          <div class="panel pvp-panel">
+            <h3>対戦ルール</h3>
+            <p id="pvp-room-rule-note"></p>
+            <div id="pvp-room-rules"></div>
+          </div>
+          <div class="panel pvp-panel">
+            <h3>参加者</h3>
+            <div class="pvp-member">
+              <span class="pvp-member-main"><b class="pvp-member-name" id="pvp-room-host-name"></b><span class="pvp-member-role">部屋を作った側</span></span>
+              <span class="pvp-ready-badge" id="pvp-room-host-ready">準備中…</span>
+            </div>
+            <div class="pvp-vs-line"><span class="pvp-vs">VS</span></div>
+            <div class="pvp-member">
+              <span class="pvp-member-main"><b class="pvp-member-name" id="pvp-room-guest-name"></b><span class="pvp-member-role">入った側</span></span>
+              <span class="pvp-ready-badge" id="pvp-room-guest-ready">準備中…</span>
+            </div>
+            <p class="pvp-score-line" id="pvp-room-score" role="status"></p>
+          </div>
+          <p class="pvp-status" id="pvp-room-status" role="status"></p>
+          <button class="btn btn-gold btn-big" id="btn-pvp-ready" type="button">準備OK！</button>
+          <button class="btn btn-big" id="btn-pvp-room-cancel" type="button" style="margin-top:10px;">やめる</button>
+        </div>
+        <div id="pvp-draft" class="hidden">
+          <div class="pvp-vs-line"><span class="pvp-vs-name" id="pvp-draft-me"></span><span class="pvp-vs">VS</span><span class="pvp-vs-name" id="pvp-draft-foe"></span></div>
+          <p class="pvp-score-line" id="pvp-draft-score" role="status"></p>
+          <div class="title-row"><h2 class="sec-title">手持ちを選ぼう</h2></div>
+          <p class="pick-count-line">選択中 <span id="pvp-draft-count" class="mono">（0 / 3）</span>　<span class="nw">選んだ順に</span> <span class="nw">1体目・2体目・3体目</span>（<span class="nw">1体目が先発</span>）</p>
+          <p class="sec-note">あなたの候補6匹から<b>3匹</b>を選んでください。相手にも別の候補6匹が出ています。<b>特性・持ち物・わざの説明は、それぞれの名前をタップ</b>すると出ます。</p>
+          <div class="card-grid" id="pvp-draft-grid"></div>
+          <p class="pvp-status" id="pvp-draft-status" role="status"></p>
+          <div class="sticky-action">
+            <button class="btn btn-gold btn-big" id="btn-pvp-draft-ok" type="button" disabled>この3匹で 対戦する！</button>
+          </div>
+        </div>
       </section>
 
       <div class="bgm-row hidden" id="bgm-row"><button id="btn-to-title-global" class="hidden" type="button">タイトルへ もどる</button><button id="btn-dex-back-global" class="hidden" type="button">図鑑へ もどる</button><button id="btn-bgm" class="js-audio-toggle" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button></div>
@@ -3357,6 +3519,21 @@
           <button class="btn btn-gold btn-big" id="btn-testresult-retry">▶ もう一度 戦う</button>
           <button class="btn btn-big" id="btn-testresult-stages">ステージ選択へ もどる</button>
           <button class="btn btn-big" id="btn-testresult-title">タイトルへ もどる</button>
+        </div>
+      </div>
+    </div>
+    <!-- ======== PVP RESULT（たいせん結果） ======== -->
+    <div class="overlay hidden" id="overlay-pvp-result">
+      <div class="panel box boss-box" style="text-align:center;">
+        <div id="pvp-result-icon" style="font-size:3rem;">🏆</div>
+        <h2 id="pvp-result-title">勝利！</h2>
+        <p id="pvp-result-text" style="text-align:center;"></p>
+        <p class="pvp-score-line" id="pvp-result-score" role="status"></p>
+        <p class="pvp-status" id="pvp-result-status" role="status"></p>
+        <div style="display:grid;gap:8px;margin-top:10px;">
+          <button class="btn btn-big pvp-rematch-choice" id="btn-pvp-rematch" type="button" aria-pressed="false"><span>▶ もう一度 対戦する</span><span class="pvp-rematch-sub">レンタルを選び直す（新しい6匹から3匹）</span></button>
+          <button class="btn btn-big pvp-rematch-choice" id="btn-pvp-rematch-same" type="button" aria-pressed="false"><span>▶ 同じモンスターで もう一度</span><span class="pvp-rematch-sub">同じ3匹・同じ構成で全回復して再戦</span></button>
+          <button class="btn btn-big" id="btn-pvp-result-title" type="button">タイトルへ もどる</button>
         </div>
       </div>
     </div>
@@ -4165,7 +4342,7 @@
             el.innerHTML = fighterItemHTML(side, b);
             /* 判明した瞬間、持ち物欄を金色に光らせて「今 公開された」ことを伝える */
             el.classList.remove('fi-flash'); void el.offsetWidth; el.classList.add('fi-flash');
-            setTimeout(function(){ el.classList.remove('fi-flash'); }, 1250);
+            setTimeout(function(){ el.classList.remove('fi-flash'); }, 1250*fxTempo());
           }
         }
       }
@@ -6358,6 +6535,9 @@
        末尾へ連番を付けて、直前の id と重ならないようにすること。
        tag は任意：付けると日付の横にバッジとして表示される（例：'大型アプデ'）。 */
     var UPDATE_HISTORY = [
+      { id: '2026-12-21', date: '2026年12月21日', items: [
+        '部屋コードで友達とリアルタイム対戦できる「たいせん」を追加しました'
+      ] },
       { id: '2026-12-20', date: '2026年12月20日', items: [
         'ランキングの最終パーティのモンスターをタップすると、その時の技構成・特性・持ち物・能力が見られるようになりました'
       ] },
@@ -7508,11 +7688,15 @@
         function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
     function speciesById(id){ if (id==='michimitchi') id='mitsuforte'; if (id==='ashiddo-goddo') id='daaku'; /* 旧種IDのセーブ互換：旧セーブの同枠は後継種として読み込む */ for(var i=0;i<SPECIES.length;i++) if(SPECIES[i].id===id) return SPECIES[i]; return null; }
     /* バトルの演出テンポ：sleep はバトル進行でのみ使う待ち関数。演出を少しゆっくりにするため、
-       待ち時間を一律 1.25 倍にする（技決定のタップ等の操作レスポンスには使っていない） */
+       待ち時間を一律 1.25 倍にする（技決定のタップ等の操作レスポンスには使っていない）。
+       たいせん（対人戦）はさらに 1.6 倍ゆっくりにし、技の演出とHPの減り方を
+       両者でじっくり見られる間合いにする（CSS側は body.pvp-slow で同じ倍率）。
+       ホストの進行に合わせてゲストへログ・演出が流れるため、両画面は食い違わない */
+    function fxTempo(){ return (typeof PVP !== 'undefined' && PVP && PVP.active) ? 1.6 : 1; }
     function sleep(ms){
       /* バックグラウンドではバトル演出を進めない：非表示の間は待ち時間を数えず、
          復帰後に残り時間を待つ（SE漏れ・裏での勝敗確定を防ぐ） */
-      var remain = Math.round(ms*1.25);
+      var remain = Math.round(ms*1.25*fxTempo());
       return new Promise(function(resolve){
         var last = Date.now();
         (function tick(){
@@ -7582,6 +7766,7 @@
         : '自チーム全員には<b>プレイヤー補正（攻・防・特攻・特防 +10）</b>が<span class="nw">適用されます</span>';
     }
     function stageBonusOf(b){
+      if (typeof PVP !== 'undefined' && PVP.active) return (b && typeof b.stageBonus==='number' && b.stageBonus>0) ? Math.floor(b.stageBonus) : 0; /* たいせんは補正なしで公平に */
       if (b && typeof G!=='undefined' && G.team && G.team.indexOf(b)>=0) return stageBonus();
       return (b && typeof b.stageBonus==='number' && b.stageBonus>0) ? Math.floor(b.stageBonus) : 0;
     }
@@ -8368,7 +8553,7 @@
       }
       if (name === 'event' || name === 'itemshop') return 'event'; /* イベント・道具屋は同じレクイエム調トラック（導入の語り〜解決まで） */
       if (name === 'map' || name === 'swap' || name === 'rental' || name === 'showcase' || name === 'teamchoice') return 'map'; /* マップ・レンタル・博士・交換・ステージ2/3のチーム選び直しはマップ曲 */
-      if (name === 'title' || name === 'dex' || name === 'howto' || name === 'profile' || name === 'ranking' || name === 'history' || name === 'changelog' || name === 'gallery' || name === 'dexdetail' || name === 'rules' || name === 'bosstest') return 'title'; /* タイトル・図鑑・あそびかた・プロフィール・ランキング・図鑑詳細・くわしい仕様はタイトル曲（エレクトロ・スウィング） */
+      if (name === 'title' || name === 'dex' || name === 'howto' || name === 'profile' || name === 'ranking' || name === 'history' || name === 'changelog' || name === 'gallery' || name === 'dexdetail' || name === 'rules' || name === 'bosstest' || name === 'pvp') return 'title'; /* タイトル・図鑑・あそびかた・プロフィール・ランキング・図鑑詳細・くわしい仕様はタイトル曲（エレクトロ・スウィング） */
       return null; /* over（ゲームオーバー）はBGMなし：遷移時にジングルを1回鳴らして無音 */
     }
     /* BGMのない場面へ移ったとき：再生中の曲をクロスフェードで止め、無音にする */
@@ -9264,7 +9449,7 @@
     }
 
     /* ================= UI HELPERS ================= */
-    var OVERLAY_IDS = ['overlay-status','overlay-rankmon','overlay-ability','overlay-item','overlay-move','overlay-statusdesc','overlay-help','overlay-art','overlay-gallery-art','overlay-foeteam','overlay-boss','overlay-stageclear','overlay-synopsis','overlay-ending','overlay-cq-reset','overlay-testresult'];
+    var OVERLAY_IDS = ['overlay-status','overlay-rankmon','overlay-ability','overlay-item','overlay-move','overlay-statusdesc','overlay-help','overlay-art','overlay-gallery-art','overlay-foeteam','overlay-boss','overlay-stageclear','overlay-synopsis','overlay-ending','overlay-cq-reset','overlay-testresult','overlay-pvp-result'];
     function closeAllOverlays(){
       OVERLAY_IDS.forEach(function(id){ var el = $(id); if (el) el.classList.add('hidden'); });
       document.body.style.overflow = '';
@@ -9321,7 +9506,7 @@
       if (name === 'title' && typeof playTitleVoice === 'function') playTitleVoice();
       bgmSyncScreen(name); /* 場面に合わせてBGMを切り替える */
       if (name !== 'op' && bgmTrackForScreen(name) !== 'title') voiceStop(); /* タイトル曲以外の場面へ離れたらボイスロゴを止める（図鑑等の参照画面では言い切らせる） */
-      ['op','title','map','rental','teamchoice','showcase','swap','battle','over','itemshop','event','howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','bosstest'].forEach(function(s){
+      ['op','title','map','rental','teamchoice','showcase','swap','battle','over','itemshop','event','howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','bosstest','pvp'].forEach(function(s){
         $('screen-'+s).classList.toggle('hidden', s!==name);
       });
       /* 最下部の共通操作行（タイトルへ もどる／音声）：読み込み・OP・タイトルでは行ごと出さない
@@ -9506,6 +9691,7 @@
     }
     function saveSession(){
       if (_restoring) return;
+      if (typeof PVP !== 'undefined' && PVP.active) return; /* たいせん中はセッションを保存しない（進行中ランの復帰用保存を上書きしない） */
       if (G.screen==='loading' || G.screen==='op') return; /* 読み込み・OP画面は復帰先にしない（直前の保存をそのまま保持する） */
       if (G.testStage){
         /* ボス戦テスト中はセッションを保存しない：進行中ランの復帰用保存を上書きせず、
@@ -9617,6 +9803,7 @@
        保存されるタイミング（saveSession 内）で自動的にタイトルへ移る。 */
     function goToTitle(){
       if (nicknameGate) return; /* ニックネーム登録が済むまでタイトルへ進めない */
+      if (typeof PVP !== 'undefined' && PVP.active){ pvpGoTitle(); return; } /* たいせん中：バトル中は降参、それ以外は部屋を出てタイトルへ */
       if (G.screen==='title' || G.screen==='intro' || G.screen==='loading' || G.screen==='op') return;
       if (G.testStage){
         /* ボス戦テスト中：テスト前の状態へ戻してからタイトルへ（セッション保存は触らない） */
@@ -10105,7 +10292,7 @@
         + '<span class="cq-team-ability">特性：'+abilityLinkHTML(originalAbility(b))+'</span>'
         + '<span class="cq-team-ability cq-item-line'+(itemUsedShown?' has-used':'')+'">持ち物：'+itemLinkHTML(b.item||'')+(itemUsedShown?'<span class="pc-used">使用済み</span>':'')+'</span>'
         + ((opts && opts.matchup) ? weakResistHTML(b) : '')
-        + '<span class="cq-team-bonus '+(sb>0?'has':'zero')+'">'+(sb>0 ? 'プレイヤー補正 +'+sb+(hasPreview ? '（加入時に適用・攻/防/特攻/特防+'+sb+'）' : '（チーム全員・攻/防/特攻/特防+'+sb+'）') : 'プレイヤー補正 なし（ハードモード）')+'</span></span>'
+        + ((opts && opts.hideBonus) ? '' : '<span class="cq-team-bonus '+(sb>0?'has':'zero')+'">'+(sb>0 ? 'プレイヤー補正 +'+sb+(hasPreview ? '（加入時に適用・攻/防/特攻/特防+'+sb+'）' : '（チーム全員・攻/防/特攻/特防+'+sb+'）') : 'プレイヤー補正 なし（ハードモード）')+'</span>')+'</span>'
         + '<span class="uc-stats">'+statsHtml+'</span></div>'
         + '<div class="moves-chips slim uc-moves">'+chips+'</div>' + (extra||'');
     }
@@ -10130,7 +10317,7 @@
       return out;
     }
     /* HP数値の追従アニメーション：HPバーの減少（CSS transition 0.9秒）に合わせ、
-       数値も約0.9秒かけて現在表示中の値から新しい値まで滑らかにカウントする。
+       数値も約0.9秒（たいせんでは1.6倍の約1.44秒）かけて現在表示中の値から新しい値まで滑らかにカウントする。
        別個体に交代したときと、モーション軽減設定のときは即時表示にする */
     var hpNumAnim = { player:{raf:0, disp:null, mon:null}, enemy:{raf:0, disp:null, mon:null} };
     function animateHpNum(side, b){
@@ -10146,7 +10333,7 @@
       var from = st.disp, to = b.hp, maxHp = b.maxHp, t0 = 0;
       function step(ts){
         if (!t0) t0 = ts;
-        var p = Math.min(1, (ts - t0)/900);
+        var p = Math.min(1, (ts - t0)/(900*fxTempo()));
         var e = 1 - Math.pow(1 - p, 3);
         var v = Math.round(from + (to - from) * e);
         st.disp = v;
@@ -10174,6 +10361,7 @@
         return '<span class="pdot '+(m.hp>0?'alive':'fainted')+'"></span>';
       }).join('');
       syncArtState(side, b); /* 状態異常・ピンチの常駐モーションと、回復・状態付与の一発演出 */
+      if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming) pvpStreamFighter(side, b);
     }
     /* 相手の手持ちポップアップ：相手の3匹を縦一列（1・2・3）で出し、
        分かる範囲だけタイプチップ＋弱点・耐性タイプ、分からない所は「？」チップにする（弱点・耐性も出さない）。
@@ -10181,6 +10369,7 @@
        ボス戦だけ従来どおり（ステージ1＝1・2匹目、ステージ2＝1匹目のみ、ステージ3＝全部不明）で、
        3匹目フ=カミは登場するまで常に不明。名前・イラストは出さず、タイプのみ。 */
     function foeTypeKnownAt(i, b){
+      if (typeof PVP !== 'undefined' && PVP.active) return !!(PVP.foeAppeared && PVP.foeAppeared[i]); /* たいせん：場に出た相手だけタイプが分かる */
       if (b && b.sp && b.sp.id === 'godacid') return !!b.godShown;
       return i < previewFoeCount(!!G.isBoss || G.nodeType==='boss');
     }
@@ -10210,6 +10399,7 @@
       $('battle-main').classList.toggle('boss-mode', G.isBoss);
     }
     function log(msg, cls){
+      if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming) pvpSend({t:'log', msg:msg, cls:cls||''}); /* ホストのログをゲストへそのまま流す（視点変換はゲスト側） */
       var box = $('logbox');
       var div = document.createElement('div');
       if (cls) div.className = cls;
@@ -10974,6 +11164,7 @@
       return TYPE_EMOJI[mv.t] || '💥';                            /* 通常はタイプの絵文字 */
     }
     function playMoveFx(targetSide, mv, selfFx, big){
+      if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming) pvpStreamMoveFx(targetSide, mv, selfFx, big);
       var box = $(targetSide+'-box'); if (!box || !mv) return;
       var layer = document.createElement('div');
       layer.className = 'fx-layer' + (big ? ' fx-big' : '');
@@ -10996,12 +11187,12 @@
           var ang = (Math.PI*2*i)/pCount + (i%3)*0.22;
           var dist = (big ? 52 : 34) + (i%3)*(big ? 22 : 15);
           var dx = Math.round(Math.cos(ang)*dist), dy = Math.round(Math.sin(ang)*dist*0.8) - (mv.t==='ほのお'||mv.t==='どく' ? 12 : 0);
-          html += '<span class="fx-p '+shape+'" style="--fx:'+dx+'px;--fy:'+dy+'px;animation-delay:'+(i*0.03)+'s;"></span>';
+          html += '<span class="fx-p '+shape+'" style="--fx:'+dx+'px;--fy:'+dy+'px;animation-delay:'+(i*0.03*fxTempo())+'s;"></span>';
         }
       }
       layer.innerHTML = html;
       box.appendChild(layer);
-      setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1200);
+      setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1200*fxTempo());
     }
     /* ===== 持ち物発動エフェクト =====
        発動した持ち物のアイコン＋名前の札を対象の上にポップ表示し、効果の種類の色で
@@ -11010,6 +11201,7 @@
        相手の持ち物は発動＝判明のタイミングで revealItem も呼ばれるため、札の表示と公開が同時に伝わる。 */
     var ITEM_FX_COLORS = { heal:'#46cf7a', up:'#e6b93d', cure:'#57c7bd', survive:'#ffd94d', recoil:'#c77dff', guard:'#6db3f2', boost:'#f08c3a', claw:'#ffe9a8', evade:'#cfd8dc' };
     function playItemFx(side, b, kind){
+      if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming && b && b.item) pvpSend({t:'fx', kind:'item', side:side, item:b.item, fxKind:kind});
       if (!b || !b.item) return;
       var box = $(side+'-box'); if (!box) return;
       seItem(); /* 持ち物発動SE：札のポップと同時 */
@@ -11022,7 +11214,7 @@
       layer.innerHTML = '<span class="fx-flash"></span><span class="fx-ring"></span>'
         + '<span class="fx-item-pop" aria-hidden="true"><span>'+(it && it.icon ? it.icon : '🎁')+'</span><span>'+b.item+'</span></span>';
       box.appendChild(layer);
-      setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1200);
+      setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1200*fxTempo());
     }
     /* ===== 特性発動エフェクト =====
        持ち物の playItemFx と同じ基盤・同じ長さ（1.05秒）・待機なし（fire-and-forget）で、
@@ -11034,6 +11226,7 @@
        （もふもふ等のダメージ軽減が2回目以降も起きていることを伝えるため）。 */
     var ABILITY_FX_COLORS = { enter:'#ff9a5c', absorb:'#46cf7a', boost:'#e6b93d', contact:'#ff6b6e', status:'#c77dff', guard:'#6db3f2', block:'#57c7bd', pinch:'#f08c3a', power:'#ffd94d', survive:'#ffe066' };
     function playAbilityFx(side, b, kind){
+      if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming && b && b.ability && side) pvpSend({t:'fx', kind:'ability', side:side, ability:b.ability, fxKind:kind});
       if (!b || !b.ability || !side) return;
       var box = $(side+'-box'); if (!box) return;
       seAbility(); /* 特性発動SE：札のポップと同時 */
@@ -11045,7 +11238,7 @@
       layer.innerHTML = '<span class="fx-flash"></span><span class="fx-ring"></span>'
         + '<span class="fx-ability-pop" aria-hidden="true"><span class="fx-ab-tag">特性</span><span>'+b.ability+'</span></span>';
       box.appendChild(layer);
-      setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1200);
+      setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1200*fxTempo());
     }
     /* 旧「その登場中は初回だけ」の入口。現在は発動のたびに毎回札を出す
        （関数名と呼び出し側の key 引数は互換のため残す） */
@@ -11251,12 +11444,13 @@
        再生し直すときは一度外して reflow（void offsetWidth）を挟み、リトリガーできるようにする。
        ひんし（anim-faint）だけは forwards で消えたままにし、次のモンスターが出るときに外す。 */
     function playArtAnim(side, cls, dur){
+      if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming) pvpSend({t:'fx', kind:'art', side:side, cls:cls, dur:dur});
       var face = $(side+'-face'); if (!face) return;
       face.classList.remove(cls); void face.offsetWidth; face.classList.add(cls);
-      setTimeout(function(){ face.classList.remove(cls); }, dur + 80);
+      setTimeout(function(){ face.classList.remove(cls); }, dur*fxTempo() + 80);
     }
-    function setArtFaint(side){ var face = $(side+'-face'); if (face) face.classList.add('anim-faint'); }
-    function clearArtFaint(side){ var face = $(side+'-face'); if (face) face.classList.remove('anim-faint'); }
+    function setArtFaint(side){ if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming) pvpSend({t:'fx', kind:'faint', side:side}); var face = $(side+'-face'); if (face) face.classList.add('anim-faint'); }
+    function clearArtFaint(side){ if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming) pvpSend({t:'fx', kind:'unfaint', side:side}); var face = $(side+'-face'); if (face) face.classList.remove('anim-faint'); }
     /* ===== 常駐モーション＆回復・状態付与の自動演出 =====
        renderFighter のたびに前回表示時と比べ、同じモンスターのHPが増えていれば回復の光、
        状態異常・こんらんが新たに付いていれば付与の震えを1回だけ再生する。
@@ -11371,7 +11565,7 @@
       var infoRows = '';
       if (b.runBoost) infoRows += '<div class="sd-row"><span class="sd-row-label purple">キノコの力</span><span class="sd-row-name">'+sdInfoLinkHTML('mushroom', (b.runBoost==='atk'?'こうげき':'とくこう')+' ×1.25 ／ 最大HP ×0.90')+'</span></div>';
       var sbN = stageBonusOf(b);
-      if (side==='player' || sbN>0) infoRows += '<div class="sd-row"><span class="sd-row-label">プレイヤー補正</span><span class="sd-row-name">'+sdInfoLinkHTML('stagebonus', sbN>0 ? '+'+sbN : 'なし')+'</span></div>';
+      if ((side==='player' && !(typeof PVP !== 'undefined' && PVP.active)) || sbN>0) infoRows += '<div class="sd-row"><span class="sd-row-label">プレイヤー補正</span><span class="sd-row-name">'+sdInfoLinkHTML('stagebonus', sbN>0 ? '+'+sbN : 'なし')+'</span></div>';
       if (b.isGodAcid) infoRows += '<div class="sd-row"><span class="sd-row-label dark">ボス専用</span><span class="sd-row-name">'+sdInfoLinkHTML('godacid', '現在のタイプ：'+b.types[0])+'</span></div>';
       infoRows += '<div class="sd-row"><span class="sd-row-label">特性</span><span class="sd-row-name">'+(originalAbility(b) ? abilityLinkHTML(originalAbility(b)) : 'なし')+'</span></div>';
       if (itemHidden) infoRows += '<div class="sd-row"><span class="sd-row-label">持ち物</span><span class="sd-row-name">'+sdInfoLinkHTML('hiddenitem', '❔ ？？？')+'</span></div>';
@@ -11819,7 +12013,7 @@
       /* ターン途中でちょうはつされた場合、そのターン選んでいた変化わざも失敗する（本家仕様。PPは消費される） */
       if (att.taunt>0 && mv.c==='st'){
         if (att.moveSet){ var _tauntSlot = att.moveSet.filter(function(m){ return m.name===moveName; })[0]; if (_tauntSlot && _tauntSlot.pp>0) _tauntSlot.pp--; }
-        if (attSide==='enemy') revealMove(att, moveName);
+        if (attSide==='enemy') revealMove(att, moveName); else if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost) pvpNoteHostMove(att, moveName);
         log(att.name + ' は ちょうはつされて ' + moveName + 'が 出せない！', 'sys');
         await sleep(400); return;
       }
@@ -11863,6 +12057,7 @@
         else { att.metroMove = moveName; att.metroCount = 0; }
       }
       if (attSide==='enemy') revealMove(att, moveName); /* 相手が技を実際に出した時点で、その技だけ判明する */
+      else if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost) pvpNoteHostMove(att, moveName); /* たいせん：ホストの技もゲスト側で判明させる */
       /* ねこだまし／ふいうち の成功条件（本家仕様）。hasActed は「この登場で すでに 行動したか」の印で、交代で リセットされる */
       if (moveName==='ねこだまし' && _wasActed){ log('しかし うまく 決まらなかった！'); await sleep(400); return; }
       if (moveName==='ふいうち'){
@@ -12183,7 +12378,8 @@
       playMoveFx(defSide, mv, false, _bigFx);
       if (_bigFx){
         var _ar = document.querySelector('#screen-battle .arena');
-        if (_ar){ _ar.classList.remove('arena-shake'); void _ar.offsetWidth; _ar.classList.add('arena-shake'); setTimeout(function(){ _ar.classList.remove('arena-shake'); }, 650); }
+        if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming) pvpSend({t:'fx', kind:'shake'}); /* 大技の画面シェイクもゲストへ流す */
+        if (_ar){ _ar.classList.remove('arena-shake'); void _ar.offsetWidth; _ar.classList.add('arena-shake'); setTimeout(function(){ _ar.classList.remove('arena-shake'); }, 650*fxTempo()); }
       }
       await sleep(330);
       var res = calcDamage(att, def, moveName, _presentPw ? {powerOverride:_presentPw} : null);
@@ -12998,6 +13194,7 @@
     async function checkFaint(side){
       var b = side==='player' ? G.team[G.pActive] : G.enemyTeam[G.eActive];
       if (b.hp>0) return false;
+      if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost) return await pvpCheckFaint(side, b); /* たいせん：交代先は本人が選ぶ（自動交代しない） */
       stampFaint(b);
       log(b.name + ' は たおれた！', 'sys');
       setArtFaint(side); /* ひんし：沈んでフェードアウトし、次のモンスターが出るまで消えたまま */
@@ -13170,6 +13367,7 @@
       if (!skipEntrance){ applyIntimidate(nb, G.enemyTeam[G.eActive], 'enemy'); announceSwitchInAbilities(nb, 'player'); applyEntranceEffects(nb, 'player'); renderFighter('enemy'); }
     }
     async function playerUseMove(name){
+      if (typeof PVP !== 'undefined' && PVP.active){ pvpSubmitAction({type:'move', move:name}); return; }
       if (G.busy) return;
       var pb = G.team[G.pActive];
       if (pb && pb.taunt>0 && MOVES[name] && MOVES[name].c==='st') return; /* ちょうはつ中は変化わざ不可 */
@@ -13178,6 +13376,7 @@
       await runTurn({type:'move', move:name});
     }
     async function playerSwitch(index){
+      if (typeof PVP !== 'undefined' && PVP.active){ pvpSubmitSwitch(index); return; }
       seConfirm();
       if (G.forcedSwitch){
         G.forcedSwitch = false;
@@ -14395,6 +14594,1475 @@
       }
       refreshArtPick();
     }
+
+    /* ================= たいせん（リアルタイム対戦） =================
+       部屋コード4桁で友達と対戦する。通信は既存Supabaseプロジェクトの
+       Realtime（broadcast＋presence）を素のWebSocket（Phoenixプロトコル）で使い、
+       新規テーブルは作らない。部屋を作った側（ホスト）がバトル進行の正で、
+       乱数・ダメージ・状態変化はすべてホスト側の既存エンジンで確定させ、
+       ゲストは選択を送って、ログ・演出・戦況スナップショットを受け取って
+       自分の視点（自軍が下）で表示する。候補はそれぞれ別の6匹（重複なし、
+       相手とはかぶってよい）から3匹選び、構成は強めの帯でそろえる。
+       対戦結果はランキング・挑戦記録・進行中ランに一切影響しない：
+       入る前の G の状態を退避し、出るときに戻す。セッション保存も止める。
+       入室後は待機画面（phase:'room'）で、部屋を作った側がルールを選び、
+       両者が準備OKになったらレンタル選択（draft）へ進む。
+       同じ部屋にいる間はお互いの勝利数を数えて表示する（降参・切断勝ちも1勝。
+       部屋を出たらリセット。ホストの集計を正として各メッセージで同期する）。
+       決着後の再戦は「レンタル選び直し」と「同じモンスター（全回復）」の2方法で、
+       両者が同じ方法を選んだときだけ進む（食い違ったら選び直せる）。
+       演出は本編より1.6倍ゆっくり（fxTempo／body.pvp-slow）。 */
+    var PVP_RULES = [
+      { id:'rental6to3', name:'レンタル6匹から3匹',
+        desc:'それぞれ別のレンタル候補6匹（強めの構成）から3匹を選んで戦います。選んだ順に1体目・2体目・3体目になります。' }
+    ];
+    var PVP = {
+      active:false, isHost:false, phase:'lobby', /* lobby / waiting / joining / room / draft / battle / ended */
+      code:'', ws:null, joined:false, intentionalClose:false, heartbeat:null, refSeq:0,
+      myId:'', myName:'', oppId:'', oppName:'', peers:{},
+      stash:null, candidates:[], picks:[], draftDone:false,
+      hostCandidates:[], guestCandidates:[], hostPicks:null, guestPicks:null,
+      streaming:false, executing:false, submittedAction:false,
+      hostAction:null, guestAction:null, result:null, bg:1,
+      foeAppeared:[], hostAppeared:[], guestAppeared:[], hostKnown:[{},{},{}],
+      awaitingForcedLocal:false, forcedLocalResolver:null, forcedGuestResolver:null, guestForcedPending:false,
+      readyResolver:null, rematchMine:null, rematchTheirs:null, /* 'redraft'（選び直し）／'same'（同じモンスター） */
+      rematchBlocked:false, rematchStarting:false,
+      hostWins:0, guestWins:0, scoreCounted:false, /* 同じ部屋での勝利数（ホスト／ゲスト別） */
+      oppGoneTimer:null, reconnecting:false, joinDeadline:null, collisionRetry:0,
+      ruleId:'rental6to3', myReady:false, oppReady:false,
+      roomWelcomed:false, roomTimer:null, roomWaitSince:0
+    };
+    function pvpMyName(){ var n = playerDisplayName(); return (n && n !== '（未登録）') ? n : 'プレイヤー'; }
+    function pvpCleanName(n){
+      /* 相手から届く名前は信頼しない：制御文字を除き、ニックネーム上限の12文字に切り詰める */
+      var t = String(n || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 12);
+      return t || '相手';
+    }
+    function pvpNewId(){ return 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
+    function pvpShow(id){
+      ['pvp-lobby','pvp-wait','pvp-room','pvp-draft'].forEach(function(x){ var el = $(x); if (el) el.classList.toggle('hidden', x !== id); });
+    }
+    function pvpLobbyStatus(msg){ var el = $('pvp-lobby-status'); if (el) el.textContent = msg || ''; }
+    function pvpDraftStatus(msg){ var el = $('pvp-draft-status'); if (el) el.textContent = msg || ''; }
+    function pvpCmdTitle(msg){ var el = $('cmd-title-main'); if (el) el.textContent = msg; var n = $('cmd-note'); if (n) n.classList.add('hidden'); }
+    /* ---- 同じ部屋での勝利数 ----
+       集計はホスト／ゲスト別に持ち、表示は自分の視点（自分 ― 相手）で名前付きにする。
+       決着ごとに1回だけ数え（scoreCounted）、ホストは決着・ドラフト・開始・待機状態の
+       各メッセージに集計を載せてゲストへ同期するので、両画面の数は一致する。 */
+    function pvpMyWins(){ return PVP.isHost ? PVP.hostWins : PVP.guestWins; }
+    function pvpOppWins(){ return PVP.isHost ? PVP.guestWins : PVP.hostWins; }
+    function pvpScoreText(){
+      return PVP.myName + ' ' + pvpMyWins() + '勝 ― ' + pvpOppWins() + '勝 ' + (PVP.oppName || '相手');
+    }
+    function pvpSyncScoreUI(){
+      var t = PVP.active ? pvpScoreText() : '';
+      ['pvp-room-score','pvp-draft-score','pvp-result-score'].forEach(function(id){
+        var el = $(id); if (el) el.textContent = t;
+      });
+      if (PVP.active && (PVP.phase === 'battle' || PVP.phase === 'ended')){
+        var v = $('streak-battle');
+        if (v) v.textContent = pvpMyWins() + '勝 ― ' + pvpOppWins() + '勝';
+      }
+    }
+    function pvpCountWin(winner){
+      if (PVP.scoreCounted) return; /* 1試合につき1回だけ数える */
+      if (winner !== 'host' && winner !== 'guest') return;
+      PVP.scoreCounted = true;
+      if (winner === 'host') PVP.hostWins++; else PVP.guestWins++;
+      pvpSyncScoreUI();
+    }
+    function pvpAdoptScore(msg){
+      /* ホストの集計を正として取り込む（ゲスト側）。取り込めたら true */
+      if (!msg) return false;
+      var h = msg.hostWins, g = msg.guestWins;
+      if (typeof h !== 'number' || typeof g !== 'number') return false;
+      if (!(h >= 0 && h < 10000 && g >= 0 && g < 10000)) return false;
+      PVP.hostWins = Math.floor(h); PVP.guestWins = Math.floor(g);
+      pvpSyncScoreUI();
+      return true;
+    }
+    function pvpResetScore(){
+      PVP.hostWins = 0; PVP.guestWins = 0; PVP.scoreCounted = false;
+      pvpSyncScoreUI();
+    }
+
+    /* ---- 入退室：本編の状態を退避してから入り、出るときに戻す ---- */
+    function pvpEnter(){
+      if (PVP.active) return;
+      PVP.stash = { team:G.team, enemyTeam:G.enemyTeam, trainer:G.trainer,
+        currentNode:G.currentNode, selectedNode:G.selectedNode, floor:G.floor,
+        nodeType:G.nodeType, isBoss:G.isBoss, finalBattle:G.finalBattle,
+        lastEnemySpecies:G.lastEnemySpecies, cqMsg:G.cqMsg,
+        pActive:G.pActive, eActive:G.eActive, busy:G.busy, forcedSwitch:G.forcedSwitch,
+        pendingEndTurn:G.pendingEndTurn, battleTurn:G.battleTurn, trickRoom:G.trickRoom,
+        logHtml: ($('logbox') ? $('logbox').innerHTML : '') };
+      PVP.active = true; PVP.phase = 'lobby'; PVP.isHost = false;
+      PVP.myId = pvpNewId(); PVP.myName = pvpMyName();
+      PVP.oppId = ''; PVP.oppName = ''; PVP.peers = {}; PVP.result = null;
+      PVP.streaming = false; PVP.executing = false; PVP.collisionRetry = 0;
+      PVP.ruleId = PVP_RULES[0].id; PVP.myReady = false; PVP.oppReady = false; PVP.roomWelcomed = false;
+      PVP.rematchMine = null; PVP.rematchTheirs = null; PVP.rematchBlocked = false; PVP.rematchStarting = false;
+      pvpResetScore(); /* 勝利数は部屋ごとに数え直す */
+      document.body.classList.add('pvp-slow'); /* たいせんの演出をゆっくりにする */
+      pvpLobbyStatus('');
+      var inp = $('pvp-code-input'); if (inp) inp.value = '';
+      pvpShow('pvp-lobby');
+      showScreen('pvp');
+    }
+    function pvpRestoreStash(){
+      var st = PVP.stash; PVP.stash = null;
+      if (!st) return;
+      G.team = st.team; G.enemyTeam = st.enemyTeam; G.trainer = st.trainer;
+      G.currentNode = st.currentNode; G.selectedNode = st.selectedNode; G.floor = st.floor;
+      G.nodeType = st.nodeType; G.isBoss = st.isBoss; G.finalBattle = st.finalBattle;
+      G.lastEnemySpecies = st.lastEnemySpecies; G.cqMsg = st.cqMsg;
+      G.pActive = st.pActive; G.eActive = st.eActive; G.busy = st.busy;
+      G.forcedSwitch = st.forcedSwitch; G.pendingEndTurn = st.pendingEndTurn;
+      G.battleTurn = st.battleTurn; G.trickRoom = st.trickRoom;
+      G.selectedMove = null; G.selectedSwitch = null; G.wantTitle = false;
+      var lb = $('logbox'); if (lb) lb.innerHTML = st.logHtml || '';
+      var labs = document.querySelectorAll('#screen-battle .statusbar .stat-box .lab');
+      if (labs.length >= 3){ labs[0].textContent = '勝利数'; labs[1].textContent = '種類'; labs[2].textContent = 'フロア'; }
+      applyStageBg(); /* バトル背景を本編のステージに戻す */
+    }
+    function pvpExitToTitle(){
+      if (!PVP.active) return;
+      try { pvpSend({t:'leave'}); } catch(e){}
+      PVP.intentionalClose = true;
+      pvpCloseSocket();
+      if (PVP.oppGoneTimer){ clearTimeout(PVP.oppGoneTimer); PVP.oppGoneTimer = null; }
+      if (PVP.joinDeadline){ clearTimeout(PVP.joinDeadline); PVP.joinDeadline = null; }
+      pvpStopRoomTimer();
+      PVP.active = false; PVP.phase = 'lobby'; PVP.streaming = false; PVP.executing = false;
+      PVP.result = null; PVP.oppId = ''; PVP.oppName = '';
+      PVP.myReady = false; PVP.oppReady = false; PVP.roomWelcomed = false;
+      PVP.rematchMine = null; PVP.rematchTheirs = null; PVP.rematchBlocked = false; PVP.rematchStarting = false;
+      pvpResetScore(); /* 部屋を出たら勝利数はリセット */
+      document.body.classList.remove('pvp-slow');
+      var ov = $('overlay-pvp-result'); if (ov) ov.classList.add('hidden');
+      var sb = $('btn-pvp-surrender'); if (sb) sb.classList.add('hidden');
+      pvpRestoreStash();
+      refreshTitle();
+      showScreen('title');
+    }
+    function pvpGoTitle(){
+      if (PVP.phase === 'battle' && !PVP.result){ pvpSurrender(); return; } /* バトル中の離脱は降参扱い */
+      pvpExitToTitle();
+    }
+
+    /* ---- 通信：Supabase Realtime（Phoenixプロトコルを素のWebSocketで） ---- */
+    function pvpTopic(){ return 'realtime:fkm-pvp-' + PVP.code; }
+    function pvpCloseSocket(){
+      if (PVP.heartbeat){ clearInterval(PVP.heartbeat); PVP.heartbeat = null; }
+      if (PVP.ws){ try { PVP.ws.close(); } catch(e){} PVP.ws = null; }
+      PVP.joined = false;
+    }
+    function pvpWsSend(obj){
+      if (PVP.ws && PVP.ws.readyState === 1){ try { PVP.ws.send(JSON.stringify(obj)); return true; } catch(e){} }
+      return false;
+    }
+    function pvpSend(msg){
+      var o = {}; for (var k in msg) o[k] = msg[k]; o.from = PVP.myId;
+      return pvpWsSend({ topic:pvpTopic(), event:'broadcast',
+        payload:{ type:'broadcast', event:'pvp', payload:o }, ref:String(++PVP.refSeq) });
+    }
+    function pvpTrack(){
+      pvpWsSend({ topic:pvpTopic(), event:'presence',
+        payload:{ type:'presence', event:'track',
+          payload:{ id:PVP.myId, role:(PVP.isHost ? 'host' : 'guest'), name:PVP.myName } },
+        ref:String(++PVP.refSeq) });
+    }
+    function pvpConnect(){
+      return new Promise(function(resolve, reject){
+        var host = SUPABASE_URL.replace(/^https?:\/\//, '');
+        var url = 'wss://' + host + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SUPABASE_KEY) + '&vsn=1.0.0';
+        var ws;
+        try { ws = new WebSocket(url); } catch(e){ reject(e); return; }
+        PVP.ws = ws; PVP.joined = false; PVP.intentionalClose = false;
+        var joinRef = String(++PVP.refSeq);
+        var settled = false;
+        var timer = setTimeout(function(){ if (!settled){ settled = true; reject(new Error('timeout')); } }, 10000);
+        ws.onopen = function(){
+          if (PVP.ws !== ws) return;
+          pvpWsSend({ topic:pvpTopic(), event:'phx_join',
+            payload:{ config:{ broadcast:{ ack:false, self:false }, presence:{ key:PVP.myId }, private:false },
+              access_token:SUPABASE_KEY }, ref:joinRef });
+          if (PVP.heartbeat) clearInterval(PVP.heartbeat);
+          PVP.heartbeat = setInterval(function(){
+            pvpWsSend({ topic:'phoenix', event:'heartbeat', payload:{}, ref:String(++PVP.refSeq) });
+          }, 25000);
+        };
+        ws.onmessage = function(ev){
+          if (PVP.ws !== ws) return;
+          var m; try { m = JSON.parse(ev.data); } catch(e){ return; }
+          if (!m || m.topic !== pvpTopic()) return;
+          if (m.event === 'phx_reply' && m.ref === joinRef){
+            if (m.payload && m.payload.status === 'ok'){
+              PVP.joined = true;
+              pvpTrack();
+              if (!settled){ settled = true; clearTimeout(timer); resolve(); }
+            } else if (!settled){ settled = true; clearTimeout(timer); reject(new Error('join failed')); }
+            return;
+          }
+          if (m.event === 'presence_state'){ pvpPresenceState(m.payload || {}); return; }
+          if (m.event === 'presence_diff'){ pvpPresenceDiff(m.payload || {}); return; }
+          if (m.event === 'broadcast' && m.payload && m.payload.event === 'pvp'){
+            pvpOnMessage(m.payload.payload || {});
+          }
+        };
+        ws.onclose = function(){
+          if (PVP.ws !== ws) return;
+          PVP.ws = null; PVP.joined = false;
+          if (PVP.heartbeat){ clearInterval(PVP.heartbeat); PVP.heartbeat = null; }
+          if (!settled){ settled = true; clearTimeout(timer); reject(new Error('closed')); return; }
+          if (PVP.active && !PVP.intentionalClose) pvpOnSocketClose();
+        };
+        ws.onerror = function(){ /* onclose 側で処理する */ };
+      });
+    }
+    function pvpPeerList(){
+      var out = [];
+      for (var id in PVP.peers){ if (id !== PVP.myId) out.push(PVP.peers[id]); }
+      return out;
+    }
+    function pvpPresenceState(state){
+      var before = PVP.peers;
+      PVP.peers = {};
+      for (var key in state){
+        var metas = state[key] && state[key].metas;
+        if (metas && metas[0] && metas[0].id) PVP.peers[metas[0].id] = { id:metas[0].id, role:metas[0].role, name:metas[0].name };
+      }
+      var joined = [], left = [];
+      for (var id in PVP.peers) if (!before[id]) joined.push(id);
+      for (var id2 in before) if (!PVP.peers[id2]) left.push(id2);
+      pvpPeersChanged(joined, left);
+    }
+    function pvpPresenceDiff(diff){
+      var joined = [], left = [];
+      var joins = diff.joins || {}, leaves = diff.leaves || {};
+      for (var key in joins){
+        var metas = joins[key] && joins[key].metas;
+        if (metas && metas[0] && metas[0].id){
+          if (!PVP.peers[metas[0].id]) joined.push(metas[0].id);
+          PVP.peers[metas[0].id] = { id:metas[0].id, role:metas[0].role, name:metas[0].name };
+        }
+      }
+      for (var key2 in leaves){
+        var metas2 = leaves[key2] && leaves[key2].metas;
+        if (metas2 && metas2[0] && metas2[0].id){
+          delete PVP.peers[metas2[0].id];
+          left.push(metas2[0].id);
+        }
+      }
+      pvpPeersChanged(joined, left);
+    }
+    function pvpPeersChanged(joined, left){
+      if (!PVP.active) return;
+      /* 部屋コード衝突：別のホストが先にいたらコードを引き直す（同時作成時はIDの小さい方が残る） */
+      if (PVP.isHost && PVP.phase === 'waiting'){
+        var otherHost = pvpPeerList().filter(function(p){ return p.role === 'host'; })[0];
+        if (otherHost && otherHost.id < PVP.myId && PVP.collisionRetry < 5){
+          PVP.collisionRetry++;
+          PVP.intentionalClose = true;
+          pvpCloseSocket();
+          PVP.code = String(1000 + Math.floor(Math.random() * 9000));
+          $('pvp-room-code').textContent = PVP.code;
+          pvpConnect().catch(function(){ pvpLobbyError('接続できませんでした。もう一度お試しください。'); });
+          return;
+        }
+      }
+      if (!PVP.isHost && PVP.phase === 'joining') pvpJoinCheck();
+      if (PVP.oppId && left.indexOf(PVP.oppId) >= 0) pvpOpponentGone();
+      if (PVP.oppId && joined.indexOf(PVP.oppId) >= 0) pvpOpponentBack();
+    }
+    function pvpLobbyError(msg){
+      PVP.intentionalClose = true;
+      pvpCloseSocket();
+      pvpStopRoomTimer();
+      PVP.phase = 'lobby'; PVP.oppId = ''; PVP.oppName = '';
+      PVP.myReady = false; PVP.oppReady = false; PVP.roomWelcomed = false;
+      PVP.rematchMine = null; PVP.rematchTheirs = null; PVP.rematchBlocked = false; PVP.rematchStarting = false;
+      pvpResetScore(); /* 部屋が解散したら勝利数はリセット */
+      pvpShow('pvp-lobby');
+      pvpLobbyStatus(msg);
+    }
+
+    /* ---- 待機画面（ルール選択＋準備OK） ----
+       入室したらまずここに集まる。ルールは部屋を作った側が選び（今は1つだけ。
+       PVP_RULES に足せば増やせる）、入った側は内容を見て準備OKを押す。
+       両者が準備OKになったらホストが候補を配ってレンタル選択へ進む。
+       取りこぼし対策に、待機中は数秒ごとに状態を送り直す（冪等）。 */
+    function pvpRuleById(id){
+      for (var i=0;i<PVP_RULES.length;i++) if (PVP_RULES[i].id === id) return PVP_RULES[i];
+      return PVP_RULES[0];
+    }
+    function pvpRoomStatus(msg){ var el = $('pvp-room-status'); if (el) el.textContent = msg || ''; }
+    function pvpPhaseStatus(msg){
+      if (PVP.phase === 'battle') pvpCmdTitle(msg);
+      else if (PVP.phase === 'room') pvpRoomStatus(msg);
+      else pvpDraftStatus(msg);
+    }
+    function pvpEnterRoom(){
+      PVP.phase = 'room'; PVP.myReady = false; PVP.oppReady = false;
+      PVP.roomWaitSince = Date.now();
+      pvpRoomStatus('');
+      pvpRenderRoomRules();
+      pvpSyncRoomUI();
+      pvpShow('pvp-room');
+      showScreen('pvp');
+      window.scrollTo(0, 0);
+      pvpStopRoomTimer();
+      PVP.roomTimer = setInterval(pvpRoomTick, 3000);
+    }
+    function pvpStopRoomTimer(){ if (PVP.roomTimer){ clearInterval(PVP.roomTimer); PVP.roomTimer = null; } }
+    function pvpRoomTick(){
+      if (!PVP.active || PVP.phase !== 'room'){ pvpStopRoomTimer(); return; }
+      if (PVP.isHost){ pvpSendRoomState(); return; }
+      if (!PVP.roomWelcomed){
+        if (Date.now() - PVP.roomWaitSince > 15000){
+          pvpLobbyError('部屋に入れませんでした。満員の可能性があります。コードを確認してください。');
+          return;
+        }
+        pvpSend({ t:'hello', name:PVP.myName }); /* welcome取りこぼし対策の再送 */
+      } else if (PVP.myReady) pvpSend({ t:'room-ready' });
+    }
+    function pvpRenderRoomRules(){
+      var box = $('pvp-room-rules'); if (!box) return;
+      box.innerHTML = '';
+      if (!PVP.isHost && !PVP.roomWelcomed){
+        var wait = document.createElement('p');
+        wait.style.margin = '0';
+        wait.textContent = 'ルールを確認しています…';
+        box.appendChild(wait);
+        return;
+      }
+      PVP_RULES.forEach(function(rule){
+        var el = document.createElement(PVP.isHost ? 'button' : 'div');
+        if (PVP.isHost) el.type = 'button';
+        el.className = 'pvp-rule' + (rule.id === PVP.ruleId ? ' selected' : '');
+        el.setAttribute('aria-pressed', rule.id === PVP.ruleId ? 'true' : 'false');
+        var head = document.createElement('span'); head.className = 'pvp-rule-head';
+        var nm = document.createElement('span'); nm.className = 'pvp-rule-name'; nm.textContent = rule.name;
+        head.appendChild(nm);
+        if (rule.id === PVP.ruleId){
+          var ck = document.createElement('span'); ck.className = 'pvp-rule-check'; ck.textContent = '✓ 選択中';
+          head.appendChild(ck);
+        }
+        var desc = document.createElement('span'); desc.className = 'pvp-rule-desc'; desc.textContent = rule.desc;
+        el.appendChild(head); el.appendChild(desc);
+        if (PVP.isHost) el.addEventListener('click', function(){
+          if (PVP.phase !== 'room' || PVP.myReady) return; /* 準備OK後はルールを変更しない */
+          if (PVP.ruleId !== rule.id){ PVP.ruleId = rule.id; seSelect(); }
+          pvpRenderRoomRules(); pvpSyncRoomUI(); pvpSendRoomState();
+        });
+        box.appendChild(el);
+      });
+    }
+    function pvpSyncRoomUI(){
+      var hostName = PVP.isHost ? PVP.myName : (PVP.oppName || '相手');
+      var guestName = PVP.isHost ? (PVP.oppName || '相手') : PVP.myName;
+      var hostReady = PVP.isHost ? PVP.myReady : PVP.oppReady;
+      var guestReady = PVP.isHost ? PVP.oppReady : PVP.myReady;
+      $('pvp-room-host-name').textContent = hostName + (PVP.isHost ? '（あなた）' : '');
+      $('pvp-room-guest-name').textContent = guestName + (!PVP.isHost ? '（あなた）' : '');
+      var hb = $('pvp-room-host-ready'), gb = $('pvp-room-guest-ready');
+      hb.textContent = hostReady ? '✓ 準備OK' : '準備中…'; hb.classList.toggle('is-ready', !!hostReady);
+      gb.textContent = guestReady ? '✓ 準備OK' : '準備中…'; gb.classList.toggle('is-ready', !!guestReady);
+      var note = $('pvp-room-rule-note');
+      if (PVP.isHost) note.textContent = 'ルールを選んで、準備OKを押してください。両者が準備OKになると、レンタル選択に進みます。';
+      else if (!PVP.roomWelcomed) note.textContent = '部屋のルールを確認しています…';
+      else note.textContent = '部屋を作った側が選んだルールです。よければ準備OKを押してください。両者が準備OKになると、レンタル選択に進みます。';
+      var btn = $('btn-pvp-ready');
+      btn.disabled = PVP.myReady || (!PVP.isHost && !PVP.roomWelcomed);
+      btn.textContent = PVP.myReady ? '準備OK！ 相手を待っています…' : '準備OK！';
+      pvpSyncScoreUI();
+    }
+    function pvpSendRoomState(){
+      if (!PVP.isHost) return;
+      pvpSend({ t:'room-state', name:PVP.myName, rule:PVP.ruleId,
+        hostReady:PVP.myReady, guestReady:PVP.oppReady,
+        hostWins:PVP.hostWins, guestWins:PVP.guestWins });
+    }
+    function pvpMaybeStartDraft(){
+      if (!PVP.isHost || PVP.phase !== 'room') return;
+      if (!PVP.myReady || !PVP.oppReady) return;
+      pvpRoomStatus('両者準備OK！ レンタル選択に進みます…');
+      pvpStartDraftHost();
+    }
+    function pvpPressReady(){
+      if (PVP.phase !== 'room' || PVP.myReady) return;
+      if (!PVP.isHost && !PVP.roomWelcomed) return;
+      PVP.myReady = true;
+      seConfirm();
+      pvpSyncRoomUI();
+      if (PVP.isHost){ pvpSendRoomState(); pvpMaybeStartDraft(); }
+      else pvpSend({ t:'room-ready' });
+    }
+
+    /* ---- 部屋を作る／入る ---- */
+    function pvpCreateRoom(){
+      PVP.isHost = true; PVP.phase = 'waiting'; PVP.collisionRetry = 0;
+      pvpResetScore();
+      PVP.ruleId = PVP_RULES[0].id; PVP.myReady = false; PVP.oppReady = false; PVP.roomWelcomed = false;
+      PVP.code = String(1000 + Math.floor(Math.random() * 9000));
+      $('pvp-room-code').textContent = PVP.code;
+      $('pvp-wait-status').textContent = '相手の入室を待っています';
+      pvpShow('pvp-wait');
+      pvpConnect().catch(function(){ pvpLobbyError('接続できませんでした。通信環境を確認して、もう一度お試しください。'); });
+    }
+    function pvpJoinRoom(){
+      var inp = $('pvp-code-input');
+      var code = inp ? String(inp.value || '').replace(/[^0-9]/g, '') : '';
+      if (code.length !== 4){ pvpLobbyStatus('部屋コード4桁を入力してください。'); return; }
+      PVP.isHost = false; PVP.phase = 'joining'; PVP.code = code;
+      pvpResetScore();
+      PVP.myReady = false; PVP.oppReady = false; PVP.roomWelcomed = false;
+      pvpLobbyStatus('部屋に接続しています…');
+      pvpConnect().then(function(){
+        /* ホストのpresenceが見えるまで少し待つ（見えなければ部屋なし） */
+        if (PVP.joinDeadline) clearTimeout(PVP.joinDeadline);
+        PVP.joinDeadline = setTimeout(function(){
+          if (PVP.active && PVP.phase === 'joining') pvpLobbyError('部屋が見つかりませんでした。コードを確認してください。');
+        }, 6000);
+        pvpJoinCheck();
+      }).catch(function(){ pvpLobbyError('接続できませんでした。通信環境を確認して、もう一度お試しください。'); });
+    }
+    function pvpJoinCheck(){
+      if (PVP.isHost || PVP.phase !== 'joining') return;
+      var peers = pvpPeerList();
+      var host = peers.filter(function(p){ return p.role === 'host'; })[0];
+      var otherGuest = peers.filter(function(p){ return p.role === 'guest'; })[0];
+      if (otherGuest){ pvpLobbyError('その部屋は満員です。'); return; }
+      if (!host) return; /* 期限まで待つ */
+      if (PVP.joinDeadline){ clearTimeout(PVP.joinDeadline); PVP.joinDeadline = null; }
+      PVP.oppId = host.id; PVP.oppName = pvpCleanName(host.name);
+      PVP.roomWelcomed = false;
+      pvpLobbyStatus('');
+      pvpEnterRoom(); /* welcome（ルール）到着までは準備OKできない */
+      pvpSend({ t:'hello', name:PVP.myName });
+    }
+
+    /* ---- 候補生成とドラフト ---- */
+    function pvpMakeCandidates(){
+      var species = shuffle(SPECIES).slice(0, 6); /* 自分の6匹内では重複なし */
+      var levels = shuffle([5, 5, 5, 6, 6, 6]); /* 強めの構成帯でそろえる（数値は画面に出さない） */
+      return species.map(function(sp, i){ return makeBattler(sp, 1, levels[i]); });
+    }
+    function pvpResetMatch(){
+      PVP.result = null; PVP.draftDone = false; PVP.picks = [];
+      PVP.hostPicks = null; PVP.guestPicks = null;
+      PVP.hostAction = null; PVP.guestAction = null; PVP.submittedAction = false;
+      PVP.executing = false; PVP.streaming = false;
+      PVP.foeAppeared = []; PVP.hostAppeared = []; PVP.guestAppeared = [];
+      PVP.hostKnown = [{}, {}, {}];
+      PVP.awaitingForcedLocal = false; PVP.forcedLocalResolver = null;
+      PVP.forcedGuestResolver = null; PVP.guestForcedPending = false;
+      PVP.rematchMine = null; PVP.rematchTheirs = null;
+      PVP.rematchBlocked = false; PVP.rematchStarting = false;
+      PVP.scoreCounted = false; /* 次の決着を新たに数える（勝利数の累計は保持） */
+      PVP.myReady = false; PVP.oppReady = false;
+    }
+    function pvpStartDraftHost(){
+      pvpStopRoomTimer();
+      pvpResetMatch();
+      PVP.phase = 'draft';
+      PVP.hostCandidates = pvpMakeCandidates();
+      PVP.guestCandidates = pvpMakeCandidates(); /* 相手とはかぶってよい */
+      preloadMonsters(PVP.hostCandidates.concat(PVP.guestCandidates), true);
+      pvpSend({ t:'draft', name:PVP.myName,
+        hostWins:PVP.hostWins, guestWins:PVP.guestWins,
+        candidates:PVP.guestCandidates.map(function(b){ return serializeBattleMon(b); }) });
+      PVP.candidates = PVP.hostCandidates;
+      pvpShowDraft();
+    }
+    function pvpShowDraft(){
+      $('pvp-draft-me').textContent = PVP.myName;
+      $('pvp-draft-foe').textContent = PVP.oppName || '相手';
+      pvpSyncScoreUI();
+      PVP.picks = []; PVP.draftDone = false;
+      var grid = $('pvp-draft-grid');
+      grid.innerHTML = '';
+      PVP.candidates.forEach(function(b, i){
+        var btn = document.createElement('button');
+        btn.className = 'panel poke-card';
+        btn.innerHTML = pokeCardHTML(b, '<span class="pick-badge">選ぶ！</span>', { slim:true, hideBonus:true });
+        btn.addEventListener('click', function(){
+          if (PVP.draftDone) return;
+          var pos = PVP.picks.indexOf(i);
+          if (pos >= 0){ PVP.picks.splice(pos, 1); seCancel(); }
+          else if (PVP.picks.length < 3){ PVP.picks.push(i); seSelect(); }
+          pvpSyncDraftUI();
+        });
+        grid.appendChild(btn);
+      });
+      preloadMonsters(PVP.candidates, true);
+      pvpDraftStatus('');
+      pvpShow('pvp-draft');
+      showScreen('pvp');
+      pvpSyncDraftUI();
+      window.scrollTo(0, 0);
+    }
+    function pvpSyncDraftUI(){
+      var grid = $('pvp-draft-grid');
+      if (grid) for (var i = 0; i < grid.children.length; i++){
+        var ord = PVP.picks.indexOf(i);
+        grid.children[i].classList.toggle('selected', ord >= 0);
+        var bd = grid.children[i].querySelector('.pick-badge');
+        if (bd && ord >= 0) bd.textContent = (ord + 1) + '体目';
+      }
+      $('pvp-draft-count').textContent = '（' + PVP.picks.length + ' / 3）';
+      $('btn-pvp-draft-ok').disabled = PVP.draftDone || PVP.picks.length !== 3;
+    }
+    function pvpConfirmDraft(){
+      if (PVP.draftDone || PVP.picks.length !== 3) return;
+      PVP.draftDone = true;
+      seConfirm();
+      pvpSyncDraftUI();
+      pvpSend({ t:'opp-picked' });
+      if (PVP.isHost){
+        PVP.hostPicks = PVP.picks.slice();
+        pvpDraftStatus('相手の選択を待っています…');
+        pvpMaybeStartBattle();
+      } else {
+        pvpDraftStatus('相手の選択を待っています…');
+        pvpSend({ t:'picks', picks:PVP.picks.slice() });
+      }
+    }
+    function pvpValidPicks(picks){
+      if (!Array.isArray(picks) || picks.length !== 3) return false;
+      var seen = {};
+      for (var i = 0; i < 3; i++){
+        var v = picks[i];
+        if (typeof v !== 'number' || v < 0 || v > 5 || seen[v]) return false;
+        seen[v] = true;
+      }
+      return true;
+    }
+
+    /* ---- バトル開始 ---- */
+    function pvpRenderHeads(){
+      var labs = document.querySelectorAll('#screen-battle .statusbar .stat-box .lab');
+      if (labs.length >= 3){ labs[0].textContent = '勝利数（自分―相手）'; labs[1].textContent = '部屋コード'; labs[2].textContent = '相手'; }
+      $('streak-battle').textContent = pvpMyWins() + '勝 ― ' + pvpOppWins() + '勝';
+      $('set-battle').textContent = PVP.code;
+      $('round-battle').textContent = PVP.oppName || '相手';
+      var cb = $('cycle-banner-battle');
+      if (cb){
+        cb.textContent = '';
+        var _s1 = document.createElement('span'); _s1.className = 'nw';
+        _s1.textContent = (PVP.oppName || '相手') + ' との';
+        var _s2 = document.createElement('span'); _s2.className = 'nw';
+        _s2.textContent = 'リアルタイム対戦です';
+        var _s3 = document.createElement('span'); _s3.className = 'nw';
+        _s3.textContent = '同時に進行します';
+        cb.appendChild(_s1); cb.appendChild(_s2);
+        cb.appendChild(document.createTextNode('。両者が技・交代を選ぶと'));
+        cb.appendChild(_s3); cb.appendChild(document.createTextNode('。'));
+      }
+      $('battle-main').classList.remove('boss-mode');
+      var gb = $('god-banner'); if (gb){ gb.classList.add('hidden'); gb.innerHTML = ''; }
+      document.documentElement.style.setProperty('--battle-bg', 'url("' + assetUrl(battleBgSrc(PVP.bg)) + '")');
+      var sb = $('btn-pvp-surrender'); if (sb) sb.classList.remove('hidden');
+    }
+    function pvpSetupBattleCommon(){
+      G.pActive = 0; G.eActive = 0; G.busy = true; G.forcedSwitch = false;
+      G.pendingEndTurn = false; G.battleTurn = 1; G.trickRoom = 0; G.turnPlan = null;
+      G.isBoss = false; G.finalBattle = false; G.nodeType = 'normal'; G.currentNode = null;
+      G.trainer = { name:PVP.oppName || '相手', intro:'', lose:'' };
+      G.selectedMove = null; G.selectedSwitch = null;
+      PVP.phase = 'battle'; PVP.submittedAction = false; PVP.executing = false;
+      artState.player.mon = null; artState.enemy.mon = null;
+      hpNumAnim.player.disp = null; hpNumAnim.enemy.disp = null;
+      pvpRenderHeads();
+      clearLog();
+      renderFighter('player'); renderFighter('enemy');
+      clearArtFaint('player'); clearArtFaint('enemy');
+      renderFieldBanner();
+      $('switch-area').classList.add('hidden'); $('move-area').classList.remove('hidden');
+      showScreen('battle');
+      playArtAnim('player', 'anim-enter', 450); playArtAnim('enemy', 'anim-enter', 450);
+    }
+    function pvpResetBattler(b){
+      /* 同じモンスター再戦用：HP・状態異常・PP・能力ランク・持ち物消費などを全て初期化する
+         （構成・特性・持ち物・技そのものは前回のまま） */
+      b.hp = b.maxHp; b.status = null; b.itemUsed = false; b.itemRevealed = false;
+      b.knownMoves = {}; resetStages(b); /* 能力ランク・こんらん・タイプ変化・ちょうはつ等も戻る */
+      if (b.moveSet) b.moveSet.forEach(function(s){ s.pp = s.maxPp; });
+      b._faintSeq = 0; b._pvpFaintLogged = false;
+    }
+    function pvpMaybeStartBattle(){
+      if (!PVP.isHost || PVP.phase !== 'draft') return;
+      if (!PVP.hostPicks || !PVP.guestPicks) return;
+      G.team = PVP.hostPicks.map(function(i){ return PVP.hostCandidates[i]; });
+      G.enemyTeam = PVP.guestPicks.map(function(i){ return PVP.guestCandidates[i]; });
+      pvpBeginBattleHost();
+    }
+    function pvpStartSameBattleHost(){
+      /* 同じモンスターでもう一度：両者とも前回の3匹（選んだ順＝先発順もそのまま）を全回復して再戦 */
+      if (!PVP.isHost || PVP.phase !== 'ended') return;
+      if (!G.team || G.team.length !== 3 || !G.enemyTeam || G.enemyTeam.length !== 3) return;
+      var hostTeam = G.team, guestTeam = G.enemyTeam;
+      pvpResetMatch(); /* 勝利数の累計は保持し、決着カウントだけ次試合用に戻す */
+      G.team = hostTeam; G.enemyTeam = guestTeam;
+      pvpBeginBattleHost();
+    }
+    function pvpBeginBattleHost(){
+      PVP.bg = 1 + Math.floor(Math.random() * 3);
+      G.team.concat(G.enemyTeam).forEach(pvpResetBattler);
+      PVP.hostAppeared = [true]; PVP.guestAppeared = [true];
+      PVP.foeAppeared = PVP.guestAppeared;
+      preloadMonsters(G.team.concat(G.enemyTeam), true);
+      PVP.streaming = false;
+      pvpSetupBattleCommon();
+      log((PVP.oppName || '相手') + ' が しょうぶを しかけてきた！', 'sys');
+      log((PVP.oppName || '相手') + ' は ' + G.enemyTeam[0].name + ' を くりだした！');
+      log('ゆけっ！ ' + G.team[0].name + '！');
+      G.busy = true; renderMoves(); setBusy(true);
+      pvpCmdTitle('対戦の準備をしています…');
+      var readyPromise = new Promise(function(res){ PVP.readyResolver = res; });
+      pvpSend({ t:'start', bg:PVP.bg, hostWins:PVP.hostWins, guestWins:PVP.guestWins, snapshot:pvpSnapshot() });
+      var timeout = new Promise(function(res){ setTimeout(res, 6000); });
+      Promise.race([readyPromise, timeout]).then(function(){
+        if (!PVP.active || PVP.phase !== 'battle' || PVP.result) return;
+        PVP.streaming = true; /* 登場時効果のログ・演出からゲストへ流す */
+        return applyEntrances([{ b:G.team[0], side:'player' }, { b:G.enemyTeam[0], side:'enemy' }]);
+      }).then(function(){
+        if (!PVP.active || PVP.phase !== 'battle' || PVP.result) return;
+        PVP.submittedAction = false; PVP.hostAction = null; PVP.guestAction = null;
+        pvpSend({ t:'state', phase:'command', snapshot:pvpSnapshot() });
+        G.busy = false; renderMoves();
+      });
+    }
+    function pvpSnapshot(){
+      /* ゲスト視点のスナップショット：team＝ゲスト自軍、enemyTeam＝ホスト軍 */
+      return {
+        team:G.enemyTeam.map(function(b){ return serializeBattleMon(b); }),
+        enemyTeam:G.team.map(function(b, i){
+          var sv = serializeBattleMon(b);
+          sv.knownMoves = PVP.hostKnown[i] || {}; /* ホストが使った技だけゲストに判明させる */
+          return sv;
+        }),
+        myActive:G.eActive, foeActive:G.pActive,
+        turn:G.battleTurn, trickRoom:G.trickRoom || 0,
+        foeAppeared:PVP.hostAppeared.slice()
+      };
+    }
+    function pvpApplySerialized(team, serialized){
+      var out = [];
+      for (var i = 0; i < serialized.length; i++){
+        var sv = serialized[i], b = team && team[i];
+        if (!b || !b.sp || b.sp.id !== sv.id){
+          b = battlerFromBattleSave(sv, false);
+          out.push(b);
+          continue;
+        }
+        b.hp = sv.hp; b.status = sv.status; b.sleepTurns = sv.sleepTurns || 0;
+        b.poisonCount = sv.poisonCount || 0; b.confused = sv.confused || 0;
+        if (sv.stages) for (var k in b.stages) if (typeof sv.stages[k] === 'number') b.stages[k] = sv.stages[k];
+        if (Array.isArray(sv.types) && sv.types.length){
+          var _vt = sv.types.filter(function(t){ return TYPES.indexOf(t) >= 0; });
+          if (_vt.length) b.types = _vt.slice(0, 2);
+        }
+        b.item = (sv.item && ITEMS[sv.item]) ? sv.item : null;
+        b.itemUsed = !!sv.itemUsed; b.itemRevealed = !!sv.itemRevealed;
+        b.itemLock = sv.itemLock || null; b.knownMoves = sv.knownMoves || {};
+        b.taunt = sv.taunt || 0; b.yawnPending = sv.yawnPending || 0;
+        b.flashFire = !!sv.flashFire; b.destinyBond = !!sv.destinyBond;
+        b.metroMove = sv.metroMove || null; b.metroCount = sv.metroCount || 0;
+        b.proteanUsed = !!sv.proteanUsed; b.hasActed = !!sv.hasActed;
+        b.chargeTurn = sv.chargeTurn || 0;
+        if (sv.ability && ABILITY_DESC[sv.ability]) b.ability = sv.ability;
+        if (Array.isArray(sv.moves) && sv.moves.length){
+          b.moveSet = sv.moves.filter(function(e){ return e && MOVES[e.n]; }).map(function(e){
+            return { name:e.n, pp:Math.max(0, Math.min(MOVES[e.n].pp, e.pp || 0)), maxPp:MOVES[e.n].pp };
+          });
+        }
+        out.push(b);
+      }
+      return out;
+    }
+    function pvpApplySnapshot(snap){
+      if (!snap) return;
+      G.team = pvpApplySerialized(G.team, snap.team || []);
+      G.enemyTeam = pvpApplySerialized(G.enemyTeam, snap.enemyTeam || []);
+      G.pActive = snap.myActive || 0; G.eActive = snap.foeActive || 0;
+      G.battleTurn = snap.turn || G.battleTurn;
+      G.trickRoom = snap.trickRoom || 0;
+      PVP.foeAppeared = snap.foeAppeared || PVP.foeAppeared;
+    }
+    function pvpGuestStart(msg){
+      PVP.bg = msg.bg || 1;
+      pvpResetMatch(); /* 同じモンスター再戦（決着画面から直接開始）でも前試合の結果・再戦選択を残さない */
+      pvpAdoptScore(msg);
+      G.team = []; G.enemyTeam = [];
+      pvpApplySnapshot(msg.snapshot);
+      preloadMonsters(G.team.concat(G.enemyTeam), true);
+      pvpSetupBattleCommon();
+      log((PVP.oppName || '相手') + ' が しょうぶを しかけてきた！', 'sys');
+      log((PVP.oppName || '相手') + ' は ' + G.enemyTeam[0].name + ' を くりだした！');
+      log('ゆけっ！ ' + G.team[0].name + '！');
+      G.busy = true; renderMoves(); setBusy(true);
+      pvpCmdTitle('対戦の準備をしています…');
+      pvpSend({ t:'ready' });
+    }
+
+    /* ---- ホスト→ゲストの演出ストリーム ---- */
+    var _pvpMoveNameByObj = null;
+    function pvpStreamMoveFx(side, mv, selfFx, big){
+      if (!_pvpMoveNameByObj){
+        _pvpMoveNameByObj = {};
+        for (var name in MOVES) _pvpMoveNameByObj[MOVES[name]] = name;
+      }
+      var moveName = _pvpMoveNameByObj[mv];
+      if (!moveName) return;
+      pvpSend({ t:'fx', kind:'move', side:side, move:moveName, selfFx:!!selfFx, big:!!big, cat:mv.c });
+    }
+    function pvpStreamFighter(side, b){
+      var idx = side === 'player' ? G.pActive : G.eActive;
+      pvpSend({ t:'fighter', side:side, idx:idx, hp:b.hp, status:b.status || null,
+        confused:b.confused || 0, types:b.types.slice(),
+        itemRevealed:!!b.itemRevealed, itemUsed:!!b.itemUsed,
+        taunt:b.taunt || 0, yawnPending:b.yawnPending || 0, destinyBond:!!b.destinyBond });
+    }
+    function pvpFlipSide(side){ return side === 'player' ? 'enemy' : 'player'; }
+    function pvpGuestLog(msg, cls){
+      /* ホスト視点の交代ログをゲスト視点へ変換する */
+      var t = String(msg);
+      var H = PVP.oppName || '相手', Gn = PVP.myName;
+      var PH1 = '\u0001', PH2 = '\u0002';
+      if (t.indexOf('ゆけっ！ ') === 0) t = PH1 + t.slice('ゆけっ！ '.length);
+      else if (t.slice(-5) === ' もどれ！') t = PH2 + t.slice(0, -5);
+      if (t.indexOf(Gn + ' は ') === 0 && t.slice(-9) === ' を ひっこめた！') t = t.slice((Gn + ' は ').length, -9) + ' もどれ！';
+      else if (t.indexOf(Gn + ' は ') === 0 && t.slice(-9) === ' を くりだした！') t = 'ゆけっ！ ' + t.slice((Gn + ' は ').length, -9) + '！';
+      if (t.indexOf(PH1) === 0) t = H + ' は ' + t.slice(1, -1) + ' を くりだした！';
+      else if (t.indexOf(PH2) === 0) t = H + ' は ' + t.slice(1) + ' を ひっこめた！';
+      log(t, cls || undefined);
+    }
+    function pvpGuestFx(msg){
+      var side = pvpFlipSide(msg.side);
+      if (msg.kind === 'move'){
+        var mv = MOVES[msg.move]; if (!mv) return;
+        playMoveFx(side, mv, msg.selfFx, msg.big);
+        if (msg.cat && msg.cat !== 'st') seAttack();
+      } else if (msg.kind === 'item'){
+        if (ITEMS[msg.item]) playItemFx(side, { item:msg.item }, msg.fxKind);
+      } else if (msg.kind === 'ability'){
+        if (ABILITY_DESC[msg.ability]) playAbilityFx(side, { ability:msg.ability }, msg.fxKind);
+      } else if (msg.kind === 'art'){
+        playArtAnim(side, msg.cls, msg.dur);
+      } else if (msg.kind === 'shake'){
+        var ar = document.querySelector('#screen-battle .arena');
+        if (ar){ ar.classList.remove('arena-shake'); void ar.offsetWidth; ar.classList.add('arena-shake');
+          setTimeout(function(){ ar.classList.remove('arena-shake'); }, 650*fxTempo()); }
+      } else if (msg.kind === 'faint'){
+        setArtFaint(side);
+      } else if (msg.kind === 'unfaint'){
+        clearArtFaint(side);
+      }
+    }
+    function pvpGuestFighter(msg){
+      var side = pvpFlipSide(msg.side);
+      var team = side === 'player' ? G.team : G.enemyTeam;
+      var b = team && team[msg.idx];
+      if (!b) return;
+      b.hp = msg.hp; b.status = msg.status; b.confused = msg.confused || 0;
+      if (Array.isArray(msg.types) && msg.types.length){
+        var _ft = msg.types.filter(function(t){ return TYPES.indexOf(t) >= 0; });
+        if (_ft.length) b.types = _ft.slice(0, 2);
+      }
+      b.itemRevealed = !!msg.itemRevealed; b.itemUsed = !!msg.itemUsed;
+      b.taunt = msg.taunt || 0; b.yawnPending = msg.yawnPending || 0;
+      b.destinyBond = !!msg.destinyBond;
+      if (side === 'player') G.pActive = msg.idx; else G.eActive = msg.idx;
+      renderFighter(side);
+      renderFieldBanner();
+    }
+    function pvpNoteHostMove(att, moveName){
+      var idx = G.team.indexOf(att);
+      if (idx >= 0){ if (!PVP.hostKnown[idx]) PVP.hostKnown[idx] = {}; PVP.hostKnown[idx][moveName] = true; }
+    }
+
+    /* ---- 行動選択 ---- */
+    function pvpSubmitAction(action){
+      if (PVP.phase !== 'battle' || PVP.result || PVP.submittedAction || PVP.executing) return;
+      if (action.type === 'move'){
+        var pb = G.team[G.pActive];
+        if (pb && pb.taunt > 0 && MOVES[action.move] && MOVES[action.move].c === 'st') return;
+      }
+      seConfirm();
+      scrollBattleTop();
+      PVP.submittedAction = true;
+      closeSwitchUIOnly();
+      setBusy(true);
+      if (PVP.isHost){
+        PVP.hostAction = { turn:G.battleTurn, action:action };
+        pvpSend({ t:'opp-acted', turn:G.battleTurn });
+        if (PVP.guestAction && PVP.guestAction.turn === G.battleTurn) pvpStartTurn();
+        else pvpCmdTitle('相手の選択を待っています…');
+      } else {
+        pvpCmdTitle('相手の選択を待っています…');
+        pvpSend({ t:'action', turn:G.battleTurn, action:action });
+      }
+    }
+    function pvpSubmitSwitch(index){
+      if (PVP.awaitingForcedLocal){
+        seConfirm();
+        PVP.awaitingForcedLocal = false;
+        G.forcedSwitch = false;
+        closeSwitchUIOnly();
+        setBusy(true);
+        pvpCmdTitle('相手の選択を待っています…');
+        if (PVP.isHost){
+          var res = PVP.forcedLocalResolver; PVP.forcedLocalResolver = null;
+          if (res) res(index);
+        } else {
+          pvpSend({ t:'forced-choice', index:index });
+        }
+        return;
+      }
+      pvpSubmitAction({ type:'switch', index:index });
+    }
+    function pvpValidGuestAction(action){
+      if (!action || typeof action !== 'object') return false;
+      var E = G.enemyTeam[G.eActive];
+      if (!E || E.hp <= 0) return false;
+      if (action.type === 'switch'){
+        var idx = action.index;
+        return typeof idx === 'number' && idx >= 0 && idx < G.enemyTeam.length
+          && idx !== G.eActive && G.enemyTeam[idx].hp > 0;
+      }
+      if (action.type === 'move'){
+        var name = action.move;
+        if (!MOVES[name]) return false;
+        if (name === 'わるあがき') return true;
+        var slot = (E.moveSet || []).filter(function(s){ return s.name === name; })[0];
+        if (!slot || slot.pp <= 0) return false;
+        if (E.taunt > 0 && MOVES[name].c === 'st') return false;
+        if (E.itemLock && name !== E.itemLock) return false;
+        return true;
+      }
+      return false;
+    }
+    function pvpStartTurn(){
+      if (!PVP.isHost || PVP.executing || PVP.result) return;
+      if (!PVP.hostAction || !PVP.guestAction) return;
+      var hostAction = PVP.hostAction.action, guestAction = PVP.guestAction.action;
+      PVP.hostAction = null; PVP.guestAction = null;
+      PVP.executing = true;
+      pvpSend({ t:'turn-start', turn:G.battleTurn });
+      pvpCmdTitle('ターン進行中…');
+      pvpRunTurn(hostAction, guestAction).then(function(){
+        PVP.executing = false;
+        PVP.submittedAction = false;
+        if (!PVP.active) return;
+        if (PVP.result){ pvpFinishBattle(PVP.result.winner, PVP.result.reason); return; }
+        pvpSend({ t:'state', phase:'command', snapshot:pvpSnapshot() });
+        /* ホストの renderMoves は pvpRunTurn 末尾で済んでいる */
+      }).catch(function(err){
+        PVP.executing = false;
+        if (window.console && console.error) console.error('pvp turn error', err);
+      });
+    }
+
+    /* ---- ターン進行（ホストのみ実行。既存エンジンの部品を対称に使う） ---- */
+    function pvpDoEnemySwitch(index, skipEntrance){
+      var old = G.enemyTeam[G.eActive];
+      log((PVP.oppName || '相手') + ' は ' + old.name + ' を ひっこめた！');
+      resetStages(old);
+      G.eActive = index;
+      var nb = G.enemyTeam[index];
+      resetStages(nb); nb._pvpFaintLogged = false;
+      PVP.guestAppeared[index] = true; PVP.foeAppeared = PVP.guestAppeared;
+      log((PVP.oppName || '相手') + ' は ' + nb.name + ' を くりだした！');
+      renderFighter('enemy');
+      clearArtFaint('enemy'); playArtAnim('enemy', 'anim-enter', 560);
+      if (!skipEntrance) applyEntrances([{ b:nb, side:'enemy' }]);
+    }
+    async function pvpRunTurn(hostAction, guestAction){
+      setBusy(true);
+      closeSwitchUIOnly();
+      G.pendingEndTurn = false;
+      var P = G.team[G.pActive], E = G.enemyTeam[G.eActive];
+      clearTurnDamage(P); clearTurnDamage(E);
+      if (P) P._faintSeq = 0;
+      if (E) E._faintSeq = 0;
+      G.turnPlan = {
+        player:(hostAction.type === 'switch' ? { type:'switch', ref:P } : { move:hostAction.move, ref:P }),
+        enemy:(guestAction.type === 'switch' ? { type:'switch', ref:E } : { move:guestAction.move, ref:E })
+      };
+      /* 交代が先（両者交代なら素早い方から）、登場時効果は交代がそろってから */
+      var switches = [];
+      if (hostAction.type === 'switch') switches.push({ side:'player', index:hostAction.index, spe:effStat(P, 'すばやさ') });
+      if (guestAction.type === 'switch') switches.push({ side:'enemy', index:guestAction.index, spe:effStat(E, 'すばやさ') });
+      switches.sort(function(a, b){ return a.spe !== b.spe ? b.spe - a.spe : (Math.random() < 0.5 ? -1 : 1); });
+      var entrants = [];
+      for (var si = 0; si < switches.length; si++){
+        var sw = switches[si];
+        if (sw.side === 'player'){
+          doPlayerSwitch(sw.index, true);
+          PVP.hostAppeared[sw.index] = true;
+          G.team[sw.index]._pvpFaintLogged = false;
+          entrants.push({ b:G.team[sw.index], side:'player' });
+        } else {
+          pvpDoEnemySwitch(sw.index, true);
+          entrants.push({ b:G.enemyTeam[sw.index], side:'enemy' });
+        }
+        await sleep(450);
+      }
+      if (entrants.length) await applyEntrances(entrants);
+      /* 技の順序：優先度→せんせいのツメ→素早さ（トリックルーム中は逆） */
+      var moves = [];
+      if (hostAction.type === 'move') moves.push({ side:'player', move:hostAction.move, forRef:P, targetRef:(guestAction.type === 'switch' ? null : E) });
+      if (guestAction.type === 'move') moves.push({ side:'enemy', move:guestAction.move, forRef:E, targetRef:(hostAction.type === 'switch' ? null : P) });
+      if (moves.length === 2){
+        var a = moves[0], b = moves[1];
+        var aPrio = effPrio(a.forRef, a.move), bPrio = effPrio(b.forRef, b.move);
+        var aFirst;
+        if (aPrio !== bPrio) aFirst = aPrio > bPrio;
+        else {
+          var aClaw = a.forRef.item === 'せんせいのツメ' && Math.random() < 0.2;
+          var bClaw = b.forRef.item === 'せんせいのツメ' && Math.random() < 0.2;
+          var aSpe = effStat(a.forRef, 'すばやさ'), bSpe = effStat(b.forRef, 'すばやさ');
+          if (aClaw && !bClaw){ aFirst = true; if (aSpe <= bSpe){ revealItem(a.forRef, a.side); playItemFx(a.side, a.forRef, 'claw'); log(a.forRef.name + ' の せんせいのツメが 発動した！', 'sys'); } }
+          else if (bClaw && !aClaw){ aFirst = false; if (bSpe <= aSpe){ revealItem(b.forRef, b.side); playItemFx(b.side, b.forRef, 'claw'); log(b.forRef.name + ' の せんせいのツメが 発動した！', 'sys'); } }
+          else aFirst = (aSpe !== bSpe ? (G.trickRoom > 0 ? aSpe < bSpe : aSpe > bSpe) : Math.random() < 0.5);
+        }
+        if (!aFirst) moves = [b, a];
+      }
+      for (var i = 0; i < moves.length; i++){
+        var step = moves[i];
+        var att = step.side === 'player' ? G.team[G.pActive] : G.enemyTeam[G.eActive];
+        if (step.forRef && att !== step.forRef) continue;
+        if (att.hp <= 0) continue;
+        var def;
+        if (step.targetRef){
+          def = step.targetRef;
+          var defActiveNow = step.side === 'player' ? G.enemyTeam[G.eActive] : G.team[G.pActive];
+          if (def.hp <= 0 || def !== defActiveNow){
+            if (moveTargetsFoe(step.move)){
+              att.hasActed = true;
+              log(att.name + ' の ' + step.move + '！');
+              log('しかし 対象が いなかった！');
+              if (G.turnPlan && G.turnPlan[step.side]) G.turnPlan[step.side].done = true;
+              await sleep(500);
+              continue;
+            }
+            def = defActiveNow;
+          }
+        } else {
+          def = step.side === 'player' ? G.enemyTeam[G.eActive] : G.team[G.pActive];
+          if (def.hp <= 0) continue;
+        }
+        await executeMove(att, def, step.move, step.side);
+        if (G.turnPlan && G.turnPlan[step.side]) G.turnPlan[step.side].done = true;
+        await checkStatusBerry(G.team[G.pActive], 'player', G.enemyTeam[G.eActive]);
+        await checkStatusBerry(G.enemyTeam[G.eActive], 'enemy', G.team[G.pActive]);
+        if (await checkFaint('enemy')) return;
+        if (await checkFaint('player')) return;
+        if (PVP.result) return;
+      }
+      await runEndOfTurn();
+      if (await checkFaint('enemy')) return;
+      if (await checkFaint('player')) return;
+      if (PVP.result) return;
+      G.battleTurn++;
+      setBusy(false);
+      renderMoves();
+      scrollBattleTop();
+    }
+    /* ひんし処理：交代先は本人が選ぶ。両者同時ひんしは同時に選んで登場時効果をそろえる */
+    async function pvpCheckFaint(side, b){
+      var sides = ['player', 'enemy'];
+      var fainted = sides.filter(function(s){
+        var m = s === 'player' ? G.team[G.pActive] : G.enemyTeam[G.eActive];
+        return m && m.hp <= 0;
+      });
+      if (!fainted.length) return false;
+      var logged = false;
+      fainted.forEach(function(s){
+        var m = s === 'player' ? G.team[G.pActive] : G.enemyTeam[G.eActive];
+        stampFaint(m);
+        if (!m._pvpFaintLogged){
+          m._pvpFaintLogged = true;
+          log(m.name + ' は たおれた！', 'sys');
+          setArtFaint(s);
+          logged = true;
+        }
+      });
+      if (logged) await sleep(750);
+      var playerAlive = G.team.some(function(m){ return m.hp > 0; });
+      var enemyAlive = G.enemyTeam.some(function(m){ return m.hp > 0; });
+      if (!playerAlive || !enemyAlive){
+        var winner;
+        if (!playerAlive && !enemyAlive){
+          var pSeq = G.team[G.pActive]._faintSeq || 0, eSeq = G.enemyTeam[G.eActive]._faintSeq || 0;
+          /* 先に倒れた側の負け（同時ひんしの判定は本編と同じ） */
+          winner = (pSeq && eSeq) ? (pSeq < eSeq ? 'guest' : 'host')
+            : (pSeq ? 'guest' : (eSeq ? 'host' : 'host'));
+        } else {
+          winner = playerAlive ? 'host' : 'guest';
+        }
+        PVP.result = { winner:winner, reason:'faint' };
+        return true;
+      }
+      var needPlayer = fainted.indexOf('player') >= 0;
+      var needEnemy = fainted.indexOf('enemy') >= 0;
+      var choices = {};
+      var waits = [];
+      if (needEnemy){
+        PVP.guestForcedPending = true;
+        pvpSend({ t:'forced', snapshot:pvpSnapshot() });
+        waits.push(new Promise(function(res){ PVP.forcedGuestResolver = function(idx){ choices.enemy = idx; res(); }; }));
+      }
+      if (needPlayer){
+        PVP.awaitingForcedLocal = true;
+        waits.push(new Promise(function(res){ PVP.forcedLocalResolver = function(idx){ choices.player = idx; res(); }; }));
+        setBusy(false);
+        openSwitch(true);
+      } else {
+        pvpCmdTitle('相手が次のモンスターを選んでいます…');
+      }
+      await Promise.all(waits);
+      PVP.guestForcedPending = false;
+      if (PVP.result) return true; /* 切断などで決着していたら交代せず終える */
+      var entrants = [];
+      if (needPlayer && typeof choices.player === 'number'){
+        doPlayerSwitch(choices.player, true);
+        PVP.hostAppeared[choices.player] = true;
+        G.team[choices.player]._pvpFaintLogged = false;
+        entrants.push({ b:G.team[choices.player], side:'player' });
+      }
+      if (needEnemy && typeof choices.enemy === 'number'){
+        pvpDoEnemySwitch(choices.enemy, true);
+        entrants.push({ b:G.enemyTeam[choices.enemy], side:'enemy' });
+      }
+      if (entrants.length) await applyEntrances(entrants);
+      renderFighter('player'); renderFighter('enemy');
+      await sleep(400);
+      return false;
+    }
+    function pvpAbortForced(){
+      /* 切断決着などで強制交代待ちを解く（生き残っている先頭で代用し、決着表示へ進む） */
+      if (PVP.forcedGuestResolver){
+        var idx = G.enemyTeam.findIndex(function(m){ return m.hp > 0; });
+        var r = PVP.forcedGuestResolver; PVP.forcedGuestResolver = null;
+        r(idx >= 0 ? idx : G.eActive);
+      }
+      if (PVP.forcedLocalResolver){
+        var idx2 = G.team.findIndex(function(m){ return m.hp > 0; });
+        var r2 = PVP.forcedLocalResolver; PVP.forcedLocalResolver = null;
+        PVP.awaitingForcedLocal = false; G.forcedSwitch = false;
+        closeSwitchUIOnly();
+        r2(idx2 >= 0 ? idx2 : G.pActive);
+      }
+    }
+
+    /* ---- 決着・降参・切断 ---- */
+    function pvpShowResult(winner, reason){
+      if (PVP.phase === 'ended') return; /* 決着は1試合に1回だけ表示・集計する */
+      PVP.phase = 'ended';
+      pvpCountWin(winner); /* 降参・切断勝ちも1勝に数える */
+      PVP.rematchMine = null; PVP.rematchTheirs = null;
+      PVP.rematchBlocked = (reason === 'disconnect'); /* 切断決着は相手が戻るまで再戦できない */
+      PVP.rematchStarting = false;
+      PVP.awaitingForcedLocal = false; G.forcedSwitch = false;
+      closeSwitchUIOnly();
+      PVP.streaming = false; PVP.executing = false;
+      var iWon = (winner === 'host') === PVP.isHost;
+      var opp = PVP.oppName || '相手';
+      var text;
+      if (reason === 'surrender') text = iWon ? opp + ' が 降参しました。' : '降参しました。';
+      else if (reason === 'disconnect') text = iWon ? opp + ' の接続が切れたため、あなたの勝ちです。' : '接続が切れたため、負けになりました。';
+      else text = iWon ? opp + ' の手持ちを全滅させました！' : '手持ちが全滅しました…';
+      log(iWon ? opp + ' との 勝負に 勝った！' : opp + ' との 勝負に 負けた…', 'sys');
+      $('pvp-result-icon').textContent = iWon ? '🏆' : '💀';
+      $('pvp-result-title').textContent = iWon ? '勝利！' : '敗北…';
+      $('pvp-result-text').textContent = text;
+      pvpSyncScoreUI();
+      pvpSyncRematchUI();
+      if (PVP.rematchBlocked) $('pvp-result-status').textContent = '接続が切れているため、再戦できません。';
+      bgmStop();
+      $('overlay-pvp-result').classList.remove('hidden');
+      playJingle(iWon ? 'stageclear' : 'gameover');
+    }
+    function pvpFinishBattle(winner, reason){
+      /* ホストが決着を確定してゲストへ伝える（勝利数は数えてから載せる） */
+      PVP.result = { winner:winner, reason:reason };
+      pvpCountWin(winner);
+      pvpSend({ t:'end', winner:winner, reason:reason,
+        hostWins:PVP.hostWins, guestWins:PVP.guestWins, snapshot:pvpSnapshot() });
+      pvpShowResult(winner, reason);
+    }
+    function pvpSurrender(){
+      if (PVP.phase !== 'battle' || PVP.result) return;
+      var winner = PVP.isHost ? 'guest' : 'host';
+      PVP.result = { winner:winner, reason:'surrender' };
+      pvpSend({ t:'surrender' });
+      pvpAbortForced();
+      if (PVP.isHost && PVP.executing){ pvpCmdTitle('降参しました…'); return; } /* ターン終了後にドライバが決着表示する */
+      pvpShowResult(winner, 'surrender');
+    }
+    function pvpOpponentGone(){
+      if (!PVP.active) return;
+      if (PVP.phase === 'ended'){
+        PVP.rematchBlocked = true;
+        pvpSyncRematchUI();
+        $('pvp-result-status').textContent = '相手が退出しました。';
+        return;
+      }
+      if (PVP.result) return;
+      if (PVP.phase !== 'room' && PVP.phase !== 'draft' && PVP.phase !== 'battle') return;
+      if (PVP.oppGoneTimer) return;
+      pvpPhaseStatus('相手の接続が切れました。復帰を待っています…');
+      PVP.oppGoneTimer = setTimeout(function(){
+        PVP.oppGoneTimer = null;
+        if (!PVP.active || PVP.result) return;
+        if (PVP.phase === 'battle'){
+          var winner = PVP.isHost ? 'host' : 'guest';
+          PVP.result = { winner:winner, reason:'disconnect' };
+          pvpAbortForced();
+          if (!PVP.executing) pvpShowResult(winner, 'disconnect');
+          /* 実行中ならターン終了後にドライバが決着表示する */
+        } else if (PVP.phase === 'room' || PVP.phase === 'draft'){
+          pvpLobbyError('相手の接続が切れたため、対戦はキャンセルされました。');
+        }
+      }, 15000);
+    }
+    function pvpOpponentBack(){
+      if (PVP.oppGoneTimer){ clearTimeout(PVP.oppGoneTimer); PVP.oppGoneTimer = null; }
+      if (!PVP.active) return;
+      if (PVP.phase === 'ended'){
+        /* 決着画面で相手が戻ってきたら再戦できるようにし、自分の希望を送り直す */
+        PVP.rematchBlocked = false;
+        pvpSyncRematchUI();
+        if (PVP.rematchMine) pvpSend({ t:'rematch', choice:PVP.rematchMine,
+          hostWins:PVP.hostWins, guestWins:PVP.guestWins });
+        return;
+      }
+      if (PVP.result) return;
+      if (PVP.isHost && PVP.phase === 'battle'){
+        /* ゲスト復帰：現在の戦況を送り直す */
+        if (PVP.guestForcedPending) pvpSend({ t:'forced', snapshot:pvpSnapshot() });
+        else if (!PVP.executing) pvpSend({ t:'state', phase:'command', snapshot:pvpSnapshot() });
+        else pvpSend({ t:'turn-start', turn:G.battleTurn, snapshot:pvpSnapshot() });
+      }
+      if (!PVP.isHost && PVP.phase === 'battle') pvpSend({ t:'resync' });
+      if (PVP.phase === 'room'){
+        pvpRoomStatus('');
+        if (PVP.isHost) pvpSendRoomState();
+        else if (!PVP.roomWelcomed) pvpSend({ t:'hello', name:PVP.myName });
+        else if (PVP.myReady) pvpSend({ t:'room-ready' });
+      }
+    }
+    function pvpOnSocketClose(){
+      if (!PVP.active) return;
+      if (PVP.phase === 'ended'){
+        PVP.rematchBlocked = true;
+        pvpSyncRematchUI();
+        $('pvp-result-status').textContent = '接続が切れました。';
+        return;
+      }
+      if (PVP.result) return;
+      if (PVP.phase === 'lobby' || PVP.phase === 'waiting' || PVP.phase === 'joining'){
+        pvpLobbyError('接続が切れました。もう一度お試しください。');
+        return;
+      }
+      if (PVP.reconnecting) return;
+      PVP.reconnecting = true;
+      pvpPhaseStatus('接続が切れました。再接続しています…');
+      var tries = 0;
+      var attempt = function(){
+        if (!PVP.active || PVP.result){ PVP.reconnecting = false; return; }
+        tries++;
+        pvpConnect().then(function(){
+          PVP.reconnecting = false;
+          if (PVP.isHost && PVP.phase === 'battle' && !PVP.executing && !PVP.guestForcedPending){
+            pvpSend({ t:'state', phase:'command', snapshot:pvpSnapshot() });
+          }
+          if (!PVP.isHost && PVP.phase === 'battle') pvpSend({ t:'resync' });
+          if (PVP.phase === 'room'){
+            pvpRoomStatus('');
+            if (PVP.isHost) pvpSendRoomState();
+            else if (!PVP.roomWelcomed) pvpSend({ t:'hello', name:PVP.myName });
+            else if (PVP.myReady) pvpSend({ t:'room-ready' });
+          }
+        }).catch(function(){
+          if (tries < 6) setTimeout(attempt, 2000);
+          else {
+            PVP.reconnecting = false;
+            if (PVP.phase === 'battle'){
+              var winner = PVP.isHost ? 'guest' : 'host';
+              PVP.result = { winner:winner, reason:'disconnect' };
+              pvpAbortForced();
+              pvpShowResult(winner, 'disconnect');
+            } else {
+              pvpLobbyError('接続が切れたため、対戦はキャンセルされました。');
+            }
+          }
+        });
+      };
+      setTimeout(attempt, 1000);
+    }
+
+    /* ---- 再戦の合意 ----
+       両者が同じ方法を選んだときだけ進む。片方だけなら同意待ち、
+       食い違ったら相手の希望を表示し、どちらも選択を変更できる。 */
+    function pvpRematchLabel(choice){
+      return choice === 'same' ? '同じモンスター' : 'レンタル選び直し';
+    }
+    function pvpSyncRematchUI(){
+      var rb = $('btn-pvp-rematch'), sb = $('btn-pvp-rematch-same');
+      if (!rb || !sb) return;
+      var agreed = !!(PVP.rematchMine && PVP.rematchMine === PVP.rematchTheirs);
+      var sameOk = !!(G.team && G.team.length === 3 && G.enemyTeam && G.enemyTeam.length === 3);
+      rb.disabled = PVP.rematchBlocked || agreed;
+      sb.disabled = PVP.rematchBlocked || agreed || !sameOk;
+      rb.classList.toggle('selected', PVP.rematchMine === 'redraft');
+      sb.classList.toggle('selected', PVP.rematchMine === 'same');
+      rb.setAttribute('aria-pressed', PVP.rematchMine === 'redraft' ? 'true' : 'false');
+      sb.setAttribute('aria-pressed', PVP.rematchMine === 'same' ? 'true' : 'false');
+      var st = $('pvp-result-status');
+      if (!st || PVP.rematchBlocked) return; /* 退出・切断の文言は呼び出し側が入れる */
+      if (agreed) st.textContent = '両者合意！ 対戦の準備をしています…';
+      else if (PVP.rematchMine && PVP.rematchTheirs)
+        st.textContent = '相手は「' + pvpRematchLabel(PVP.rematchTheirs) + '」を希望しています。同じ選択を押すと始まります。';
+      else if (PVP.rematchMine)
+        st.textContent = '「' + pvpRematchLabel(PVP.rematchMine) + '」で相手の返事を待っています…（選択は変更できます）';
+      else if (PVP.rematchTheirs)
+        st.textContent = '相手が「' + pvpRematchLabel(PVP.rematchTheirs) + '」でもう一度対戦したがっています。';
+      else st.textContent = '';
+    }
+    function pvpMaybeStartRematch(){
+      if (PVP.phase !== 'ended' || PVP.rematchStarting) return;
+      if (!PVP.rematchMine || PVP.rematchMine !== PVP.rematchTheirs) return;
+      PVP.rematchStarting = true;
+      pvpSyncRematchUI();
+      if (!PVP.isHost) return; /* ゲストはホストの draft／start を待つ */
+      if (PVP.rematchMine === 'same') pvpStartSameBattleHost();
+      else pvpStartDraftHost();
+    }
+    function pvpChooseRematch(choice){
+      if (PVP.phase !== 'ended' || PVP.rematchBlocked || PVP.rematchStarting) return;
+      if (choice !== 'redraft' && choice !== 'same') return;
+      if (PVP.rematchMine === choice) return;
+      PVP.rematchMine = choice;
+      seConfirm();
+      pvpSend({ t:'rematch', choice:choice, hostWins:PVP.hostWins, guestWins:PVP.guestWins });
+      pvpSyncRematchUI();
+      pvpMaybeStartRematch();
+    }
+
+    /* ---- メッセージ受信 ---- */
+    function pvpOnMessage(msg){
+      if (!PVP.active || !msg || msg.from === PVP.myId) return;
+      if (PVP.oppId && msg.from !== PVP.oppId) return; /* 対戦相手以外は無視 */
+      switch (msg.t){
+        case 'hello': /* ホスト：ゲスト入室 → 待機画面へ */
+          if (!PVP.isHost) return;
+          if (PVP.phase === 'waiting'){
+            PVP.oppId = msg.from; PVP.oppName = pvpCleanName(msg.name);
+            PVP.myReady = false; PVP.oppReady = false;
+            pvpSend({ t:'welcome', name:PVP.myName, rule:PVP.ruleId,
+              hostWins:PVP.hostWins, guestWins:PVP.guestWins });
+            pvpEnterRoom();
+            pvpSendRoomState();
+          } else if (PVP.phase === 'room' && msg.from === PVP.oppId){
+            /* ゲストの再送（welcome取りこぼし・再接続）：現在の状態を送り直す */
+            pvpSend({ t:'welcome', name:PVP.myName, rule:PVP.ruleId,
+              hostWins:PVP.hostWins, guestWins:PVP.guestWins });
+            pvpSendRoomState();
+          }
+          break;
+        case 'welcome': /* ゲスト：ホスト名とルール確定 → 待機画面で準備OKできる */
+          if (PVP.isHost || PVP.phase !== 'room') return;
+          if (msg.name) PVP.oppName = pvpCleanName(msg.name);
+          if (msg.rule) PVP.ruleId = pvpRuleById(msg.rule).id;
+          pvpAdoptScore(msg);
+          PVP.roomWelcomed = true;
+          pvpRenderRoomRules();
+          pvpSyncRoomUI();
+          break;
+        case 'room-state': /* ゲスト：ホストのルール・準備状態 */
+          if (PVP.isHost || PVP.phase !== 'room') return;
+          if (msg.name) PVP.oppName = pvpCleanName(msg.name);
+          var _wasWelcomed = PVP.roomWelcomed;
+          if (msg.rule) PVP.ruleId = pvpRuleById(msg.rule).id;
+          pvpAdoptScore(msg);
+          PVP.roomWelcomed = true;
+          PVP.oppReady = !!msg.hostReady;
+          if (!_wasWelcomed) pvpRenderRoomRules();
+          pvpSyncRoomUI();
+          break;
+        case 'room-ready': /* ホスト：ゲスト準備OK */
+          if (!PVP.isHost || PVP.phase !== 'room') return;
+          PVP.oppReady = true;
+          pvpSyncRoomUI();
+          pvpSendRoomState();
+          pvpMaybeStartDraft();
+          break;
+        case 'draft': /* ゲスト：候補到着（初回・再戦共通） */
+          if (PVP.isHost) return;
+          pvpStopRoomTimer();
+          if (msg.name) PVP.oppName = pvpCleanName(msg.name);
+          pvpResetMatch();
+          pvpAdoptScore(msg);
+          PVP.phase = 'draft';
+          var ov = $('overlay-pvp-result'); if (ov) ov.classList.add('hidden');
+          PVP.candidates = (msg.candidates || []).map(function(sv){ return battlerFromBattleSave(sv, false); }).filter(Boolean);
+          pvpShowDraft();
+          break;
+        case 'opp-picked':
+          if (PVP.phase === 'draft' && !PVP.draftDone) pvpDraftStatus('相手は選び終わりました。');
+          break;
+        case 'picks': /* ホスト：ゲストの選択 */
+          if (!PVP.isHost || PVP.phase !== 'draft') return;
+          if (!pvpValidPicks(msg.picks)) return;
+          PVP.guestPicks = msg.picks.slice();
+          pvpMaybeStartBattle();
+          break;
+        case 'start': /* ゲスト：バトル開始 */
+          if (PVP.isHost) return;
+          pvpGuestStart(msg);
+          break;
+        case 'ready': /* ホスト：ゲスト準備完了 */
+          if (!PVP.isHost) return;
+          if (PVP.readyResolver){ var rr = PVP.readyResolver; PVP.readyResolver = null; rr(); }
+          break;
+        case 'opp-acted': /* ゲスト：ホスト選択済みの通知（内容は伏せる） */
+          if (PVP.isHost || PVP.phase !== 'battle' || PVP.submittedAction) return;
+          var cn = $('cmd-note');
+          if (cn){ cn.textContent = '相手は選択済みです'; cn.classList.remove('hidden'); }
+          break;
+        case 'action': /* ホスト：ゲストの行動 */
+          if (!PVP.isHost || PVP.phase !== 'battle' || PVP.result) return;
+          if (msg.turn !== G.battleTurn || PVP.executing) return;
+          if (!pvpValidGuestAction(msg.action)){ pvpSend({ t:'action-reject', turn:msg.turn }); return; }
+          PVP.guestAction = { turn:msg.turn, action:msg.action };
+          if (PVP.hostAction && PVP.hostAction.turn === G.battleTurn) pvpStartTurn();
+          else {
+            var cn2 = $('cmd-note');
+            if (cn2 && !PVP.submittedAction){ cn2.textContent = '相手は選択済みです'; cn2.classList.remove('hidden'); }
+          }
+          break;
+        case 'action-reject': /* ゲスト：選択が通らなかったので選び直す */
+          if (PVP.isHost || PVP.phase !== 'battle') return;
+          PVP.submittedAction = false;
+          G.busy = false; renderMoves();
+          break;
+        case 'turn-start': /* ゲスト：ターン進行開始 */
+          if (PVP.isHost) return;
+          if (msg.snapshot) pvpApplySnapshot(msg.snapshot);
+          PVP.executing = true;
+          setBusy(true);
+          pvpCmdTitle('ターン進行中…');
+          break;
+        case 'log':
+          if (PVP.isHost || PVP.phase === 'ended') return;
+          pvpGuestLog(msg.msg, msg.cls);
+          break;
+        case 'fx':
+          if (PVP.isHost || PVP.phase === 'ended') return;
+          pvpGuestFx(msg);
+          break;
+        case 'fighter':
+          if (PVP.isHost || PVP.phase === 'ended') return;
+          pvpGuestFighter(msg);
+          break;
+        case 'forced': /* ゲスト：強制交代の選択 */
+          if (PVP.isHost || PVP.result) return;
+          pvpApplySnapshot(msg.snapshot);
+          renderFighter('player'); renderFighter('enemy');
+          PVP.executing = true;
+          PVP.awaitingForcedLocal = true;
+          setBusy(false);
+          openSwitch(true);
+          break;
+        case 'forced-choice': /* ホスト：ゲストの交代先 */
+          if (!PVP.isHost || !PVP.forcedGuestResolver) return;
+          var idx = msg.index;
+          if (typeof idx !== 'number' || idx < 0 || idx >= G.enemyTeam.length
+              || idx === G.eActive || G.enemyTeam[idx].hp <= 0){
+            pvpSend({ t:'forced', snapshot:pvpSnapshot() });
+            return;
+          }
+          var fr = PVP.forcedGuestResolver; PVP.forcedGuestResolver = null;
+          fr(idx);
+          break;
+        case 'state': /* ゲスト：コマンド選択フェイズ */
+          if (PVP.isHost || PVP.result) return;
+          pvpApplySnapshot(msg.snapshot);
+          PVP.executing = false; PVP.submittedAction = false;
+          PVP.awaitingForcedLocal = false; G.forcedSwitch = false;
+          closeSwitchUIOnly();
+          renderFighter('player'); renderFighter('enemy');
+          renderFieldBanner();
+          G.busy = false; renderMoves();
+          scrollBattleTop();
+          break;
+        case 'resync': /* ホスト：ゲスト復帰時の戦況再送 */
+          if (!PVP.isHost || PVP.phase !== 'battle' || PVP.result) return;
+          if (PVP.guestForcedPending) pvpSend({ t:'forced', snapshot:pvpSnapshot() });
+          else if (!PVP.executing) pvpSend({ t:'state', phase:'command', snapshot:pvpSnapshot() });
+          else pvpSend({ t:'turn-start', turn:G.battleTurn, snapshot:pvpSnapshot() });
+          break;
+        case 'surrender':
+          if (PVP.phase !== 'battle' || PVP.result) return;
+          var w = PVP.isHost ? 'host' : 'guest';
+          PVP.result = { winner:w, reason:'surrender' };
+          pvpAbortForced();
+          if (!PVP.executing) pvpShowResult(w, 'surrender');
+          break;
+        case 'end': /* ゲスト：ホスト確定の決着 */
+          if (PVP.isHost || PVP.phase === 'ended') return;
+          if (msg.snapshot) pvpApplySnapshot(msg.snapshot);
+          renderFighter('player'); renderFighter('enemy');
+          PVP.result = { winner:msg.winner, reason:msg.reason };
+          if (pvpAdoptScore(msg)) PVP.scoreCounted = true; /* ホスト集計を取り込んだので数え直さない */
+          pvpShowResult(msg.winner, msg.reason);
+          break;
+        case 'rematch':
+          if (PVP.phase !== 'ended') return;
+          PVP.rematchTheirs = (msg.choice === 'same') ? 'same' : 'redraft'; /* 旧版からの希望は選び直し扱い */
+          if (!PVP.isHost) pvpAdoptScore(msg); /* ホストの集計を正とする */
+          pvpSyncRematchUI();
+          pvpMaybeStartRematch();
+          break;
+        case 'leave':
+          if (PVP.phase === 'ended'){
+            PVP.rematchBlocked = true;
+            pvpSyncRematchUI();
+            $('pvp-result-status').textContent = '相手が退出しました。';
+          } else if (PVP.phase === 'room' || PVP.phase === 'draft'){
+            pvpLobbyError('相手が退出したため、対戦はキャンセルされました。');
+          } else if (PVP.phase === 'battle' && !PVP.result){
+            var w2 = PVP.isHost ? 'host' : 'guest';
+            PVP.result = { winner:w2, reason:'disconnect' };
+            pvpAbortForced();
+            if (!PVP.executing) pvpShowResult(w2, 'disconnect');
+          }
+          break;
+      }
+    }
+
+    /* ---- 配線 ---- */
+    $('btn-pvp-open').addEventListener('click', function(){ seSelect(); pvpEnter(); });
+    $('btn-pvp-create').addEventListener('click', function(){ seConfirm(); pvpCreateRoom(); });
+    $('btn-pvp-join').addEventListener('click', function(){ seConfirm(); pvpJoinRoom(); });
+    $('pvp-code-input').addEventListener('input', function(){
+      this.value = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+    });
+    $('pvp-code-input').addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){ seConfirm(); pvpJoinRoom(); }
+    });
+    $('btn-pvp-cancel').addEventListener('click', function(){ seCancel(); pvpExitToTitle(); });
+    $('btn-pvp-ready').addEventListener('click', function(){ pvpPressReady(); });
+    $('btn-pvp-room-cancel').addEventListener('click', function(){ seCancel(); pvpExitToTitle(); });
+    $('btn-pvp-draft-ok').addEventListener('click', function(){ pvpConfirmDraft(); });
+    $('btn-pvp-surrender').addEventListener('click', function(){ pvpSurrender(); });
+    $('btn-pvp-rematch').addEventListener('click', function(){ pvpChooseRematch('redraft'); });
+    $('btn-pvp-rematch-same').addEventListener('click', function(){ pvpChooseRematch('same'); });
+    $('btn-pvp-result-title').addEventListener('click', function(){ seCancel(); pvpExitToTitle(); });
 
     /* ================= WIRING ================= */
     function refreshTitle(){

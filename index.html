@@ -1671,11 +1671,13 @@
       #screen-title > *:not(.intro-fx):not(.intro-flash){ position:relative; z-index:1; }
       /* ===== タイトル画面をスクロールなしで1画面に収める =====
          タイトル表示中はページ自体のスクロールを止め、wrap を表示高さ
-         ちょうどに固定する。中身は縦flexで、ボタン類は本来の高さを保ち、
-         ロゴの領域だけが残りの高さに合わせて伸縮する（上限190pxは従来
-         どおり）。進行状況・記録の行数が増えてもロゴが縮んで吸収するため、
-         どの状態でも最下部のメニューまで1画面に入る。余った高さはロゴ
-         領域の上下に振り分け、下部メニューは画面下端に揃える。
+         ちょうどに固定する。中身は縦flexで、ボタン類は本来の高さを保つ。
+         ロゴは比率固定で、幅を表示高さに連動させて決める（縦だけを
+         flexで縮めるとロゴが潰れるため、ロゴ領域で吸収はしない）。
+         その分、モード見出し・説明文・記録文の重複を削って場所を作り、
+         進行中・完全クリア後の記録が増えた状態でも最下部のメニューまで
+         1画面に入るようにする。余った高さはロゴ領域の上下に振り分け、
+         下部メニューは画面下端に揃える。
          下部の共通操作行（bgm-row）はタイトルでは出さず、音声トグルは
          「最初から やり直す」の横に置く（showScreen 側で bgm-row を隠す）。
          下余白はセーフエリア分だけ残し、ブラウザ下部バーに隠れないようにする。 */
@@ -1684,44 +1686,62 @@
       .wrap:has(> #screen-title:not(.hidden)){ height:100vh; height:100dvh; overflow:hidden;
         display:flex; flex-direction:column; overscroll-behavior:none;
         padding-bottom:calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-      #screen-title{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+      /* アプリ内表示では上下バー分だけ実際の表示高さが viewport より短くなる
+         （下バー分は --bottom-padding として padding-bottom に入る）。
+         そのため詰め具合とロゴの大きさは viewport 高さ（dvh／max-height）ではなく、
+         この画面自体の高さを基準にする：#screen-title をサイズコンテナにして
+         @container と cqh 単位で判定する。これを viewport 基準にすると、
+         アプリ内では短い画面向けの詰めが効かず、ロゴ領域だけが縮んで
+         サブタイトルが潰れて隠れてしまう */
+      #screen-title{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden;
+        container-type:size; container-name:title-screen; }
       #screen-title > *{ flex:0 0 auto; }
       #screen-title > .title-block{ flex:1 1 auto; min-height:0;
         display:flex; flex-direction:column; align-items:center; justify-content:center; }
-      #screen-title .title-logo{ flex:0 1 auto; min-height:0; width:auto; height:auto;
-        max-width:100%; max-height:190px; aspect-ratio:1206/679; object-fit:contain; }
-      /* 背の高い画面ではロゴを少し大きくして、上下の余白を詰める
-         （記録の行数が増えたときは flex の縮小が優先される） */
-      @media (min-height:860px){ #screen-title .title-logo{ max-height:230px; } }
-      @media (min-height:1040px){ #screen-title .title-logo{ max-height:260px; } }
-      #screen-title #title-subtitle{ margin:-30px 0 2px !important; padding:0 6px; font-size:.82rem; line-height:1.4; }
-      #screen-title .player-line{ margin-top:6px; padding:6px 12px; }
-      #screen-title .player-line .pl-btn{ min-height:38px; padding:6px 12px; }
-      #screen-title .mode-select{ margin-top:7px; padding:7px 10px; }
-      #screen-title .mode-head b{ font-size:.88rem; }
-      #screen-title .mode-btns{ margin-top:6px; }
-      #screen-title .mode-btn{ min-height:48px; padding:6px 8px; }
+      /* ロゴは本来の比率のまま表示する：幅だけを表示高さに連動させ、
+         高さは aspect-ratio から決まる。flex で縦だけ縮めないので潰れない。
+         サブタイトルはロゴの下に1行で置き、ロゴと重ねない */
+      #screen-title .title-logo{ flex:0 1 auto; min-height:0; width:min(100%,338px); width:min(100%,338px,46cqh);
+        height:auto; aspect-ratio:1206/679; object-fit:contain;
+        /* 記録文が増えて場所が足りないときは、サブタイトル分（約30px）を
+           残してロゴ側だけが縮む。object-fit:contain なので絵は潰れず、
+           サブタイトルが隠れることはない */
+        max-height:calc(100% - 30px); }
+      @container title-screen (max-height:840px){ #screen-title .title-logo{ width:min(100%,42cqh); } }
+      @container title-screen (max-height:760px){ #screen-title .title-logo{ width:min(94%,37cqh); } }
+      /* 背の高い画面ではロゴを少し大きくして、上下の余白を詰める */
+      @container title-screen (min-height:900px){ #screen-title .title-logo{ width:min(100%,380px); } }
+      @container title-screen (min-height:1040px){ #screen-title .title-logo{ width:min(100%,420px); } }
+      #screen-title #title-subtitle{ flex:0 0 auto; margin:4px 0 0 !important; padding:0 6px; font-size:clamp(.68rem,3.6vw,.82rem); line-height:1.4; white-space:nowrap; }
+      #screen-title .player-line{ margin-top:4px; padding:5px 12px; }
+      #screen-title .player-line .pl-btn{ min-height:36px; padding:5px 12px; }
+      #screen-title .mode-select{ margin-top:6px; padding:6px 10px; }
+      /* 「モード」見出し行はボタン自体（通常／ハード）で分かるため出さず、
+         その分の高さをロゴに回す。解禁状態はハードボタンの表示で示す */
+      #screen-title .mode-head{ display:none; }
+      #screen-title .mode-btns{ margin-top:0; }
+      #screen-title .mode-btn{ min-height:46px; padding:5px 8px; }
       #screen-title .mode-desc{ margin-top:6px; font-size:.74rem; line-height:1.5; }
       #screen-title .mode-desc:empty{ display:none; }
-      #screen-title .title-actions{ gap:7px; margin-top:8px; }
-      #screen-title #btn-start{ padding:12px; font-size:1.18rem; }
+      #screen-title .title-actions{ gap:6px; margin-top:7px; }
+      #screen-title #btn-start{ padding:10px; font-size:1.18rem; }
       .title-sub-actions{ display:flex; gap:8px; }
-      .title-sub-actions #btn-title-restart{ flex:1 1 auto; width:auto; min-width:0; min-height:44px; padding:10px; font-size:.94rem; white-space:nowrap; }
-      .title-sub-actions #btn-title-update{ flex:0 0 auto; min-height:44px; padding:10px 12px; }
-      .title-sub-actions #btn-audio-title{ flex:0 0 auto; min-height:44px; padding:10px 16px; }
+      .title-sub-actions #btn-title-restart{ flex:1 1 auto; width:auto; min-width:0; min-height:42px; padding:9px 10px; font-size:.94rem; white-space:nowrap; }
+      .title-sub-actions #btn-title-update{ flex:0 0 auto; min-height:42px; padding:9px 12px; }
+      .title-sub-actions #btn-audio-title{ flex:0 0 auto; min-height:42px; padding:9px 16px; }
       /* 「他のアプリの音楽を優先」設定行：音声ボタンのすぐ下に置く1行トグル。
          ONのときはゲームのBGM・タイトルボイス・ジングルを止めて効果音だけにし、
          他アプリの音楽が止まらずに流れ続ける（音声ON/OFFとは独立した設定） */
-      .music-priority-toggle{ width:100%; min-height:40px; padding:8px 14px; justify-content:space-between; font-size:.9rem; }
+      .music-priority-toggle{ width:100%; min-height:38px; padding:7px 14px; justify-content:space-between; font-size:.9rem; }
       .music-priority-toggle .mp-label{ display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
       .music-priority-toggle .mp-icon{ width:20px; height:20px; flex:0 0 auto; color:var(--ink-dim); }
       .music-priority-toggle .mp-state{ flex:0 0 auto; min-width:46px; padding:3px 10px; border-radius:999px; border:1.5px solid var(--line-strong); color:var(--ink-dim); font-size:.74rem; font-weight:900; letter-spacing:.08em; line-height:1.4; text-align:center; }
       .music-priority-toggle.is-on{ border-color:var(--teal); }
       .music-priority-toggle.is-on .mp-icon{ color:var(--teal); }
       .music-priority-toggle.is-on .mp-state{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal); }
-      #screen-title .cq-progress{ margin:7px 0 0; font-size:.8rem; line-height:1.55; }
-      .title-menu{ display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px; }
-      .title-menu .howto-open{ margin-top:0; min-height:44px; padding:9px 12px; gap:9px; }
+      #screen-title .cq-progress{ margin:6px 0 0; font-size:clamp(.72rem,3.4vw,.8rem); line-height:1.5; }
+      .title-menu{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+      .title-menu .howto-open{ margin-top:0; min-height:42px; padding:8px 12px; gap:9px; }
       /* たいせん入口：メニュー最上段の横長ボタン。対戦らしい橙の枠で目立たせる */
       .title-menu .pvp-open{ border:1.5px solid var(--brick); background:linear-gradient(180deg, #3a2430, #2a1e2e 60%, var(--panel)); justify-content:center; }
       .title-menu .pvp-open .howto-open-main{ flex:0 1 auto; }
@@ -1735,24 +1755,31 @@
          ボタン右上に重ねて置き、ラベルが切れないようにする */
       .title-menu .howto-open{ position:relative; }
       .title-menu .update-badge{ position:absolute; top:-8px; right:6px; margin:0; padding:1px 8px; font-size:.62rem; box-shadow:0 2px 8px rgba(0,0,0,.45); }
-      /* 表示高さが短い端末向けに段階的に詰める。ロゴ領域の伸縮だけでは
-         ロゴが小さくなりすぎる高さから、余白とボタンの高さを削っていく */
-      @media (max-height:720px){
-        #screen-title #title-subtitle{ margin-top:-26px !important; font-size:.78rem; }
-        #screen-title .player-line{ padding:5px 12px; }
-        #screen-title .mode-select{ padding:7px 10px; }
-        #screen-title .mode-btn{ min-height:46px; }
-        #screen-title .title-actions{ gap:7px; margin-top:8px; }
-        #screen-title #btn-start{ padding:11px; }
-        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:42px; }
-        #screen-title .cq-progress{ margin-top:5px; }
-        #screen-title .title-menu{ gap:7px; margin-top:7px; }
-        #screen-title .title-menu .howto-open{ min-height:42px; padding:8px 12px; }
-        .music-priority-toggle{ min-height:38px; padding:7px 14px; }
+      /* 表示高さが短い端末向けに段階的に詰める。ロゴは比率を保ったまま
+         幅を小さくし、あわせて余白とボタンの高さを削っていく */
+      @container title-screen (max-height:720px){
+        #screen-title .title-logo{ width:min(92%,35cqh); }
+        #screen-title .player-line{ padding:4px 12px; }
+        #screen-title .mode-select{ padding:5px 10px; }
+        #screen-title .mode-btn{ min-height:44px; }
+        #screen-title .title-actions{ gap:5px; margin-top:6px; }
+        #screen-title #btn-start{ padding:9px; }
+        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:40px; }
+        #screen-title .cq-progress{ margin-top:5px; font-size:.74rem; line-height:1.45; }
+        #screen-title .title-menu{ gap:5px; margin-top:5px; }
+        #screen-title .title-menu .howto-open{ min-height:40px; padding:7px 12px; }
+        .music-priority-toggle{ min-height:36px; padding:6px 14px; }
       }
-      @media (max-height:640px){
-        #screen-title #title-subtitle{ display:none; }
-        #screen-title .mode-head{ display:none; } /* 進行中の固定メモは mode-desc 側に出す */
+      @container title-screen (max-height:680px){
+        #screen-title .title-logo{ width:min(88%,32cqh); }
+        #screen-title #btn-start{ padding:8px; }
+        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:38px; }
+        .music-priority-toggle{ min-height:34px; padding:5px 14px; }
+        #screen-title .title-menu .howto-open{ min-height:38px; padding:6px 12px; }
+      }
+      @container title-screen (max-height:640px){
+        #screen-title .title-logo{ width:min(84%,29cqh); }
+        #screen-title #title-subtitle{ font-size:.68rem; margin-top:2px !important; }
         #screen-title .player-line{ padding:4px 12px; }
         #screen-title .player-line .pl-btn{ min-height:34px; padding:5px 12px; }
         #screen-title .mode-select{ margin-top:6px; padding:6px 10px; }
@@ -1772,7 +1799,8 @@
       }
       /* 横向き・分割表示など極端に低い画面：入口メニューを3列にして
          記録の行を畳み、操作ボタンはすべて画面内に残す */
-      @media (max-height:500px){
+      @container title-screen (max-height:500px){
+        #screen-title .title-logo{ width:min(66%,26cqh); }
         #screen-title .player-line{ margin-top:4px; padding:3px 10px; }
         #screen-title .player-line .pl-btn{ min-height:32px; padding:4px 10px; }
         #screen-title .mode-select{ margin-top:5px; padding:5px 8px; }
@@ -1789,10 +1817,10 @@
         #screen-title .title-menu .howto-open-main{ flex:0 1 auto; }
         #screen-title .title-menu .howto-open-main > b{ font-size:.74rem; }
       }
-      @media (max-height:500px) and (min-width:560px){
+      @container title-screen (max-height:500px) and (min-width:560px){
         #screen-title .title-menu .howto-open-main > b{ font-size:.88rem; }
       }
-      @media (max-height:420px){
+      @container title-screen (max-height:420px){
         #screen-title .player-line .pl-btn{ min-height:30px; }
         #screen-title .mode-btn{ min-height:34px; }
         #screen-title #btn-start{ min-height:38px; padding:7px; font-size:1rem; }
@@ -2623,7 +2651,7 @@
         <div class="hazard"></div>
         <div class="title-block intro-logo-wrap">
           <img class="title-logo" src="assets/title-logo.jpg?v=20261220-1" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
-          <p class="subtitle" id="title-subtitle" style="margin-top:10px;"><span class="nw">レンタルモンスターで挑む、</span><span class="nw">全3ステージ・全36フロアの</span><span class="nw">ローグライクバトル</span></p>
+          <p class="subtitle" id="title-subtitle">レンタルモンスターで挑むローグライクバトル</p>
         </div>
         <div class="panel player-line">
           <span class="pl-label">ニックネーム</span>
@@ -5777,7 +5805,7 @@
     function bestReachText(mode){
       var bt = recBestTotal(mode);
       if (!bt) return '―';
-      if (bt>=36) return '全36フロア踏破（完全クリア）';
+      if (bt>=36) return '全36F踏破';
       var gf = bt+1; /* 踏破した次のフロア＝到達したフロア（通し番号） */
       var s = Math.floor((gf-1)/12)+1;
       return 'ステージ'+s+'・'+gf+'Fまで';
@@ -16086,19 +16114,20 @@
         bh.setAttribute('aria-pressed', effMode === 'hard' ? 'true' : 'false');
         bh.disabled = hasContinue || !unlocked;
       }
-      /* 「完全クリアで解禁」はハードボタン内の表示だけに絞り、見出し横と説明文では繰り返さない
-         （タイトルを1画面に収めるため。進行中の固定メモは説明文側に出す） */
+      /* モードの説明はボタン内の小書き（補正 +10／補正なし・敵が少し賢い／
+         完全クリアで解禁）だけに絞り、説明文では繰り返さない
+         （タイトルを1画面に収め、ロゴの高さを確保するため。
+         進行中の固定メモだけは説明文側に出す） */
       var lockNote = $('mode-lock-note');
       if (lockNote) lockNote.textContent = (!hasContinue && unlocked) ? 'ハード解禁済み' : '';
       var modeDesc = $('mode-desc');
       if (modeDesc) modeDesc.innerHTML = hasContinue
         ? '進行中の挑戦は<b>' + modeLabel(effMode) + '</b>で固定されています（変更不可）'
-        : (effMode === 'hard'
-          ? '<b>ハード</b>：補正なし・敵AI強化・相手情報は狭く、記録は通常と別'
-          : (unlocked ? '<b>通常</b>：プレイヤー補正 +10。記録とランキングはハードと別' : ''));
-      var recTxt = '記録 ― <span class="nw">通常：完全クリア</span> '+REC.fullClears+'回 ／ 最高到達 '+bestReachText('normal');
+        : '';
+      /* 記録は通常・ハードとも1行ずつに収める（折り返すとロゴを圧迫する） */
+      var recTxt = '通常：<span class="nw">完全クリア</span> '+REC.fullClears+'回／最高到達 '+bestReachText('normal');
       if (unlocked || REC.hardBestTotal > 0 || REC.hardFullClears > 0){
-        recTxt += '<br />ハード記録 ― <span class="nw">完全クリア</span> '+REC.hardFullClears+'回 ／ 最高到達 '+bestReachText('hard');
+        recTxt += '<br />ハード：<span class="nw">完全クリア</span> '+REC.hardFullClears+'回／最高到達 '+bestReachText('hard');
       }
       /* 続きデータが無いときは「最初から やり直す」を選べないようにする（先読み完了前も無効のまま） */
       var restartBtn = $('btn-title-restart');

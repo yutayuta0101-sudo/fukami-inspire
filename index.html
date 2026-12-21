@@ -450,14 +450,58 @@
       @keyframes artFaint{ 0%{ transform:translateX(0); opacity:1; } 16%{ transform:translateX(-4px); } 32%{ transform:translateX(4px); } 100%{ transform:translateY(20px) rotate(calc(var(--dir,1)*-7deg)) scale(.9); opacity:0; } }
       .arena .face.anim-enter .monster-art{ animation:artEnter .62s ease-out; }
       @keyframes artEnter{ 0%{ opacity:0; transform:translateY(18px) scale(.88); } 55%{ opacity:1; transform:translateY(-3px) scale(1.03); } 78%{ transform:translateY(1px) scale(.99); } 100%{ opacity:1; transform:translateY(0) scale(1); } }
+      /* ===== 交代演出：ひんし（沈んで消える）と区別するため、生きているモンスターの交代は
+         「光って小さくなりながら自分の側へ戻る（anim-recall）」→「光の点から膨らんで出てくる
+         （anim-switch-in）」の2段で見せ、戻る瞬間に「交代！」の札と輪を出す。
+         ひんし後の交代では recall を再生せず、従来の anim-enter のままにする ===== */
+      .arena .face.anim-recall .monster-art{ animation:artRecall .58s ease-in forwards; }
+      @keyframes artRecall{
+        0%{ opacity:1; transform:translateX(0) translateY(0) scale(1); filter:brightness(1); }
+        30%{ opacity:1; transform:translateX(calc(var(--dir,1)*-10px)) translateY(-7px) scale(.92); filter:brightness(1.7) saturate(.55); }
+        100%{ opacity:0; transform:translateX(calc(var(--dir,1)*-34px)) translateY(-12px) scale(.22); filter:brightness(2.6) saturate(.25); }
+      }
+      .arena .face.anim-switch-in .monster-art{ animation:artSwitchIn .66s ease-out; }
+      @keyframes artSwitchIn{
+        0%{ opacity:0; transform:translateY(8px) scale(.24); filter:brightness(2.6) saturate(.3); }
+        45%{ opacity:1; transform:translateY(-4px) scale(1.09); filter:brightness(1.35); }
+        72%{ transform:translateY(1px) scale(.98); filter:brightness(1.08); }
+        100%{ opacity:1; transform:translateY(0) scale(1); filter:none; }
+      }
+      .arena .face.anim-recall + .ground, .arena .face.anim-switch-in + .ground{ opacity:.3; }
+      /* 交代の輪：戻る／出てくる足元から広がる。色は自分＝ティール／相手＝オレンジ */
+      .arena .face.anim-recall::before, .arena .face.anim-switch-in::before{
+        content:''; position:absolute; left:50%; bottom:2px; z-index:3; pointer-events:none;
+        width:64px; height:64px; margin-left:-32px; border-radius:50%;
+        border:3px solid var(--teal); opacity:0; animation:switchRing .58s ease-out forwards; }
+      .arena .face.anim-switch-in::before{ animation-duration:.66s; }
+      #enemy-face.anim-recall::before, #enemy-face.anim-switch-in::before{ border-color:var(--brick); }
+      @keyframes switchRing{ 0%{ opacity:.95; transform:scale(.32); } 100%{ opacity:0; transform:scale(1.45); } }
+      /* 「交代！」の札：戻る瞬間だけ頭上に出し、ひんしと見分けられるようにする */
+      .arena .face.anim-recall::after{
+        content:'交代！'; position:absolute; top:-14px; left:50%; z-index:4; pointer-events:none;
+        transform:translateX(-50%); white-space:nowrap;
+        font-size:.78rem; font-weight:900; letter-spacing:.08em; color:#052521;
+        background:var(--teal); border-radius:999px; padding:2px 11px 2px 13px;
+        box-shadow:0 3px 10px rgba(0,0,0,.5); opacity:0; animation:switchPop .58s ease-out forwards; }
+      #enemy-face.anim-recall::after{ background:var(--brick); color:#2b1206; }
+      @keyframes switchPop{
+        0%{ opacity:0; transform:translateX(-50%) translateY(7px) scale(.7); }
+        28%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1.12); }
+        48%{ transform:translateX(-50%) translateY(0) scale(1); }
+        82%{ opacity:1; }
+        100%{ opacity:0; transform:translateX(-50%) translateY(-7px) scale(1); }
+      }
       @media (prefers-reduced-motion: reduce){
         .arena .fighter .face .monster-art, .arena .face.anim-attack .monster-art, .arena .face.anim-hurt .monster-art,
         .arena .face.anim-crit .monster-art, .arena .face.anim-dodge .monster-art, .arena .face.anim-heal .monster-art,
         .arena .face.anim-status .monster-art, .arena .face.anim-enter .monster-art,
+        .arena .face.anim-recall .monster-art, .arena .face.anim-switch-in .monster-art,
         .arena .face.is-lowhp .monster-art, .arena .face.st-どく .monster-art, .arena .face.st-もうどく .monster-art,
         .arena .face.st-やけど .monster-art, .arena .face.st-まひ .monster-art, .arena .face.st-ねむり .monster-art,
         .arena .face.is-confused .monster-art, .stage-face .ground, .hpbar > div.lowhp{ animation:none; }
         .arena .face.st-ねむり::after{ display:none; }
+        .arena .face.anim-recall::before, .arena .face.anim-switch-in::before{ display:none; }
+        .arena .face.anim-recall::after{ animation:none; opacity:1; } /* 動きなしでも「交代！」の札だけは出す */
         .arena .face.anim-faint .monster-art{ animation:none; opacity:0; }
       }
       /* 情報部分の下地：半透明の濃色を敷いて背景画の上でも文字を読めるようにする */
@@ -605,6 +649,23 @@
       .weak-line.foe-matchup{ row-gap:2px; column-gap:4px; }
       .weak-line.foe-matchup .weak-lab.res{ margin-left:6px; }
       .foe-team-row .ft-main{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+      /* たいせん版「相手の手持ち」：登場済みの相手は名前・イラスト・HPバー・状態異常・
+         戦闘中／控え／ひんしまで出し、未登場は「？？？」のまま伏せる。
+         HPバーと状態チップは交代カード（.sw-hp／.sw-state）の部品をそのまま使う */
+      .foe-team-row.ft-pvp{ align-items:flex-start; gap:8px; padding:8px 0; }
+      .foe-team-row.ft-pvp + .foe-team-row.ft-pvp{ border-top:1px dashed var(--line); }
+      .foe-team-row.ft-pvp .ft-idx{ padding-top:12px; }
+      .ft-face{ flex:0 0 46px; width:46px; height:46px; }
+      .ft-face .monster-art{ width:100%; height:100%; }
+      .ft-face-unknown{ display:flex; align-items:center; justify-content:center; border:1.5px dashed var(--line-strong);
+        border-radius:8px; color:var(--ink-dim); font-size:1.15rem; font-weight:900; background:rgba(0,0,0,.22); }
+      .foe-team-row.ft-fainted .ft-face{ filter:grayscale(1); opacity:.45; }
+      .foe-team-row.ft-fainted .ft-name{ color:var(--ink-dim); }
+      .foe-team-row.ft-pvp .ft-main{ flex:1 1 auto; gap:3px; }
+      .ft-name-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; }
+      .ft-name{ font-weight:900; font-size:.98rem; line-height:1.35; }
+      .ft-unknown-note{ font-size:.76rem; font-weight:700; color:var(--ink-dim); }
+      .foe-team-row.ft-pvp .sw-hp{ margin-top:2px; }
       .sd-weak{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:7px; }
       /* ===== カード内の弱点・耐性（持ち物の下に小さく2行） =====
          交代リストと交換画面のカードで使う。幅いっぱいに広げ、チップは折り返し可
@@ -2566,6 +2627,10 @@
         body.pvp-slow .arena .face.anim-status .monster-art{ animation-duration:1.09s; }
         body.pvp-slow .arena .face.anim-faint .monster-art{ animation-duration:1.6s; }
         body.pvp-slow .arena .face.anim-enter .monster-art{ animation-duration:.99s; }
+        body.pvp-slow .arena .face.anim-recall .monster-art{ animation-duration:.93s; }
+        body.pvp-slow .arena .face.anim-switch-in .monster-art{ animation-duration:1.06s; }
+        body.pvp-slow .arena .face.anim-recall::before, body.pvp-slow .arena .face.anim-recall::after{ animation-duration:.93s; }
+        body.pvp-slow .arena .face.anim-switch-in::before{ animation-duration:1.06s; }
         body.pvp-slow .fighter.lunge-r, body.pvp-slow .fighter.lunge-l{ animation-duration:.77s; }
         body.pvp-slow .fx-shake-x{ animation-duration:.99s; }
         body.pvp-slow .arena.arena-shake{ animation-duration:.99s; }
@@ -3440,12 +3505,12 @@
       </div>
     </div>
 
-    <!-- ======== 相手の手持ちポップアップ（タイプのみ・不明は「？」） ======== -->
+    <!-- ======== 相手の手持ちポップアップ（本編＝タイプのみ／たいせん＝登場済みのHP・状態異常・ひんしも表示。不明は「？」） ======== -->
     <div class="overlay hidden" id="overlay-foeteam" role="dialog" aria-modal="true" aria-label="相手の手持ち">
       <div class="panel box">
         <div class="ability-box-label" style="display:inline-block;">相手の手持ち</div>
         <div class="foe-team-rows" id="foeteam-rows"></div>
-        <p style="margin:12px 0 0; font-size:.8rem; line-height:1.6; color:var(--ink-dim); text-align:left;">分かるのは<span class="nw">タイプだけです</span>。「？」は不明で、ステージが進むほど分かる範囲は<span class="nw">狭くなります</span>。</p>
+        <p id="foeteam-note" style="margin:12px 0 0; font-size:.8rem; line-height:1.6; color:var(--ink-dim); text-align:left;">分かるのは<span class="nw">タイプだけです</span>。「？」は不明で、ステージが進むほど分かる範囲は<span class="nw">狭くなります</span>。</p>
         <button class="btn btn-gold btn-big" id="btn-foeteam-close" style="margin-top:14px;">とじる</button>
       </div>
     </div>
@@ -4619,8 +4684,8 @@
     function monsterArt(sp, opts){
       if (!sp) return '<span class="monster-art"><span class="monster-ph is-error"></span></span>';
       var isGod = sp.id==='godacid';
-      var godErr = 'monsterImgError(this,' + (isGod ? "true,'assets/monsters/godacid.webp'" : 'false') + ')';
       var s = monsterArtSrcs(sp);
+      var godErr = 'monsterImgError(this,' + (isGod ? "true,'assets/monsters/godacid.webp'" : 'false') + ')';
       var inner;
       if (s.full){
         var eager = !!(opts && opts.eager);
@@ -10389,32 +10454,80 @@
         return '<span class="pdot '+(m.hp>0?'alive':'fainted')+'"></span>';
       }).join('');
       syncArtState(side, b); /* 状態異常・ピンチの常駐モーションと、回復・状態付与の一発演出 */
+      refreshFoeTeamPopup(); /* 「相手の手持ち」を開いたままなら控えのHP・状態異常も追従させる */
       if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming) pvpStreamFighter(side, b);
     }
     /* 相手の手持ちポップアップ：相手の3匹を縦一列（1・2・3）で出し、
        分かる範囲だけタイプチップ＋弱点・耐性タイプ、分からない所は「？」チップにする（弱点・耐性も出さない）。
        ルール（交換画面と共通）：通常・エリートはステージ1＝全員、ステージ2＝1・2匹目、ステージ3＝全部不明。
        ボス戦だけ従来どおり（ステージ1＝1・2匹目、ステージ2＝1匹目のみ、ステージ3＝全部不明）で、
-       3匹目フ=カミは登場するまで常に不明。名前・イラストは出さず、タイプのみ。 */
+       3匹目フ=カミは登場するまで常に不明。名前・イラストは出さず、タイプのみ。
+       たいせんだけは別ルール：場に出た相手（控えに戻った相手・ひんし含む）は名前・イラスト・
+       現在HP（バー＋数値）・状態異常・戦闘中／控え／ひんしまで確認できる。
+       まだ場に出ていない相手は「？？？」のまま伏せ、HPも出さない（最大HPから種族を推測させない）。 */
     function foeTypeKnownAt(i, b){
       if (typeof PVP !== 'undefined' && PVP.active) return !!(PVP.foeAppeared && PVP.foeAppeared[i]); /* たいせん：場に出た相手だけタイプが分かる */
       if (b && b.sp && b.sp.id === 'godacid') return !!b.godShown;
       return i < previewFoeCount(!!G.isBoss || G.nodeType==='boss');
     }
-    function openFoeTeamPopup(){
-      var rows = $('foeteam-rows'); if (!rows) return;
+    function foeTeamRowsHTML(){
       var team = G.enemyTeam || [];
+      var isPvp = (typeof PVP !== 'undefined' && PVP.active);
       var html = '';
       for (var i = 0; i < 3; i++){
         var b = team[i] || null;
         var known = !!(b && foeTypeKnownAt(i, b));
+        if (isPvp){
+          if (!known){
+            html += '<div class="foe-team-row ft-pvp"><span class="ft-idx">'+(i+1)+'</span>'
+              + '<span class="ft-face ft-face-unknown" aria-hidden="true">？</span>'
+              + '<span class="ft-main"><span class="ft-name-row"><span class="ft-name">？？？</span>'
+              + '<span class="ft-unknown-note">まだ 場に 出ていない</span></span>'
+              + '<span class="types"><span class="tchip tchip-unknown">？</span></span></span></div>';
+            continue;
+          }
+          var fainted = b.hp <= 0;
+          var stateChip = fainted ? '<span class="sw-state fainted">ひんし</span>'
+            : (i === G.eActive ? '<span class="sw-state active">戦闘中</span>' : '<span class="sw-state">控え</span>');
+          var pct = Math.max(0, Math.min(100, Math.round(b.hp / b.maxHp * 100)));
+          html += '<div class="foe-team-row ft-pvp'+(fainted ? ' ft-fainted' : '')+'"><span class="ft-idx">'+(i+1)+'</span>'
+            + '<span class="ft-face">'+monsterArt(b.sp||b)+'</span>'
+            + '<span class="ft-main"><span class="ft-name-row"><span class="ft-name">'+b.name+'</span>'+stateChip+statusBadge(b)+'</span>'
+            + '<span class="types">'+typeChips(b.types)+'</span>'
+            + foeMatchupHTML(b.types)
+            + '<span class="sw-hp"><span class="sw-hpnum">HP '+b.hp+' / '+b.maxHp+'</span>'
+            + '<span class="sw-hpbar"><div style="width:'+pct+'%;background:'+hpColor(b)+'"></div></span>'
+            + '<span class="sw-hpnum mono">'+pct+'%</span></span>'
+            + '</span></div>';
+          continue;
+        }
         var chips = known
           ? '<span class="types">'+typeChips(b.types)+'</span>'
           : '<span class="tchip tchip-unknown">？</span>';
         /* 弱点・耐性はタイプが判明しているスロットだけ表示する（「？」のスロットには出さない） */
         html += '<div class="foe-team-row"><span class="ft-idx">'+(i+1)+'</span><span class="ft-main">'+chips+(known ? foeMatchupHTML(b.types) : '')+'</span></div>';
       }
-      rows.innerHTML = html;
+      return html;
+    }
+    function renderFoeTeamPopup(){
+      var rows = $('foeteam-rows'); if (!rows) return;
+      rows.innerHTML = foeTeamRowsHTML();
+      var note = $('foeteam-note');
+      if (note){
+        note.innerHTML = (typeof PVP !== 'undefined' && PVP.active)
+          ? '場に出た相手は、控えに戻っても<span class="nw">HP・状態異常・ひんし</span>を<span class="nw">確認できます</span>。まだ場に出ていない相手は<span class="nw">「？？？」のままです</span>。'
+          : '分かるのは<span class="nw">タイプだけです</span>。「？」は不明で、ステージが進むほど分かる範囲は<span class="nw">狭くなります</span>。';
+      }
+    }
+    /* ポップアップを開いたままターンが進んでもHP・状態異常が古くならないよう、
+       戦況の描画（renderFighter）のたびに開いている場合だけ中身を描き直す */
+    function refreshFoeTeamPopup(){
+      var ov = $('overlay-foeteam');
+      if (!ov || ov.classList.contains('hidden')) return;
+      renderFoeTeamPopup();
+    }
+    function openFoeTeamPopup(){
+      renderFoeTeamPopup();
       $('overlay-foeteam').classList.remove('hidden');
     }
     function closeFoeTeamPopup(){ $('overlay-foeteam').classList.add('hidden'); }
@@ -11474,6 +11587,12 @@
     function playArtAnim(side, cls, dur){
       if (typeof PVP !== 'undefined' && PVP.active && PVP.isHost && PVP.streaming) pvpSend({t:'fx', kind:'art', side:side, cls:cls, dur:dur});
       var face = $(side+'-face'); if (!face) return;
+      /* 交代の2段演出が重ならないよう、戻る／出てくる系のクラスは互いに排他にする
+         （前の演出の余韻が残ったまま次の演出を始めると、札や輪が二重に出たり
+         ひんし後の登場に交代専用の動きが混ざったりする） */
+      if (cls === 'anim-recall' || cls === 'anim-enter' || cls === 'anim-switch-in'){
+        ['anim-recall', 'anim-enter', 'anim-switch-in'].forEach(function(c){ if (c !== cls) face.classList.remove(c); });
+      }
       face.classList.remove(cls); void face.offsetWidth; face.classList.add(cls);
       setTimeout(function(){ face.classList.remove(cls); }, dur*fxTempo() + 80);
     }
@@ -13304,7 +13423,7 @@
         if (step.forRef && att !== step.forRef) continue; /* 交代で出てきた控えは そのターン攻撃しない */
         if (att.hp<=0) continue;
         if (step.action && step.action.type==='switch'){
-          doPlayerSwitch(step.action.index);
+          await doPlayerSwitch(step.action.index);
           await sleep(450);
           continue;
         }
@@ -13382,16 +13501,26 @@
       $('switch-area').classList.add('hidden');
       $('move-area').classList.remove('hidden');
     }
-    function doPlayerSwitch(index, skipEntrance){
+    async function doPlayerSwitch(index, skipEntrance){
       var old = G.team[G.pActive];
-      log(old.name + ' もどれ！');
+      /* 生きているモンスターの交代だけ「もどれ！」＋戻る演出（光って小さくなり自分の側へ引く＋
+         「交代！」の札）を挟み、ひんしと見分けられるようにする。ひんし後の交代は
+         「たおれた！」のログと沈む演出が済んでいるので、戻る演出も「もどれ！」も出さない */
+      var voluntary = !!(old && old.hp > 0);
+      if (voluntary){
+        log(old.name + ' もどれ！');
+        playArtAnim('player', 'anim-recall', 580);
+        await sleep(470); /* 戻り切るまで待ってから次のモンスターを出す（sleep は1.25倍換算で演出長と一致） */
+      }
       resetStages(old);
       G.pActive = index;
       var nb = G.team[index];
       resetStages(nb);
       log('ゆけっ！ ' + nb.name + '！');
       renderFighter('player');
-      clearArtFaint('player'); playArtAnim('player', 'anim-enter', 560); /* 登場：下から浮き上がってフェードイン */
+      clearArtFaint('player');
+      /* 交代で出てくる場合は光の点から膨らむ専用演出、ひんし後の登場は従来の下から浮き上がる演出 */
+      playArtAnim('player', voluntary ? 'anim-switch-in' : 'anim-enter', voluntary ? 660 : 560);
       if (!skipEntrance){ applyIntimidate(nb, G.enemyTeam[G.eActive], 'enemy'); announceSwitchInAbilities(nb, 'player'); applyEntranceEffects(nb, 'player'); renderFighter('enemy'); }
     }
     async function playerUseMove(name){
@@ -13410,7 +13539,7 @@
         G.forcedSwitch = false;
         var _pendingEnemy = G.pendingEnemyEntrance || null;
         G.pendingEnemyEntrance = null;
-        doPlayerSwitch(index, !!_pendingEnemy);
+        await doPlayerSwitch(index, !!_pendingEnemy);
         /* ターン終了処理・保留中の登場時効果が終わる前に renderMoves（＝セッション保存）を
            走らせない：中間状態を保存すると再読み込みでターン終了処理が消えるため。
            UIだけ閉じて busy にし、全処理後に renderMoves で安定状態を保存する */
@@ -14642,7 +14771,7 @@
        演出は本編より1.6倍ゆっくり（fxTempo／body.pvp-slow）。 */
     var PVP_RULES = [
       { id:'rental6to3', name:'レンタル6匹から3匹',
-        desc:'それぞれ別のレンタル候補6匹（強めの構成）から3匹を選んで戦います。選んだ順に1体目・2体目・3体目になります。' }
+        desc:'それぞれ別のレンタル候補6匹（強めの構成）から3匹を選んで戦います。選んだ順に1体目・2体目・3体目になります。バトル中は相手側の「相手の手持ち」で、場に出た相手のHP・状態異常・ひんしを確認できます。' }
     ];
     var PVP = {
       active:false, isHost:false, phase:'lobby', /* lobby / waiting / joining / room / draft / battle / ended */
@@ -15394,6 +15523,16 @@
       var team = side === 'player' ? G.team : G.enemyTeam;
       var b = team && team[msg.idx];
       if (!b) return;
+      /* 交代で別の個体が場に出たら、その個体は「登場済み」になる（「相手の手持ち」で
+         HP・状態異常が見えるようになる）。スナップショット到着を待たず演出時点で反映する。
+         控えに戻った個体の一時状態（こんらん・ちょうはつ・ねむけ・みちづれ・タイプ変化など）は
+         ホスト側の resetStages と同じく解除済みとして扱い、控え表示に古い状態を残さない */
+      var prevIdx = side === 'player' ? G.pActive : G.eActive;
+      if (prevIdx !== msg.idx && team[prevIdx]) resetStages(team[prevIdx]);
+      if (side === 'enemy'){
+        if (!PVP.foeAppeared) PVP.foeAppeared = [];
+        PVP.foeAppeared[msg.idx] = true;
+      }
       b.hp = msg.hp; b.status = msg.status; b.confused = msg.confused || 0;
       if (Array.isArray(msg.types) && msg.types.length){
         var _ft = msg.types.filter(function(t){ return TYPES.indexOf(t) >= 0; });
@@ -15494,9 +15633,17 @@
     }
 
     /* ---- ターン進行（ホストのみ実行。既存エンジンの部品を対称に使う） ---- */
-    function pvpDoEnemySwitch(index, skipEntrance){
+    async function pvpDoEnemySwitch(index, skipEntrance){
       var old = G.enemyTeam[G.eActive];
-      log((PVP.oppName || '相手') + ' は ' + old.name + ' を ひっこめた！');
+      /* 自軍の交代（doPlayerSwitch）と同じ2段演出：生きている相手の交代だけ
+         「ひっこめた！」＋戻る演出（ゲスト画面にも art 演出として流れる）を挟み、
+         ひんし後の交代と見分けられるようにする */
+      var voluntary = !!(old && old.hp > 0);
+      if (voluntary){
+        log((PVP.oppName || '相手') + ' は ' + old.name + ' を ひっこめた！');
+        playArtAnim('enemy', 'anim-recall', 580);
+        await sleep(470);
+      }
       resetStages(old);
       G.eActive = index;
       var nb = G.enemyTeam[index];
@@ -15504,7 +15651,8 @@
       PVP.guestAppeared[index] = true; PVP.foeAppeared = PVP.guestAppeared;
       log((PVP.oppName || '相手') + ' は ' + nb.name + ' を くりだした！');
       renderFighter('enemy');
-      clearArtFaint('enemy'); playArtAnim('enemy', 'anim-enter', 560);
+      clearArtFaint('enemy');
+      playArtAnim('enemy', voluntary ? 'anim-switch-in' : 'anim-enter', voluntary ? 660 : 560);
       if (!skipEntrance) applyEntrances([{ b:nb, side:'enemy' }]);
     }
     async function pvpRunTurn(hostAction, guestAction){
@@ -15528,12 +15676,12 @@
       for (var si = 0; si < switches.length; si++){
         var sw = switches[si];
         if (sw.side === 'player'){
-          doPlayerSwitch(sw.index, true);
+          await doPlayerSwitch(sw.index, true);
           PVP.hostAppeared[sw.index] = true;
           G.team[sw.index]._pvpFaintLogged = false;
           entrants.push({ b:G.team[sw.index], side:'player' });
         } else {
-          pvpDoEnemySwitch(sw.index, true);
+          await pvpDoEnemySwitch(sw.index, true);
           entrants.push({ b:G.enemyTeam[sw.index], side:'enemy' });
         }
         await sleep(450);
@@ -15656,13 +15804,13 @@
       if (PVP.result) return true; /* 切断などで決着していたら交代せず終える */
       var entrants = [];
       if (needPlayer && typeof choices.player === 'number'){
-        doPlayerSwitch(choices.player, true);
+        await doPlayerSwitch(choices.player, true);
         PVP.hostAppeared[choices.player] = true;
         G.team[choices.player]._pvpFaintLogged = false;
         entrants.push({ b:G.team[choices.player], side:'player' });
       }
       if (needEnemy && typeof choices.enemy === 'number'){
-        pvpDoEnemySwitch(choices.enemy, true);
+        await pvpDoEnemySwitch(choices.enemy, true);
         entrants.push({ b:G.enemyTeam[choices.enemy], side:'enemy' });
       }
       if (entrants.length) await applyEntrances(entrants);
@@ -16308,7 +16456,7 @@
     ['player','enemy'].forEach(function(sd){
       var f = $(sd+'-face'); if (!f) return;
       f.addEventListener('animationend', function(e){
-        if (e.target && e.target.classList && e.target.classList.contains('monster-art')) f.classList.remove('anim-attack','anim-hurt','anim-enter');
+        if (e.target && e.target.classList && e.target.classList.contains('monster-art')) f.classList.remove('anim-attack','anim-hurt','anim-enter','anim-switch-in'); /* anim-recall は forwards で消えたまま次の個体まで残すため、ここでは外さない */
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll('.help-btn[data-help]'), function(hb){

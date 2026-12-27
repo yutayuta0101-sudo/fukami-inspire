@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <!-- アセット・バージョン（?v=20261220-1）：JS側の ASSET_VERSION と同じ値を
+    <!-- アセット・バージョン（?v=20261211-2）：JS側の ASSET_VERSION と同じ値を
          head/CSS/HTML内にも直接書いている（OGPはクローラーがJSを実行しないため
          静的URLが必須）。assets/ を差し替えた公開では、この値の全出現を新しい値へ
-         一括置換すること（例：sed -i 's/20261220-1/20261212-1/g' index.html）。
+         一括置換すること（例：sed -i 's/20261211-2/20261212-1/g' index.html）。
          index.htmlだけの変更では値を変えない（全アセット再取得になるため）。
          CSS背景2件（バトル背景・エンディング3枚目）はJS定数からCSS変数を生成する。 -->
     <meta name="description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
@@ -17,14 +17,14 @@
     <meta property="og:title" content="フカミインスパイア" />
     <meta property="og:description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
     <meta property="og:url" content="https://yutayuta0101-sudo.github.io/fukami-inspire/" />
-    <meta property="og:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261220-1" />
+    <meta property="og:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261211-2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="金色の「fkm inspire」ロゴと、燃える塔を見上げるモンスターたち" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="フカミインスパイア" />
     <meta name="twitter:description" content="レンタルモンスターで挑む、全3ステージ・全36フロアのローグライクバトル。塔の頂上の腐神（フカミ）を鼓舞し、富神へと変えよ。" />
-    <meta name="twitter:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261220-1" />
+    <meta name="twitter:image" content="https://yutayuta0101-sudo.github.io/fukami-inspire/assets/ogp.jpg?v=20261211-2" />
     <!-- タイトルロゴの preload は置かない：起動直後は読み込み挿絵が最優先で、
          ロゴは全アセット先読みの先頭で取得され、タイトル表示までに間に合う -->
     <title>フカミインスパイア</title>
@@ -2673,12 +2673,12 @@
          固定ID。一覧と選択結果は本体側でも使うため window へ残す */
       (function(){
         var arts = [
-          { id:'loading-6', src:'assets/loading-6.webp', ver:'20261220-1', alt:'雪の湖で氷に穴を開けて釣りをするモンスターたち' },
-          { id:'loading-7', src:'assets/loading-7.webp', ver:'20261220-1', alt:'クリスマスツリーとプレゼントに囲まれて温かい飲み物を楽しむモンスターたち' },
-          { id:'loading-8', src:'assets/loading-8.webp', ver:'20261220-1', alt:'雪の工事現場で丸太を運び、指示を出すモンスターたち' },
-          { id:'loading-9', src:'assets/loading-9.webp', ver:'20261220-1', alt:'鳥居の前でこまとおもちゃを手に跳ね回り、雪だるまたちと遊ぶモンスターたち' },
-          { id:'loading-10', src:'assets/loading-10.webp', ver:'20261220-1', alt:'ボーリングのレーンでボールを転がし、ピンが弾け飛ぶ中ではしゃぐモンスターたち' },
-          { id:'loading-11', src:'assets/loading-11.webp', ver:'20261220-1', alt:'こたつに入ってコントローラーを握り、ゲームに熱中するモンスターたち' }
+          { id:'loading-6', src:'assets/loading-6.webp', ver:'20261219-18', alt:'雪の湖で氷に穴を開けて釣りをするモンスターたち' },
+          { id:'loading-7', src:'assets/loading-7.webp', ver:'20261219-18', alt:'クリスマスツリーとプレゼントに囲まれて温かい飲み物を楽しむモンスターたち' },
+          { id:'loading-8', src:'assets/loading-8.webp', ver:'20261219-18', alt:'雪の工事現場で丸太を運び、指示を出すモンスターたち' },
+          { id:'loading-9', src:'assets/loading-9.webp', ver:'20261219-18', alt:'鳥居の前でこまとおもちゃを手に跳ね回り、雪だるまたちと遊ぶモンスターたち' },
+          { id:'loading-10', src:'assets/loading-10.webp', ver:'20261219-20', alt:'ボーリングのレーンでボールを転がし、ピンが弾け飛ぶ中ではしゃぐモンスターたち' },
+          { id:'loading-11', src:'assets/loading-11.webp', ver:'20261219-18', alt:'こたつに入ってコントローラーを握り、ゲームに熱中するモンスターたち' }
         ];
         var pickIndex = Math.floor(Math.random() * arts.length);
         var pick = arts[pickIndex];
@@ -2693,12 +2693,12 @@
 
       <!-- ======== OP（読み込み後・タイトル前。タップでタイトルボイス→タイトル／登録画面） ======== -->
       <section id="screen-op" class="hidden" aria-label="フカミインスパイア OP画面">
-        <img class="op-bg" src="assets/title-logo.jpg?v=20261220-1" alt="" aria-hidden="true" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+        <img class="op-bg" src="assets/title-logo.jpg?v=20261211-2" alt="" aria-hidden="true" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
         <div class="op-shade" aria-hidden="true"></div>
         <div class="op-glow" aria-hidden="true"></div>
         <div class="op-particles" id="op-particles" aria-hidden="true"></div>
         <button class="op-start" id="btn-op-start" type="button" aria-label="タップして はじめる">
-          <span class="op-logo-wrap"><img class="op-logo" src="assets/title-logo.jpg?v=20261220-1" alt="fkm inspire" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" /></span>
+          <span class="op-logo-wrap"><img class="op-logo" src="assets/title-logo.jpg?v=20261211-2" alt="fkm inspire" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" /></span>
           <span class="op-title-ja">フカミインスパイア</span>
           <span class="op-hint" id="op-hint">タップして はじめる</span>
         </button>
@@ -2715,7 +2715,7 @@
         </div>
         <div class="hazard"></div>
         <div class="title-block intro-logo-wrap">
-          <img class="title-logo" src="assets/title-logo.jpg?v=20261220-1" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+          <img class="title-logo" src="assets/title-logo.jpg?v=20261211-2" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
           <p class="subtitle" id="title-subtitle">レンタルモンスターで挑むローグライクバトル</p>
         </div>
         <div class="panel player-line">
@@ -3028,7 +3028,7 @@
             <ul>
               <li>全5種からランダムで1つが発生します。イベントマスに<b>入ったら、<span class="nw">途中でやめることはできません</span></b>。必ず<span class="nw">効果を解決しなければ先へ進めません</span>（<span class="nw">怪しい行商人と落雷は</span>、<span class="nw">対象もランダムに決まります</span>）。</li>
               <li><b>怪しい行商人</b>：<span class="nw">ランダムな1匹</span>の持ち物が<span class="nw">ランダムな別の持ち物</span>に変わる。<span class="nw">対象は選べない</span>。</li>
-              <li><b>鍛錬する兄弟子</b>：選んだ1匹の構成が、同じ種族の別の構成のどれかに<span class="nw">切り替わる</span>。切り替え先は、今いるステージで登場する構成の範囲内から<span class="nw">選ばれる</span>。</li>
+              <li><b>鍛錬する兄弟子</b>：選んだ1匹の構成が、同じ種族の別の構成のどれかに<span class="nw">切り替わる</span>（特性は変わらない）。切り替え先は、今いるステージで登場する構成の範囲内から<span class="nw">選ばれる</span>。</li>
               <li><b>毒沼の怪しいキノコ</b>：選んだ1匹のこうげきかとくこうのどちらかが×1.25、最大HPが×0.90に<span class="nw">なる</span>（そのステージ内のみ）。ステージが変わって選び直すときは、効果は<span class="nw">引き継がれない</span>。</li>
               <li><b>技の巻物</b>：選んだ1匹の技1つが、その子に合う、まだ覚えていない威力60以上の攻撃技の中からランダムな技に<span class="nw">書き換わる</span>（この挑戦中のみ）。<span class="nw">こうげき型の子は</span><span class="nw">物理技、</span><span class="nw">とくこう型の子は</span><span class="nw">特殊技</span>が対象で、同値の子はどちらも対象になる。タイプは<span class="nw">問わない</span>。</li>
               <li><b>落雷</b>：ランダムな1匹の持ち物が壊れて「なし」に<span class="nw">なる</span>。</li>
@@ -3056,7 +3056,7 @@
         </div>
         <div class="panel ht-stage" id="ht-stage">
           <div class="ht-page" data-ht-page>
-            <div class="ht-fig"><img loading="lazy" decoding="async" src="assets/title-logo.jpg?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="タイトルロゴ「fkm inspire」。燃える塔と金色の英字題字" /></div>
+            <div class="ht-fig"><img loading="lazy" decoding="async" src="assets/title-logo.jpg?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="タイトルロゴ「fkm inspire」。燃える塔と金色の英字題字" /></div>
             <div class="ht-fig" style="margin-top:8px;"><div class="ht-flow ht-flow-big"><span class="ht-unit"><span class="ht-step">レンタル</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">マップ</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">バトル</span><span class="ht-arr">→</span></span><span class="ht-unit"><span class="ht-step">交換</span><span class="ht-arr">→</span></span><span class="ht-step ht-step-boss">ボス</span></div></div>
             <h3 class="ht-title">① 塔を登る</h3>
             <div class="ht-body">
@@ -3098,9 +3098,9 @@
           </div>
           <div class="ht-page" data-ht-page>
             <div class="ht-fig"><div class="ht-fig-art">
-              <img loading="lazy" decoding="async" src="assets/monsters/kawatokong.webp?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：自分のモンスター（カワトコング）" />
+              <img loading="lazy" decoding="async" src="assets/monsters/kawatokong.webp?v=20261219-18" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：自分のモンスター（カワトコング）" />
               <span class="ht-vs">VS</span>
-              <img loading="lazy" decoding="async" src="assets/monsters/danbiransu.webp?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：相手のモンスター（ダンビランス）" />
+              <img loading="lazy" decoding="async" src="assets/monsters/danbiransu.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="バトルの見本：相手のモンスター（ダンビランス）" />
             </div></div>
             <h3 class="ht-title">③ バトル</h3>
             <div class="ht-body">
@@ -3213,7 +3213,7 @@
         <!-- 博士シーン（タップで紹介へ進む） -->
         <div id="sc-doctor-view" role="button" tabindex="0" aria-label="タップでモンスター紹介へ進む">
           <div class="panel doc-scene">
-            <div class="doc-figure"><img loading="lazy" decoding="async" class="doc-img" src="assets/professor.webp?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="後退した生え際に白髪混じりの黒髪を後ろへ流し、黒縁の眼鏡をかけてほんのり企むような笑みを浮かべる、白シャツに黒いスーツの博士" /></div>
+            <div class="doc-figure"><img loading="lazy" decoding="async" class="doc-img" src="assets/professor.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="後退した生え際に白髪混じりの黒髪を後ろへ流し、黒縁の眼鏡をかけてほんのり企むような笑みを浮かべる、白シャツに黒いスーツの博士" /></div>
             <div class="doc-bubble">
               <span class="doc-name">博士</span>
               <p class="doc-text">「ほっほっほ… <span class="nw">よく来たな、</span><span class="nw">挑戦者よ。</span><br />まずは貴様に <b><span class="nw">レンタルモンスター</span></b><span class="nw">を授けよう。</span><br /><span class="nw">この中から</span> <b>3匹</b> <span class="nw">選ぶのじゃ。</span><span class="nw">心して見るがよい！」</span></p>
@@ -3546,7 +3546,7 @@
     <div class="overlay hidden" id="overlay-synopsis" role="dialog" aria-modal="true" aria-label="あらすじ">
       <div class="ending-stage" id="synopsis-stage" data-scene="1" tabindex="0" aria-label="タップで次の場面へ進む">
         <div class="ending-art-wrap">
-          <img id="synopsis-art" src="assets/synopsis-1.webp?v=20261220-1" alt="塔の頂上に腐神が現れ、紫と緑の腐った光をまとって咆哮している" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
+          <img id="synopsis-art" src="assets/synopsis-1.webp?v=20261211-2" alt="塔の頂上に腐神が現れ、紫と緑の腐った光をまとって咆哮している" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
           <div class="ending-shade" aria-hidden="true"></div>
           <div class="ending-particles" id="synopsis-particles" aria-hidden="true"></div>
           <div class="ending-flash" aria-hidden="true"></div>
@@ -3565,7 +3565,7 @@
     <div class="overlay hidden" id="overlay-ending" role="dialog" aria-modal="true" aria-label="エンディング">
       <div class="ending-stage" id="ending-stage" data-scene="1" tabindex="0" aria-label="タップで次の場面へ進む">
         <div class="ending-art-wrap">
-          <img id="ending-art" src="assets/ending-1.webp?v=20261220-1" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="塔の頂上でフ=カミの咆哮が止み、腐った光が金色の光へほどけていく" />
+          <img id="ending-art" src="assets/ending-1.webp?v=20261211-2" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" alt="塔の頂上でフ=カミの咆哮が止み、腐った光が金色の光へほどけていく" />
           <div class="ending-shade" aria-hidden="true"></div>
           <div class="ending-particles" id="ending-particles" aria-hidden="true"></div>
           <div class="ending-flash" aria-hidden="true"></div>
@@ -3662,8 +3662,8 @@
        されない。
        ■ 配布パッケージ作成時の手順（重要）：
          アセット（assets/ 配下）を差し替えた公開では、下の ASSET_VERSION の
-         値と、HTML/CSS 内に直接書かれた同じ値（?v=20261220-1）を、すべて
-         新しい値へ一括置換すること（例：sed -i 's/20261220-1/20261212-1/g' index.html）。
+         値と、HTML/CSS 内に直接書かれた同じ値（?v=20261211-2）を、すべて
+         新しい値へ一括置換すること（例：sed -i 's/20261211-2/20261212-1/g' index.html）。
          index.html だけの変更（文面・ロジック等）では値を変えないこと
          （変えると全アセットが再ダウンロードされる）。
          1ファイルだけ差し替えた場合は、全体を上げずに
@@ -3676,46 +3676,46 @@
          先読みと表示・再生で同じURLになり、二重取得は起きない。
        ■ フォールバック：クエリ付きURLを読めない環境では、取得失敗時に
          クエリ無しで1回だけ再試行し、成功したら以後はクエリを付けない。 */
-    var ASSET_VERSION = '20261220-1';
+    var ASSET_VERSION = '20261211-2';
     var ASSET_VERSION_OVERRIDES = {
-      'assets/loading-6.webp':'20261220-1',
-      'assets/loading-7.webp':'20261220-1',
-      'assets/loading-8.webp':'20261220-1',
-      'assets/loading-9.webp':'20261220-1',
-      'assets/loading-10.webp':'20261220-1',
-      'assets/loading-11.webp':'20261220-1',
-      'assets/monsters/kotatsugame.webp':'20261220-1',
-      'assets/monsters/thumbs/kotatsugame.webp':'20261220-1',
-      'assets/monsters/jamiya.webp':'20261220-1',
-      'assets/monsters/thumbs/jamiya.webp':'20261220-1',
-      'assets/monsters/wabisabisai.webp':'20261220-1',
-      'assets/monsters/thumbs/wabisabisai.webp':'20261220-1',
-      'assets/monsters/yukinominion.webp':'20261220-1',
-      'assets/monsters/thumbs/yukinominion.webp':'20261220-1',
-      'assets/monsters/homura.webp':'20261220-1',
-      'assets/monsters/thumbs/homura.webp':'20261220-1',
-      'assets/monsters/fukugashira.webp':'20261220-1',
-      'assets/monsters/thumbs/fukugashira.webp':'20261220-1',
-      'assets/monsters/masahiiroo.webp':'20261220-1',
-      'assets/monsters/thumbs/masahiiroo.webp':'20261220-1',
-      'assets/monsters/dragonyant.webp':'20261220-1',
-      'assets/monsters/thumbs/dragonyant.webp':'20261220-1',
-      'assets/monsters/tsukiyodaikon.webp':'20261220-1',
-      'assets/monsters/thumbs/tsukiyodaikon.webp':'20261220-1',
-      'assets/monsters/petchi.webp':'20261220-1',
-      'assets/monsters/thumbs/petchi.webp':'20261220-1',
-      'assets/monsters/hatomugi.webp':'20261220-1',
-      'assets/monsters/thumbs/hatomugi.webp':'20261220-1',
-      'assets/monsters/gomadangopanda.webp':'20261220-1',
-      'assets/monsters/thumbs/gomadangopanda.webp':'20261220-1',
-      'assets/monsters/loveflask.webp':'20261220-1',
-      'assets/monsters/thumbs/loveflask.webp':'20261220-1',
-      'assets/monsters/gakehausu.webp':'20261220-1',
-      'assets/monsters/thumbs/gakehausu.webp':'20261220-1',
-      'assets/monsters/kawatokong.webp':'20261220-1',
-      'assets/monsters/thumbs/kawatokong.webp':'20261220-1',
-      'assets/monsters/kawazoeru.webp':'20261220-1',
-      'assets/monsters/thumbs/kawazoeru.webp':'20261220-1'
+      'assets/loading-6.webp':'20261219-18',
+      'assets/loading-7.webp':'20261219-18',
+      'assets/loading-8.webp':'20261219-18',
+      'assets/loading-9.webp':'20261219-18',
+      'assets/loading-10.webp':'20261219-20',
+      'assets/loading-11.webp':'20261219-18',
+      'assets/monsters/kotatsugame.webp':'20261219-1',
+      'assets/monsters/thumbs/kotatsugame.webp':'20261219-1',
+      'assets/monsters/jamiya.webp':'20261219-2',
+      'assets/monsters/thumbs/jamiya.webp':'20261219-2',
+      'assets/monsters/wabisabisai.webp':'20261219-3',
+      'assets/monsters/thumbs/wabisabisai.webp':'20261219-3',
+      'assets/monsters/yukinominion.webp':'20261219-4',
+      'assets/monsters/thumbs/yukinominion.webp':'20261219-4',
+      'assets/monsters/homura.webp':'20261219-5',
+      'assets/monsters/thumbs/homura.webp':'20261219-5',
+      'assets/monsters/fukugashira.webp':'20261219-6',
+      'assets/monsters/thumbs/fukugashira.webp':'20261219-6',
+      'assets/monsters/masahiiroo.webp':'20261219-7',
+      'assets/monsters/thumbs/masahiiroo.webp':'20261219-7',
+      'assets/monsters/dragonyant.webp':'20261219-8',
+      'assets/monsters/thumbs/dragonyant.webp':'20261219-8',
+      'assets/monsters/tsukiyodaikon.webp':'20261219-9',
+      'assets/monsters/thumbs/tsukiyodaikon.webp':'20261219-9',
+      'assets/monsters/petchi.webp':'20261219-10',
+      'assets/monsters/thumbs/petchi.webp':'20261219-10',
+      'assets/monsters/hatomugi.webp':'20261219-11',
+      'assets/monsters/thumbs/hatomugi.webp':'20261219-11',
+      'assets/monsters/gomadangopanda.webp':'20261219-12',
+      'assets/monsters/thumbs/gomadangopanda.webp':'20261219-12',
+      'assets/monsters/loveflask.webp':'20261219-13',
+      'assets/monsters/thumbs/loveflask.webp':'20261219-13',
+      'assets/monsters/gakehausu.webp':'20261219-14',
+      'assets/monsters/thumbs/gakehausu.webp':'20261219-14',
+      'assets/monsters/kawatokong.webp':'20261219-18',
+      'assets/monsters/thumbs/kawatokong.webp':'20261219-18',
+      'assets/monsters/kawazoeru.webp':'20261219-19',
+      'assets/monsters/thumbs/kawazoeru.webp':'20261219-19'
     };
     var _assetQueryDisabled = false;
     function assetCleanUrl(src){ return src ? String(src).split('?')[0] : src; }
@@ -14366,7 +14366,7 @@
       ],
       senior: [
         '石段の脇で、木刀を振るう音が<span class="nw">響いている</span>。汗を光らせた兄弟子が、こちらに気づいて<span class="nw">手を止めた</span>。',
-        '兄弟子「ほう、登ってきたか。その子の<b>構成</b>、別の構成のどれかに 鍛え直してやろう。どの構成になるかは お楽しみだ。技構成も、ステータスの振り方も、持ち物も、新しい構成のものに<span class="nw">なるぞ</span>」'
+        '兄弟子「ほう、登ってきたか。その子の<b>構成</b>、別の構成のどれかに 鍛え直してやろう。どの構成になるかは お楽しみだ。技構成も、ステータスの振り方も、持ち物も、新しい構成のものに<span class="nw">なるぞ</span>。特性は そのまま<span class="nw">変わらん</span>」'
       ],
       mushroom: [
         '道が細くなり、紫色の霧が足元に<span class="nw">漂い始めた</span>。腐った水の匂いが<span class="nw">鼻をつく</span>。',
@@ -14526,7 +14526,7 @@
         return;
       }
       if (G.evKind==='senior'){
-        desc.innerHTML='手持ち1匹を選ぶと、その<b>構成</b>が同じ種族の別の構成のどれかに切り替わります（技構成・<span class="nw">ステータス</span>の振り方・持ち物も、<span class="nw">新しい構成のものになります</span>）。切り替え先は、このステージで登場する構成の<span class="nw">範囲内だけです</span>。';
+        desc.innerHTML='手持ち1匹を選ぶと、その<b>構成</b>が同じ種族の別の構成のどれかに切り替わります（技構成・<span class="nw">ステータス</span>の振り方・持ち物も、<span class="nw">新しい構成のものになります</span>。特性は変わりません）。切り替え先は、このステージで登場する構成の<span class="nw">範囲内だけです</span>。';
         body.appendChild(evMakeGrid('鍛え直す'));
         if (G.evSel!==null){
           var sb=G.team[G.evSel], pv=document.createElement('div');
@@ -14588,10 +14588,12 @@
       var ratio = base1.stats.spe ? (b.stats.spe/base1.stats.spe) : 1; /* すばやさはキノコ補正もプレイヤー補正（対象外）も受けないので、個体の倍率の推定にそのまま使える */
       if (!(ratio>0)) ratio = 1;
       var nb=makeBattler(sp, ratio, other.lv, other.pat);
+      /* 鍛錬は構成の切り替えだけ：特性は元の個体のものを引き継ぎ、再抽選しない */
+      if (b.ability) nb.ability = b.ability;
       if (b.runBoost) applyRunBoost(nb, b.runBoost);
       nb.stageBonus = sbN; if (sbN>0) addFlatBonus(nb, sbN); /* プレイヤー補正（全員同値）を鍛え直し後にもそのまま適用 */
       G.team[G.evSel]=nb;
-      G.evResult='🥋 <span class="nw">'+nb.name+'</span> は 鍛え直されて、新しい構成に 生まれ変わった！（技：'+sortedMoveNames(nb.moveSet.map(function(s){return s.name;})).map(function(n){return '<span class="nw">'+n+'</span>';}).join('、')+' ／ 持ち物：'+itemLinkHTML(nb.item||'', true)+'）';
+      G.evResult='🥋 <span class="nw">'+nb.name+'</span> は 鍛え直されて、新しい構成に 生まれ変わった！（技：'+sortedMoveNames(nb.moveSet.map(function(s){return s.name;})).map(function(n){return '<span class="nw">'+n+'</span>';}).join('、')+' ／ 持ち物：'+itemLinkHTML(nb.item||'', true)+' ／ 特性：'+abilityLinkHTML(nb.ability)+'（特性は 変わりません））';
       G.evPhase='result'; markEventResolved(); renderEvent();
     }
     function doEvMushroom(){

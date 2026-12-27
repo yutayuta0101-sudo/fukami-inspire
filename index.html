@@ -32,7 +32,9 @@
     /* 「他のアプリの音楽を優先」設定（タイトル画面で切り替え、端末内に保存）が
        ONのときは、音声要素を作る前にオーディオセッションを ambient にしておく。
        ambient では他アプリの音楽が止まらずに流れ続け、ゲーム側は効果音だけを
-       重ねる（BGM・タイトルボイス・ジングルは本体側で鳴らさない）。OFF（既定）
+       重ねる（BGM・タイトルボイス・ジングルは本体側で鳴らさず、それらの
+       audio要素へのsrc設定・先読み自体も行わない。効果音はaudio要素ではなく
+       Web Audioで鳴らす）。OFF（既定）
        のときは何もしない（従来どおり）。保存キーは本体側の
        BGM_MUSIC_PRIORITY_KEY と同じ値にすること。 */
     try {
@@ -1837,6 +1839,7 @@
       .music-priority-toggle.is-on{ border-color:var(--teal); }
       .music-priority-toggle.is-on .mp-icon{ color:var(--teal); }
       .music-priority-toggle.is-on .mp-state{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal); }
+      .music-priority-note{ margin:0; font-size:.72rem; line-height:1.45; color:var(--ink-dim); text-align:center; }
       #screen-title .cq-progress{ margin:6px 0 0; font-size:clamp(.72rem,3.4vw,.8rem); line-height:1.5; }
       .title-menu{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
       .title-menu .howto-open{ margin-top:0; min-height:42px; padding:8px 12px; gap:9px; }
@@ -1908,6 +1911,7 @@
         #screen-title #btn-start{ min-height:42px; padding:8px; font-size:1.05rem; }
         .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:36px; padding:6px 10px; }
         .music-priority-toggle{ min-height:32px; padding:4px 12px; font-size:.84rem; }
+        .music-priority-note{ font-size:.64rem; line-height:1.35; } /* 低い画面でも説明は隠さず小さく出す */
         #screen-title .cq-progress{ display:none; }
         #screen-title .title-menu{ grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px; }
         #screen-title .title-menu .howto-open{ min-height:36px; padding:5px 6px; gap:5px; justify-content:center; }
@@ -2775,7 +2779,8 @@
           <button class="btn rank-refresh" id="btn-title-update" type="button" title="最新版を確認して読み直します">🔄 更新</button>
           <button class="btn js-audio-toggle" id="btn-audio-title" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button>
           </div>
-          <button class="btn music-priority-toggle js-music-priority-toggle" id="btn-music-priority" type="button" aria-pressed="false" aria-label="他のアプリの音楽を優先する設定をオンにする"><span class="mp-label"><svg class="mp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="nw">他のアプリの音楽を優先</span></span><span class="mp-state">OFF</span></button>
+          <button class="btn music-priority-toggle js-music-priority-toggle" id="btn-music-priority" type="button" aria-pressed="false" aria-label="他のアプリの音楽を優先する設定をオンにする。ONにするとBGMを止めて効果音だけになり、他のアプリの音楽を止めません"><span class="mp-label"><svg class="mp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="nw">他のアプリの音楽を優先</span></span><span class="mp-state">OFF</span></button>
+          <p class="music-priority-note">ONにするとBGMを止めて効果音だけになります。他のアプリの音楽を止めません（消音スイッチ中は効果音も消えます）</p>
         </div>
         <p class="cq-progress" id="cq-title-progress"><span class="nw">負けたらステージ1から</span>。<span class="nw">36Fのボス</span>を倒せば<span class="nw">完全クリア</span></p>
         <div class="title-menu">
@@ -8290,9 +8295,11 @@
     }
 
     /* ================= BGM（場面別・自動切り替え／クロスフェード／ミュート保存） =================
-       再生は audio 要素のみで行う（AudioContext は使わない：iOS では端末のオーディオ
-       セッションが「再生」カテゴリに切り替わり、マナーモードでも音が鳴る・他アプリの
-       音楽を止めてしまうため。SE・ボイスと統一した従来方針どおり）。
+       BGMの再生は audio 要素で行う（iOS では audio 要素の再生が端末の
+       オーディオセッションを「再生」カテゴリに切り替え、他アプリの音楽を
+       止めてしまうため、「他のアプリの音楽を優先」ON時はBGM・ボイス・
+       ジングルの audio 要素を作らず・srcも入れず・再生もしない。ON時の
+       効果音だけは Web Audio で鳴らし、他アプリの音楽に重ねる。SE節参照）。
        ■ ループのシームレス化：MP3 はエンコード遅延と末尾パディングを含むため、要素の
        loop=true では継ぎ目に無音とクリックが入る。そこで、再生中の要素（ボイス）の
        終端が近づいたら別の要素で同じ曲を頭から再生し始め、約1.4秒のイコールパワー・
@@ -8705,6 +8712,13 @@
     /* SE・ジングルの先読みは1回だけ。ボイスロゴ再生前は呼ばない（読み込み競合回避） */
     var _fxPreloaded = false;
     function bgmPreloadFx(){
+      if (BGM.musicPriority){
+        /* 音楽優先中は効果音の取得・デコード準備だけ行い、BGM・ジングルの
+           ファイル取得も要素へのsrc設定もしない。_fxPreloaded は立てず、
+           OFFに戻したときに通常の先読みができるようにしておく */
+        if (typeof sePreload === 'function') sePreload();
+        return;
+      }
       if (_fxPreloaded) return;
       _fxPreloaded = true;
       /* タイトルが操作可能になってから、SE→他場面のBGM→ジングルの順に
@@ -8722,6 +8736,16 @@
     }
     function bgmUnlock(e){
       if (e && e.target && e.target.closest && e.target.closest('.js-audio-toggle, .js-music-priority-toggle')) return; /* 音声／音楽優先トグル自体の初回タップで一瞬鳴らさない */
+      if (BGM.musicPriority){
+        /* 音楽優先中：このタップ（ユーザー操作）で効果音用 AudioContext を
+           作って resume し、効果音を先読みするだけ。BGM・ボイスは一切
+           始めない（audio要素にも触らない）ので、他アプリの音楽は止まらない */
+        BGM.unlocked = true;
+        if (typeof VOICE !== 'undefined' && VOICE && G.screen === 'title') VOICE.played = true; /* 後で解除してもボイスは流さない */
+        if (typeof seWebResume === 'function') seWebResume();
+        bgmPreloadFx();
+        return;
+      }
       if (!BGM.unlocked){
         BGM.unlocked = true;
         bgmTickerStart();
@@ -8801,25 +8825,51 @@
       var btn = $('btn-music-priority'); if (!btn) return;
       btn.classList.toggle('is-on', BGM.musicPriority);
       btn.setAttribute('aria-pressed', BGM.musicPriority ? 'true' : 'false');
-      btn.setAttribute('aria-label', BGM.musicPriority ? '他のアプリの音楽を優先する設定をオフにする' : '他のアプリの音楽を優先する設定をオンにする');
+      btn.setAttribute('aria-label', (BGM.musicPriority ? '他のアプリの音楽を優先する設定をオフにする' : '他のアプリの音楽を優先する設定をオンにする')
+        + '。ONにするとBGMを止めて効果音だけになり、他のアプリの音楽を止めません');
       var st = btn.querySelector('.mp-state');
       if (st) st.textContent = BGM.musicPriority ? 'ON' : 'OFF';
     }
+    /* audio要素を止めてsrcも外す（読み込み済みメディアを手放し、端末の
+       オーディオセッションを掴んだままにしない） */
+    function unloadAudioEl(a){
+      if (!a) return;
+      try { a.pause(); } catch(e){}
+      try { a.removeAttribute('src'); a.load(); } catch(e){}
+      a._audSrc = null;
+    }
     /* 設定の切り替え：保存してオーディオセッションへ即時反映する。
-       ONにした瞬間にBGM・タイトルボイス・ジングルを止め（効果音はそのまま）、
-       OFFに戻したら現在の場面のBGMを通常どおり再開する。音声OFFの間は
-       どちらに切り替えても無音のまま（再開条件に muted を含める） */
+       ONにした瞬間にBGM・タイトルボイス・ジングルを止めて要素のsrcも外し
+       （効果音はWeb Audioへ切り替える）、OFFに戻したら現在の場面のBGMを
+       通常どおり再開する（曲は頭から）。音声OFFの間はどちらに切り替えても
+       無音のまま（再開条件に muted を含める） */
     function setMusicPriority(on){
       BGM.musicPriority = !!on;
       storeSet(BGM_MUSIC_PRIORITY_KEY, BGM.musicPriority ? '1' : '0');
-      applyAudioSessionType();
+      applyAudioSessionType(); /* ON='ambient' を要素を触る前に先に反映する */
       refreshMusicPriorityBtn();
       if (BGM.musicPriority){
-        bgmCollapse(); /* 再生中のBGMをその場で止める（曲名と位置は保持し、解除時に続きから） */
         if (typeof voiceStop === 'function') voiceStop();
         if (typeof jingleStop === 'function') jingleStop();
         if (typeof JINGLE !== 'undefined' && JINGLE) JINGLE.pending = null; /* 保留中のジングルも鳴らさない */
+        /* BGM・ボイス・ジングル・旧SEのaudio要素をすべて手放す。ONの間は
+           これらの要素へsrcを設定したり再生したりしない */
+        for (var i = 0; i < BGM.voices.length; i++) BGM.voices[i].dead = true;
+        BGM.voices = []; BGM.primary = null; BGM.pendingTrack = null; BGM.startGen++;
+        for (var j = 0; j < BGM.pool.length; j++){ BGM.pool[j].volume = 0; BGM.pool[j]._busy = false; unloadAudioEl(BGM.pool[j]); }
+        if (typeof VOICE !== 'undefined' && VOICE && VOICE.el) unloadAudioEl(VOICE.el);
+        if (typeof JINGLE !== 'undefined' && JINGLE) for (var k in JINGLE.els) unloadAudioEl(JINGLE.els[k]);
+        if (typeof seUnloadHtmlPool === 'function') seUnloadHtmlPool();
+        /* このタップ（ユーザー操作）で効果音用 AudioContext を作って
+           resume し、効果音をデコードしておく */
+        BGM.unlocked = true;
+        if (typeof seWebResume === 'function') seWebResume();
+        bgmPreloadFx();
       } else {
+        bgmPreloadFx(); /* OFFに戻したらBGM・ジングルの先読みも通常どおり */
+        if (typeof VOICE !== 'undefined' && VOICE && !VOICE.played && typeof voiceEl === 'function'){
+          try { voiceEl(); } catch(e){} /* 未再生ならボイス要素の先読みをやり直す */
+        }
         if (BGM.muted || BGM.suspended || !BGM.unlocked || !BGM.track) return;
         if (BGM.voiceHold && BGM.track==='title') return; /* ボイスロゴ待ちの間は保留のまま */
         var p = BGM.primary;
@@ -8861,7 +8911,7 @@
           if (vp && vp.catch) vp.catch(function(){ if (typeof VOICE !== 'undefined' && VOICE) VOICE.playing = false; voiceApplyDuck(); });
         } else if (typeof VOICE !== 'undefined' && VOICE){ VOICE.playing = false; }
       }
-      /* 効果音は audio 要素方式なので、復帰時に再開する処理は不要（次のタップで鳴る） */
+      /* 効果音は復帰時に再開する処理は不要（音楽優先中は次のタップで AudioContext を resume して鳴る） */
       if (typeof JINGLE!=='undefined' && JINGLE.pending && BGM.musicPriority) JINGLE.pending = null; /* 音楽優先中は保留ジングルも鳴らさない */
       if (typeof JINGLE!=='undefined' && JINGLE.pending && !BGM.muted && BGM.unlocked){ var _pj = JINGLE.pending; JINGLE.pending = null; playJingle(_pj); }
       if (BGM.muted || BGM.musicPriority || !BGM.unlocked || !BGM.track) return;
@@ -8966,7 +9016,7 @@
         VOICE.el = a;
         /* 起動時にBlob化しておく（小さいファイル。取得できたら要素へ反映） */
         audioFetch(VOICE_SRC, 'high').then(function(u){
-          if (u && !VOICE.playing && a.paused && a.getAttribute('src') !== u){
+          if (u && !BGM.musicPriority && !VOICE.playing && a.paused && a.getAttribute('src') !== u){ /* 音楽優先中は要素へsrcを入れない */
             a.src = u; a._audSrc = VOICE_SRC;
           }
         });
@@ -9038,13 +9088,16 @@
     /* 注意：再生経路はOP画面のタップと、OPを挟まなかった復帰後に
        アンロック済みでタイトルへ入ったとき（showScreen('title')）だけ。
        要素は起動時に作って先読みしておく：タップの瞬間に src を設定して
-       play() すると、読み込み待ちで再生が遅れたり失敗したりするため。 */
-    try { voiceEl(); } catch(e){}
+       play() すると、読み込み待ちで再生が遅れたり失敗したりするため。
+       ただし「他のアプリの音楽を優先」ONで起動した場合は要素自体を作らない
+       （src設定・読み込みだけでも他アプリの音楽を止める場合があるため） */
+    if (!BGM.musicPriority){ try { voiceEl(); } catch(e){} }
 
     /* ================= SE（選択／決定／キャンセル等の控えめな短音） =================
        短く柔らかい音（音量はBGMより十分小さい）を、録音済みファイルから
-       audio 要素で再生する。ミュート時はBGMと一緒に鳴らない。連打や二重発火は
-       間引きで防ぐ。
+       再生する。通常時は audio 要素、「他のアプリの音楽を優先」ON時は
+       Web Audio（下記）で鳴らす。ミュート時はBGMと一緒に鳴らない。
+       連打や二重発火は間引きで防ぐ。
        ・seSelect ：選択（カード・技・交代先・マス等の1回目タップ＝選択状態への移行）
                      D5の単音を短く柔らかく（ピーク約-17.5dBFS）
        ・seConfirm：決定（選択中の技・交代先の2回目タップ、決定系ボタン）
@@ -9086,12 +9139,18 @@
        据え置き）。最大ピークは攻撃音の約-12.5dBFSでクリッピングなし。
        ピークはBGM（統合約-19.3 LUFS相当、ピーク約-9.5〜-12.5dBFS）と同水準以下。全SEは間引きタイマーを共有するため、同じタップで二重に鳴る
        ことはない（個別の割り当て箇所で鳴らした音が、後段の共通ハンドラを抑える）。
-       Web Audio（AudioContext）は使わない：iOS では AudioContext を作って鳴らすと
-       端末のオーディオセッションが「再生」カテゴリに切り替わり、マナーモード
-       （消音スイッチ）でも音が鳴ってしまううえ、他アプリで再生中の音楽を
-       止めてしまう。audio 要素の再生は ambient 的に振る舞い、マナーモードでは
-       消音され、他アプリの音楽を止めずに混ざって流れるため、BGM・ボイスと
-       同じく全ての音声を audio 要素に統一している。 */
+       ■ 「他のアプリの音楽を優先」ON時の効果音は Web Audio で鳴らす：
+       iOS Safari では audio 要素の再生が端末のオーディオセッションを
+       「再生」カテゴリに切り替え、他アプリ（Apple Music／Spotify等）の
+       音楽を止めてしまうことがある。一方 Web Audio の音は着信音／
+       ambient 的に扱われ、他アプリの音楽と混ざって流れる（代わりに
+       消音スイッチ中は効果音も消える）。そこで ON時は効果音ファイルを
+       fetch して decodeAudioData でバッファ化し、BufferSource で鳴らす。
+       AudioContext はユーザー操作（タップ／キー）のタイミングで作って
+       resume する（bgmUnlock／設定トグル）。ON時に Web Audio が使えない・
+       デコードに失敗した場合は、audio要素へは落とさず無音にする
+       （他アプリの音楽を止めないことを優先する）。OFF時は従来どおり
+       audio 要素で鳴らす。 */
     var SE_SRC = {
       select: 'assets/bgm/se-select-v20261210b.wav',
       confirm: 'assets/bgm/se-confirm-v20261210b.wav',
@@ -9104,7 +9163,104 @@
       statup: 'assets/bgm/se-statup-v20261210c.wav',
       statdown: 'assets/bgm/se-statdown-v20261210c.wav'
     };
-    var SE = { last:0, pool:{}, idx:{} };
+    var SE = { last:0, pool:{}, idx:{}, preloaded:false };
+    /* 音楽優先ON時専用の Web Audio 経路（上記コメント参照） */
+    var SE_WEB = { ctx:null, buffers:{}, loading:{}, sources:[] };
+    function seWebContext(){
+      if (SE_WEB.ctx) return SE_WEB.ctx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      applyAudioSessionType(); /* ambient を先に反映してから作る */
+      try { SE_WEB.ctx = new AC(); } catch(e){ return null; }
+      return SE_WEB.ctx;
+    }
+    /* ユーザー操作のタイミングで呼ぶ：作って resume し、効果音を
+       デコードしておく（最初の効果音で遅れないように） */
+    function seWebResume(){
+      if (!BGM.musicPriority) return;
+      var ctx = seWebContext();
+      if (!ctx) return;
+      if (ctx.state !== 'running'){
+        try { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function(){}); } catch(e){}
+      }
+      seWebPreload();
+    }
+    function seWebLoad(key){
+      if (SE_WEB.buffers[key]) return Promise.resolve(SE_WEB.buffers[key]);
+      if (SE_WEB.loading[key]) return SE_WEB.loading[key];
+      var ctx = seWebContext();
+      if (!ctx) return Promise.resolve(null);
+      var src = SE_SRC[key];
+      SE_WEB.loading[key] = audioFetch(src, 'high').then(function(u){
+        return fetch(u || assetUrl(src));
+      }).then(function(r){
+        if (!r.ok) throw new Error('se fetch ' + r.status);
+        return r.arrayBuffer();
+      }).then(function(ab){
+        return new Promise(function(resolve, reject){
+          var done = false;
+          function ok(buf){ if (!done){ done = true; resolve(buf); } }
+          function ng(err){ if (!done){ done = true; reject(err); } }
+          try {
+            var pr = ctx.decodeAudioData(ab, ok, ng); /* 旧Safariはコールバック形式 */
+            if (pr && pr.then) pr.then(ok, ng);
+          } catch(e){ ng(e); }
+        });
+      }).then(function(buf){
+        SE_WEB.buffers[key] = buf;
+        SE_WEB.loading[key] = null;
+        return buf;
+      }).catch(function(){
+        SE_WEB.loading[key] = null;
+        return null; /* 失敗時は無音（audio要素へは落とさない） */
+      });
+      return SE_WEB.loading[key];
+    }
+    function seWebPreload(){
+      if (!BGM.musicPriority || !SE_WEB.ctx) return;
+      for (var k in SE_SRC) seWebLoad(k);
+    }
+    function seWebStart(key, buf){
+      var ctx = SE_WEB.ctx;
+      if (!ctx || !buf) return;
+      try {
+        var node = ctx.createBufferSource();
+        node.buffer = buf;
+        var gain = ctx.createGain();
+        gain.gain.value = 1; /* ファイル側で音量調整済み（audio要素時と同じ） */
+        node.connect(gain); gain.connect(ctx.destination);
+        SE_WEB.sources.push(node);
+        node.onended = function(){
+          var i = SE_WEB.sources.indexOf(node);
+          if (i >= 0) SE_WEB.sources.splice(i, 1);
+          try { node.disconnect(); gain.disconnect(); } catch(e){}
+        };
+        node.start(0);
+      } catch(e){}
+    }
+    function seWebPlay(key){
+      var ctx = seWebContext();
+      if (!ctx) return;
+      if (ctx.state !== 'running'){
+        try { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function(){}); } catch(e){}
+      }
+      var buf = SE_WEB.buffers[key];
+      if (buf){ seWebStart(key, buf); return; }
+      /* 未デコードなら読み込んでから鳴らす（遅れすぎたら鳴らさない） */
+      var t0 = Date.now();
+      seWebLoad(key).then(function(b){
+        if (!b || Date.now() - t0 > 800) return;
+        if (!BGM.musicPriority || BGM.muted || BGM.suspended || document.hidden) return;
+        seWebStart(key, b);
+      });
+    }
+    /* 音楽優先ONにした瞬間に、旧audio要素プールを手放す */
+    function seUnloadHtmlPool(){
+      for (var k in SE.pool){
+        var pool = SE.pool[k];
+        for (var i = 0; i < pool.length; i++) unloadAudioEl(pool[i]);
+      }
+    }
     function sePool(key){
       var pool = SE.pool[key];
       if (!pool){
@@ -9117,17 +9273,28 @@
     }
     /* Blob化済みならプール要素へ反映する（再生中の要素は触らない） */
     function seApplySrc(key){
+      if (BGM.musicPriority) return; /* 音楽優先中は要素へsrcを入れない */
       var u = audioBlobUrl(SE_SRC[key]);
       if (!u || !SE.pool[key]) return;
       SE.pool[key].forEach(function(a){
         if (a.paused && a.getAttribute('src') !== u){ a.src = u; a._audSrc = SE_SRC[key]; }
       });
     }
-    /* 先読みは順次キュー経由（bgmPreloadFx から呼ばれる） */
+    /* 先読みは順次キュー経由（bgmPreloadFx から呼ばれる）。
+       音楽優先中はファイル取得だけ行い、要素へsrcは入れない
+       （AudioContext があればデコードまで進める） */
     function sePreload(){
+      if (SE.preloaded){
+        if (BGM.musicPriority) seWebPreload();
+        return;
+      }
+      SE.preloaded = true;
       var items = [];
       for (var k in SE_SRC) (function(key){
-        items.push({ src:SE_SRC[key], done:function(){ seApplySrc(key); } });
+        items.push({ src:SE_SRC[key], done:function(){
+          if (BGM.musicPriority){ if (SE_WEB.ctx) seWebLoad(key); }
+          else seApplySrc(key);
+        } });
       })(k);
       audioQueue(items);
     }
@@ -9136,6 +9303,7 @@
       var now = Date.now();
       if (now - SE.last < 90) return; /* 連打・二重発火の間引き（全SEで共有） */
       SE.last = now;
+      if (BGM.musicPriority){ seWebPlay(key); return; } /* 他アプリの音楽を止めないためWeb Audioで鳴らす */
       try {
         var pool = sePool(key);
         var el = pool[SE.idx[key] % pool.length]; SE.idx[key]++;
@@ -9149,6 +9317,14 @@
     /* バックグラウンド化・終了時に、再生中の短音も止める（bgmSuspend 等から呼ばれる） */
     function seSuspendAll(){
       for (var k in SE.pool){ var pool = SE.pool[k]; for (var i = 0; i < pool.length; i++){ try { pool[i].pause(); } catch(e){} } }
+      /* Web Audio側も止める。コンテキスト自体も止めてセッションを手放し、
+         次のタップ（bgmUnlock）で resume する */
+      var nodes = SE_WEB.sources.slice();
+      SE_WEB.sources = [];
+      nodes.forEach(function(n){ try { n.onended = null; n.stop(); } catch(e){} try { n.disconnect(); } catch(e){} });
+      if (SE_WEB.ctx && SE_WEB.ctx.state === 'running'){
+        try { var pr = SE_WEB.ctx.suspend(); if (pr && pr.catch) pr.catch(function(){}); } catch(e){}
+      }
     }
     function seSelect(){ sePlayFile('select'); }
     function seConfirm(){ sePlayFile('confirm'); }
@@ -9198,8 +9374,8 @@
     });
 
     /* ================= ジングル（ステージ踏破／全クリア／ゲームオーバー） =================
-       短いワンショット曲を audio 要素で再生する（BGM・SE・ボイスと同じ方針で
-       AudioContext は使わない）。旋律はすべてオリジナルで、中低音域中心
+       短いワンショット曲を audio 要素で再生する（「他のアプリの音楽を
+       優先」ON時は鳴らさず、要素へsrcも入れない）。旋律はすべてオリジナルで、中低音域中心
        （最高音 D5）、音圧は既存BGMと揃えてうるさくならない水準。
        ・stageclear：明るいファンファーレ約5.7秒（Dメジャー、BPM130。
          ホルン風リード＋ピアノ＋弦パッド＋低音のティンパニ。
@@ -9242,6 +9418,7 @@
       return JINGLE.els[name];
     }
     function jingleApplySrc(name){
+      if (BGM.musicPriority) return; /* 音楽優先中は要素へsrcを入れない */
       var u = audioBlobUrl(JINGLE_SRC[name]);
       var a = JINGLE.els[name];
       if (u && a && a.paused && a.getAttribute('src') !== u){ a.src = u; a._audSrc = JINGLE_SRC[name]; }
@@ -9266,7 +9443,10 @@
        そのまま使うので、都度取得側と二重取得にはならない。2回目以降はブラウザキャッシュで
        高速に完了するが、挿絵がちらつかないよう最低表示時間を設ける。
        音声OFFでも取得だけは行い、再生はしない（再生可否は従来どおり
-       BGM.muted が決める）。一部が失敗・停滞しても進行は止めず、失敗分は従来の都度取得に
+       BGM.muted が決める）。ただし「他のアプリの音楽を優先」ONで起動した
+       場合は、BGM・ボイス・ジングルのファイル取得自体を省く（効果音だけ
+       取得し、要素へsrcは入れない。OFFに戻したら都度取得で鳴らす）。
+       一部が失敗・停滞しても進行は止めず、失敗分は従来の都度取得に
        フォールバックする。回線が完全に止まっている場合に読み込み画面へ閉じ込めないよう、
        全体にも上限時間を設け、過ぎたら未完了分を都度取得に回して先へ進む。 */
     var PRELOAD_ALL = { started:false, done:false, total:0, finished:0, failed:0 };
@@ -9480,16 +9660,17 @@
       /* 優先順：タイトル周り→SE→サムネイル→ジングル→他BGM→原寸→フ=カミ差分 */
       addImg('assets/title-logo.jpg');
       (window.__loadingArts || []).forEach(function(a){ addImg(a.src); }); /* 挿絵6枚とも先読みし、「塔を登る」後の出発ロードでも即表示する */
-      addAud(VOICE_SRC);
-      addAud(BGM_SRC.title);
+      if (!BGM.musicPriority){ addAud(VOICE_SRC); addAud(BGM_SRC.title); } /* 音楽優先中はBGM・ボイスに触らない */
       addImg('assets/professor.webp');
       addImg('assets/battle-bg.webp');
       addImg('assets/battle-bg-s2.webp'); /* ステージ別バトル背景（2・3）も先読みに含める */
       addImg('assets/battle-bg-s3.webp');
       Object.keys(SE_SRC).forEach(function(k){ addAud(SE_SRC[k], k, 'se'); });
       Object.keys(MONSTER_IMAGES).forEach(function(id){ addImg(imgThumbSrc(MONSTER_IMAGES[id])); });
-      Object.keys(JINGLE_SRC).forEach(function(k){ addAud(JINGLE_SRC[k], k, 'jingle'); });
-      ['map','battle','event','elite','boss'].forEach(function(n){ addAud(BGM_SRC[n]); });
+      if (!BGM.musicPriority){
+        Object.keys(JINGLE_SRC).forEach(function(k){ addAud(JINGLE_SRC[k], k, 'jingle'); });
+        ['map','battle','event','elite','boss'].forEach(function(n){ addAud(BGM_SRC[n]); });
+      }
       SYNOPSIS_ART.forEach(function(src){ addImg(src); }); /* 「塔を登る」直後のあらすじを即再生できるよう先読みする */
       ENDING_ART.forEach(function(src){ addImg(src); }); /* エンディングテスト／完全クリアで即再生できるよう先読みする */
       Object.keys(MONSTER_IMAGES).forEach(function(id){ addImg(MONSTER_IMAGES[id]); });

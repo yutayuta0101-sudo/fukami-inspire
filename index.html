@@ -760,6 +760,43 @@
       .sw-state{ flex:0 0 auto; font-size:.66rem; font-weight:800; border:1px solid var(--line-strong); border-radius:999px; padding:1px 7px; color:var(--ink-dim); white-space:nowrap; line-height:1.5; }
       .sw-state.fainted{ color:var(--red); border-color:var(--red); }
       .sw-state.active{ color:var(--teal); border-color:var(--teal); }
+      /* 交代画面の横3体並び：手持ち全員の状態（戦闘中／交代候補／ひんし）が一目で分かる小カード列。
+         戦闘中は金枠＋金ラベル、交代候補は明るいティール枠、選択中は詳しいカードと同じ赤枠＋地色、
+         ひんしはグレーで薄くする。枠は常に2pxで、選択の切り替えで外形がずれないようにする。
+         カード全体が交代のタップ対象なので、イラスト拡大・状態異常ポップアップはここでは無効化する */
+      .switch-row{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:16px; }
+      .switch-mini{ position:relative; display:flex; flex-direction:column; align-items:stretch; gap:3px; min-width:0;
+        padding:13px 6px 7px; font:inherit; color:var(--ink); text-align:center; cursor:pointer;
+        border:2px solid var(--teal); border-radius:8px;
+        background:linear-gradient(180deg,#24314d,var(--panel) 62%); box-shadow:var(--shadow); }
+      .switch-mini.is-active{ border-color:var(--gold-bright); cursor:default;
+        box-shadow:0 0 0 1px var(--gold-bright) inset, 0 0 14px rgba(242,194,48,.28); }
+      .switch-mini.selected-switch{ border-color:var(--brick); background:var(--gold-soft);
+        box-shadow:0 0 0 1px var(--brick) inset; }
+      .switch-mini.is-fainted{ border-color:var(--line-strong); opacity:.55; cursor:not-allowed; }
+      .sw-mini-lab{ position:absolute; top:-10px; left:50%; transform:translateX(-50%); z-index:1;
+        padding:1px 10px; border-radius:999px; font-size:.66rem; font-weight:900; line-height:1.55;
+        white-space:nowrap; background:var(--teal); color:#08262b; box-shadow:0 2px 6px rgba(0,0,0,.45); }
+      .switch-mini.is-active .sw-mini-lab{ background:linear-gradient(180deg,#f5c93e,#dfa314); color:#241a05; }
+      .switch-mini.selected-switch .sw-mini-lab{ background:var(--brick); color:#331708; }
+      .switch-mini.is-fainted .sw-mini-lab{ background:#3a4157; color:#d8d2bd; }
+      .sw-mini-face{ display:block; width:min(62px,100%); aspect-ratio:1/1; margin:0 auto; }
+      .sw-mini-face .monster-art{ width:100%; height:100%; pointer-events:none; cursor:pointer; }
+      .switch-mini.is-fainted .sw-mini-face{ filter:grayscale(1); }
+      .sw-mini-name{ display:block; font-weight:900; font-size:.86rem; line-height:1.35;
+        white-space:nowrap; word-break:keep-all; overflow:hidden; }
+      .sw-mini-name.nm-long{ font-size:clamp(9.5px,3vw,.78rem); letter-spacing:-.02em; }
+      .sw-mini-name.nm-xlong{ font-size:clamp(8.5px,2.65vw,.7rem); letter-spacing:-.02em; }
+      .sw-mini-hp{ display:flex; align-items:center; gap:4px; min-width:0; }
+      .sw-mini-hp .sw-hpbar{ min-width:14px; height:7px; }
+      .sw-mini-hpnum{ font-size:.64rem; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+      .sw-mini-status{ display:flex; justify-content:center; align-items:center; gap:3px; flex-wrap:wrap; min-height:19px; }
+      .sw-mini-status .status-badge{ font-size:.58rem; padding:0 5px; pointer-events:none; }
+      /* 詳しいカード下部の「交代する」ボタン列。カード本体・横並びと同じ2タップ確定で、
+         選択中はボタン文言が「もう一度タップで交代」に変わる */
+      .sw-foot{ display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:8px; }
+      .sw-go-note{ font-size:.7rem; font-weight:700; color:var(--ink-dim); white-space:nowrap; }
+      .sw-go-btn{ min-height:40px; padding:7px 18px; font-size:.95rem; white-space:nowrap; }
       .stg{ font-size:.6rem; font-weight:800; margin-left:2px; white-space:nowrap; }
       .stg.up{ color:#57c7bd; }
       .stg.dn{ color:var(--brick); }
@@ -3331,6 +3368,7 @@
               </div>
             </div>
             <div id="switch-area" class="hidden">
+              <div class="switch-row" id="switch-row" role="group" aria-label="手持ち3体"></div>
               <div class="switch-list" id="switch-list"></div>
               <div class="sub-actions"><button class="btn btn-ghost" id="btn-switch-cancel">もどる</button></div>
             </div>
@@ -6628,6 +6666,10 @@
        末尾へ連番を付けて、直前の id と重ならないようにすること。
        tag は任意：付けると日付の横にバッジとして表示される（例：'大型アプデ'）。 */
     var UPDATE_HISTORY = [
+      { id: '2026-12-27', date: '2026年12月27日', items: [
+        'イベント「鍛錬する兄弟子」で鍛え直しても、特性が変わらなくなりました',
+        '交代画面に、手持ち3体を横に並べた表示を追加しました'
+      ] },
       { id: '2026-12-21', date: '2026年12月21日', items: [
         '部屋コードで友達とリアルタイム対戦できる「たいせん」を追加しました'
       ] },
@@ -9137,7 +9179,8 @@
       /* 個別ハンドラ側で割り当て済みの選択UI（使えない技・交代先のタップも無音のまま） */
       if (b.classList.contains('poke-card') || b.classList.contains('item-opt') ||
           b.classList.contains('ev-move-btn') || b.classList.contains('move-btn') ||
-          b.classList.contains('switch-item')) return;
+          b.classList.contains('switch-item') || b.classList.contains('switch-mini') ||
+          b.classList.contains('sw-go-btn')) return;
       if (b.classList.contains('dex-cell') || b.classList.contains('ht-dot') ||
           b.classList.contains('mode-btn') || b.id === 'btn-ht-next'){ seSelect(); return; }
       var id = b.id || '';
@@ -11787,22 +11830,13 @@
       for (var i=0;i<grid.children.length;i++) grid.children[i].disabled = v;
       $('btn-switch').disabled = v;
     }
-    /* 交代先カード：交換画面の統一カード（monCardHTML）と同等の情報量にする。
-       構成は同じ部品（uc-top／uc-main／uc-stats／技チップ）でそろえ、バトル中ならではの
-       現在HP・HPバー・状態異常・戦闘中／ひんし・能力ランク変化・残りPPを加える。
+    /* 交代先の詳しいカード：横3体並びの下に置くため、横並び＋詳しいカード2枚＋もどるが
+       1画面に収まるよう、構成はイラスト・名前・タイプ・現在HP・状態異常・特性・持ち物・
+       技4つ（残りPP付き）に絞る（能力値の縦列と弱点・耐性は出さない。控えの能力ランクは
+       交代でリセット済みのため表示も不要）。
        技・特性・持ち物は名前タップで説明ポップアップ（共通の委譲ハンドラが処理）。
-       ひんし・戦闘中は is-off で淡くし、カードタップの交代だけを無効化する（情報のタップは生かす）。 */
+       ひんしは is-off で淡くし、カードタップの交代だけを無効化する（情報のタップは生かす）。 */
     function switchCardHTML(b, state){
-      var s = b.stats || {};
-      var stageMark = function(key){
-        var st = (b.stages && b.stages[key]) || 0;
-        if (!st) return '';
-        return '<span class="stg '+(st>0?'up':'dn')+'">'+(st>0?'↑':'↓')+Math.abs(st)+'</span>';
-      };
-      var stCells = [['HP', b.maxHp, null],['攻', s.atk, 'こうげき'],['防', s.def, 'ぼうぎょ'],['特攻', s.spa, 'とくこう'],['特防', s.spd, 'とくぼう'],['速', s.spe, 'すばやさ']];
-      var statsHtml = stCells.map(function(c){
-        return '<span class="uc-st"><span class="k">'+c[0]+'</span><span class="v mono">'+c[1]+(c[2] ? stageMark(c[2]) : '')+'</span></span>';
-      }).join('');
       var slots = (b.moveSet && b.moveSet.length) ? b.moveSet
         : (b.moves || []).map(function(mn){ var mp = (MOVES[mn] || {}).pp || 0; return {name:mn, pp:mp, maxPp:mp}; });
       var chips = sortedMoveSlots(slots).map(function(slot){
@@ -11818,33 +11852,76 @@
         + '<span class="sw-hp"><span class="sw-hpnum">HP '+b.hp+' / '+b.maxHp+'</span><span class="sw-hpbar"><div style="width:'+pct+'%;background:'+hpColor(b)+'"></div></span>'+statusBadge(b)+stateChip+'</span>'
         + '<span class="cq-team-ability">特性：'+abilityLinkHTML(originalAbility(b))+'</span>'
         + '<span class="cq-team-ability cq-item-line'+(b.itemUsed?' has-used':'')+'">持ち物：'+itemLinkHTML(b.item||'')+(b.itemUsed?'<span class="pc-used">使用済み</span>':'')+'</span>'
-        + weakResistHTML(b)
-        + '</span>'
-        + '<span class="uc-stats">'+statsHtml+'</span></div>'
+        + '</span></div>'
         + '<div class="moves-chips slim uc-moves">'+chips+'</div>';
     }
     /* 交代リストの描画。技と同じ2タップ確定方式：1回目のタップでは交代せず
        「選択中」（selected-switch のハイライト＋「選択中」チップ）にするだけ。
        同じモンスターをもう1回タップして初めて交代する。別のモンスターを
        タップすれば選択がそちらへ移る。カード内の技・特性・持ち物の名前タップは
-       共通の委譲ハンドラが伝播を止めて説明ポップアップを開くので、選択には影響しない */
+       共通の委譲ハンドラが伝播を止めて説明ポップアップを開くので、選択には影響しない。
+       画面構成は、上に手持ち3体の横並び小カード（戦闘中／交代候補／ひんしが一目で分かる）、
+       下に戦闘中以外の詳しいカード（「交代する」ボタン付き）。横並び・詳しいカード・
+       「交代する」ボタンのどれをタップしても同じ2タップ確定で交代できる。
+       たいせん（PVP）も openSwitch／playerSwitch を共用するので同じ画面になる */
+    function tapSwitchTarget(i, off){
+      if (off) return;
+      if (G.selectedSwitch===i){ G.selectedSwitch = null; playerSwitch(i); }
+      else { G.selectedSwitch = i; seSelect(); renderSwitchList(); }
+    }
+    function switchMiniHTML(b, state){
+      var pct = Math.max(0, Math.round(b.hp / b.maxHp * 100));
+      var lab = state==='active' ? '戦闘中' : (state==='fainted' ? 'ひんし' : (state==='selected' ? '選択中' : '交代候補'));
+      var nmCls = b.name.length>=9 ? ' nm-xlong' : (b.name.length>=7 ? ' nm-long' : '');
+      return '<span class="sw-mini-lab">'+lab+'</span>'
+        + '<span class="sw-mini-face">'+monsterArt(b.sp||b)+'</span>'
+        + '<span class="sw-mini-name'+nmCls+'">'+b.name+'</span>'
+        + '<span class="sw-mini-hp"><span class="sw-hpbar"><div style="width:'+pct+'%;background:'+hpColor(b)+'"></div></span>'
+        + '<span class="sw-mini-hpnum mono">'+b.hp+' / '+b.maxHp+'</span></span>'
+        + '<span class="sw-mini-status">'+statusBadge(b)+'</span>';
+    }
     function renderSwitchList(){
+      var row = $('switch-row');
       var list = $('switch-list');
+      row.innerHTML = '';
       list.innerHTML = '';
       G.team.forEach(function(b, i){
-        var btn = document.createElement('button');
         var isActive = i===G.pActive;
-        var off = b.hp<=0 || isActive;
+        var fainted = b.hp<=0;
+        var off = fainted || isActive;
         var sel = !off && G.selectedSwitch===i;
-        btn.className = 'panel switch-item' + (off ? ' is-off' : '') + (sel ? ' selected-switch' : '');
-        if (off) btn.setAttribute('aria-disabled', 'true');
-        btn.innerHTML = switchCardHTML(b, isActive ? 'active' : (b.hp<=0 ? 'fainted' : (sel ? 'selected' : '')));
-        btn.addEventListener('click', function(){
-          if (off) return;
-          if (G.selectedSwitch===i){ G.selectedSwitch = null; playerSwitch(i); }
-          else { G.selectedSwitch = i; seSelect(); renderSwitchList(); }
+        var state = fainted ? 'fainted' : (isActive ? 'active' : (sel ? 'selected' : ''));
+        /* 横3体並びの小カード（手持ち全員） */
+        var mini = document.createElement('button');
+        mini.type = 'button';
+        mini.className = 'switch-mini' + (state==='active' ? ' is-active' : '') + (fainted ? ' is-fainted' : '') + (sel ? ' selected-switch' : '');
+        if (off) mini.setAttribute('aria-disabled', 'true');
+        if (!off) mini.setAttribute('aria-pressed', sel ? 'true' : 'false');
+        mini.setAttribute('aria-label', b.name + '（' + (state==='active' ? '戦闘中' : (fainted ? 'ひんし' : (sel ? '選択中。もう一度タップで交代' : '交代候補'))) + '）HP ' + b.hp + ' / ' + b.maxHp);
+        mini.innerHTML = switchMiniHTML(b, state);
+        mini.addEventListener('click', function(){ tapSwitchTarget(i, off); });
+        row.appendChild(mini);
+        /* 詳しいカードは戦闘中以外（交代候補とひんし）。戦闘中の子は横並びの金枠で示す */
+        if (isActive) return;
+        var card = document.createElement('div');
+        card.className = 'panel switch-item' + (off ? ' is-off' : '') + (sel ? ' selected-switch' : '');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', off ? '-1' : '0');
+        if (off) card.setAttribute('aria-disabled', 'true');
+        card.setAttribute('aria-label', b.name + (fainted ? '（ひんしのため交代できません）' : (sel ? '（選択中。もう一度タップで交代）' : '（交代候補）')));
+        card.innerHTML = switchCardHTML(b, state)
+          + '<div class="sw-foot">'
+          + (fainted ? '<span class="sw-go-note">ひんしのため交代できません</span>' : '')
+          + '<button type="button" class="btn btn-gold sw-go-btn"' + (off ? ' disabled' : '') + '>'
+          + (sel ? 'もう一度タップで交代' : '交代する') + '</button></div>';
+        card.addEventListener('click', function(){ tapSwitchTarget(i, off); });
+        card.addEventListener('keydown', function(e){
+          if (e.target !== card) return; /* カード内の技・特性等のリンク操作はそちらに任せる */
+          if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tapSwitchTarget(i, off); }
         });
-        list.appendChild(btn);
+        var goBtn = card.querySelector('.sw-go-btn');
+        if (goBtn) goBtn.addEventListener('click', function(e){ e.stopPropagation(); tapSwitchTarget(i, off); });
+        list.appendChild(card);
       });
     }
     function openSwitch(forced){
@@ -11854,8 +11931,13 @@
       $('move-area').classList.add('hidden');
       $('switch-area').classList.remove('hidden');
       $('btn-switch-cancel').style.display = forced ? 'none' : '';
-      $('cmd-title-main').textContent = forced ? '次の モンスターを 選んでください' : '交代する モンスターを 選んでください';
+      $('cmd-title-main').textContent = 'だれと交代する？';
       var _cmdNoteSw = $('cmd-note'); if (_cmdNoteSw){ _cmdNoteSw.textContent = '（ダブルタップで交代決定）'; _cmdNoteSw.classList.remove('hidden'); }
+      /* 横並び＋詳しいカードが1画面に収まるよう、交代画面の先頭（タイトル）が見える位置へ寄せる */
+      try {
+        var _reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        $('command-area').scrollIntoView({ behavior: _reduced ? 'auto' : 'smooth', block: 'start' });
+      } catch(e){}
       saveSession(); /* 交代選択を開いた状態も安定状態として保存する（強制交代の途中再開に対応） */
     }
     function closeSwitch(){

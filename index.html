@@ -1839,7 +1839,6 @@
       .music-priority-toggle.is-on{ border-color:var(--teal); }
       .music-priority-toggle.is-on .mp-icon{ color:var(--teal); }
       .music-priority-toggle.is-on .mp-state{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal); }
-      .music-priority-note{ margin:0; font-size:.72rem; line-height:1.45; color:var(--ink-dim); text-align:center; }
       #screen-title .cq-progress{ margin:6px 0 0; font-size:clamp(.72rem,3.4vw,.8rem); line-height:1.5; }
       .title-menu{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
       .title-menu .howto-open{ margin-top:0; min-height:42px; padding:8px 12px; gap:9px; }
@@ -1911,7 +1910,6 @@
         #screen-title #btn-start{ min-height:42px; padding:8px; font-size:1.05rem; }
         .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:36px; padding:6px 10px; }
         .music-priority-toggle{ min-height:32px; padding:4px 12px; font-size:.84rem; }
-        .music-priority-note{ font-size:.64rem; line-height:1.35; } /* 低い画面でも説明は隠さず小さく出す */
         #screen-title .cq-progress{ display:none; }
         #screen-title .title-menu{ grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px; }
         #screen-title .title-menu .howto-open{ min-height:36px; padding:5px 6px; gap:5px; justify-content:center; }
@@ -2780,7 +2778,6 @@
           <button class="btn js-audio-toggle" id="btn-audio-title" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button>
           </div>
           <button class="btn music-priority-toggle js-music-priority-toggle" id="btn-music-priority" type="button" aria-pressed="false" aria-label="他のアプリの音楽を優先する設定をオンにする。ONにするとBGMを止めて効果音だけになり、他のアプリの音楽を止めません"><span class="mp-label"><svg class="mp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="nw">他のアプリの音楽を優先</span></span><span class="mp-state">OFF</span></button>
-          <p class="music-priority-note">ONにするとBGMを止めて効果音だけになります。他のアプリの音楽を止めません（消音スイッチ中は効果音も消えます）</p>
         </div>
         <p class="cq-progress" id="cq-title-progress"><span class="nw">負けたらステージ1から</span>。<span class="nw">36Fのボス</span>を倒せば<span class="nw">完全クリア</span></p>
         <div class="title-menu">

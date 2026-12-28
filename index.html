@@ -2541,7 +2541,7 @@
       #screen-op.is-playing .op-glow{ opacity:.95; transition:opacity .6s ease; }
       .op-particles{ position:absolute; inset:0; pointer-events:none; }
       .op-start{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-        width:100%; height:100%; margin:0; padding:24px 0 calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 54px);
+        width:100%; height:100%; margin:0; padding:24px 0 calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 122px); /* 下部は「タップして はじめる」＋音量注意の2段分を空ける */
         border:0; background:transparent; color:var(--ink); font:inherit; cursor:pointer;
         -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
       .op-start:focus{ outline:none; }
@@ -2573,27 +2573,61 @@
       #screen-op.is-playing .op-title-ja{ color:#fff9e3; text-shadow:0 2px 14px rgba(0,0,0,.85), 0 0 26px rgba(242,194,48,.55); }
       @keyframes opFadeIn{ 0%{ opacity:0; transform:translateY(6px); } 100%{ opacity:1; transform:translateY(0); } }
       .op-hint{ position:absolute; left:0; right:0;
-        bottom:max(26px, calc(env(safe-area-inset-bottom, 0px) + 20px), calc(var(--bottom-padding, 0px) + 20px));
+        bottom:max(78px, calc(env(safe-area-inset-bottom, 0px) + 76px), calc(var(--bottom-padding, 0px) + 76px));
         margin:0; padding-left:.34em; text-align:center; color:#f7e7ba;
-        font-size:.98rem; font-weight:800; letter-spacing:.34em;
+        font-size:.98rem; font-weight:800; letter-spacing:.34em; white-space:nowrap;
         text-shadow:0 2px 12px rgba(0,0,0,.9); opacity:0; pointer-events:none; }
       #screen-op.is-in .op-hint{ animation:opFadeIn .9s ease 1.05s both, introPulse 2.3s ease-in-out 2s infinite; }
       #screen-op.is-playing .op-hint, #screen-op.is-leaving .op-hint{ opacity:0 !important; animation:none; transition:opacity .3s ease; }
-      .op-audio{ position:absolute; z-index:2;
-        top:max(14px, calc(env(safe-area-inset-top, 0px) + 10px));
-        right:max(14px, calc(env(safe-area-inset-right, 0px) + 10px));
+      /* 音量注意：「タップして はじめる」の真下に「このゲームは音が出ます」と
+         音声ON/OFFボタンを並べ、始める前に消せる場所へ誘導する。注意文の側は
+         タップを素通しして開始ボタンへ届け、ボタンだけがタップを受け取る
+         （ボタンのタップではOPは進まない。wireOp / initBgmBtn 側でも除外済み）。
+         ボイス再生中（is-playing）も残し、鳴り始めてからでも消せるようにする */
+      .op-audio-note{ position:absolute; z-index:2; left:0; right:0;
+        bottom:max(14px, calc(env(safe-area-inset-bottom, 0px) + 12px), calc(var(--bottom-padding, 0px) + 12px));
+        display:flex; justify-content:center; padding:0 12px;
+        pointer-events:none; opacity:0; }
+      /* 注意は「タップして はじめる」（1.05s〜）より先に出し、誘導前に読めるようにする */
+      #screen-op.is-in .op-audio-note{ animation:opFadeIn .8s ease .7s both; }
+      .op-audio-pill{ display:flex; align-items:center; gap:10px; max-width:100%;
+        padding:5px 6px 5px 16px; border-radius:999px;
+        border:1px solid rgba(247,215,116,.30); background:rgba(10,14,24,.58);
+        box-shadow:0 6px 20px rgba(0,0,0,.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+      .op-sound-note{ color:#ecdfba; font-size:.82rem; font-weight:700; letter-spacing:.06em;
+        line-height:1.4; white-space:nowrap; text-shadow:0 1px 8px rgba(0,0,0,.9); }
+      .op-audio{ flex:0 0 auto; pointer-events:auto;
         min-height:44px; padding:0 14px; border-radius:999px;
-        border:1.5px solid rgba(247,215,116,.45); background:rgba(10,14,24,.66);
+        border:1.5px solid rgba(247,215,116,.65); background:rgba(36,28,10,.78);
         color:var(--ink); font-size:.88rem; font-weight:800; letter-spacing:.04em;
-        box-shadow:0 4px 16px rgba(0,0,0,.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-        cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+        box-shadow:0 4px 16px rgba(0,0,0,.45);
+        cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+        animation:opAudioPulse 2.6s ease-in-out 1.6s infinite; }
+      /* 視線誘導は控えめな金の輪だけ。ミュート済み（OFF）のときは鳴らさない */
+      @keyframes opAudioPulse{
+        0%,100%{ box-shadow:0 4px 16px rgba(0,0,0,.45), 0 0 0 0 rgba(242,194,48,.0); }
+        50%{ box-shadow:0 4px 16px rgba(0,0,0,.45), 0 0 0 5px rgba(242,194,48,.16); } }
+      .op-audio.is-muted{ animation:none; border-color:rgba(247,215,116,.35); background:rgba(10,14,24,.66); }
       #screen-op.is-leaving .op-audio{ pointer-events:none; }
+      /* 短い画面高さ：ロゴを少し小さくし、下部2段と重ならないようにする */
+      @media (max-height:600px){
+        .op-start{ padding-top:12px; padding-bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 112px); }
+        .op-logo-wrap{ width:min(96vw, 980px, 88dvh); }
+        .op-hint{ font-size:.9rem;
+          bottom:max(70px, calc(env(safe-area-inset-bottom, 0px) + 68px), calc(var(--bottom-padding, 0px) + 68px)); }
+        .op-audio-note{ bottom:max(10px, calc(env(safe-area-inset-bottom, 0px) + 8px), calc(var(--bottom-padding, 0px) + 8px)); }
+      }
+      @media (max-width:340px){
+        .op-sound-note{ font-size:.76rem; letter-spacing:.03em; }
+        .op-audio-pill{ gap:8px; padding-left:12px; }
+        .op-audio{ padding:0 11px; }
+      }
       @media (prefers-reduced-motion: reduce){
         #screen-op{ transition:none; }
-        .op-bg,.op-glow,.op-logo-wrap,.op-logo,.op-logo-wrap::after,.op-title-ja,.op-hint{ animation:none !important; }
+        .op-bg,.op-glow,.op-logo-wrap,.op-logo,.op-logo-wrap::after,.op-title-ja,.op-hint,.op-audio-note,.op-audio{ animation:none !important; }
         .op-bg{ opacity:1; transform:scale(1.06); }
         .op-glow{ opacity:.5; }
-        .op-logo-wrap,.op-title-ja,.op-hint{ opacity:1; }
+        .op-logo-wrap,.op-title-ja,.op-hint,.op-audio-note{ opacity:1; }
         .op-particles{ display:none; }
       }
       .howto-open:disabled{ opacity:.45; cursor:not-allowed; }
@@ -2741,7 +2775,15 @@
           <span class="op-title-ja">フカミインスパイア</span>
           <span class="op-hint" id="op-hint">タップして はじめる</span>
         </button>
-        <button class="js-audio-toggle op-audio" id="btn-audio-op" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button>
+        <!-- 音量注意＋音声ON/OFF：「タップして はじめる」の真下。ボタンは
+             既存の音声トグル（.js-audio-toggle）そのもので、タイトル等と
+             ミュート状態を共有し、タップしてもOPは進まない -->
+        <div class="op-audio-note">
+          <div class="op-audio-pill">
+            <span class="op-sound-note" id="op-sound-note">このゲームは音が出ます</span>
+            <button class="js-audio-toggle op-audio" id="btn-audio-op" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button>
+          </div>
+        </div>
       </section>
 
       <!-- ======== TITLE（OPの後にここへ。あらすじは「塔を登る」の後に挿絵で再生） ======== -->
@@ -8784,6 +8826,8 @@
         btn.setAttribute('aria-pressed', BGM.muted ? 'true' : 'false');
         btn.setAttribute('aria-label', BGM.muted ? '音声をオンにする' : '音声をオフにする');
       });
+      /* OP画面の音量注意文は、音のON/OFF選択に関わらず常に
+         「このゲームは音が出ます」のままにする（HTML側の文言を固定） */
     }
     /* フェードを畳んで現在の曲のボイスだけを残し、全要素を一時停止する（ミュート・非表示時）。
        要素は currentTime を保持するので、再開時は続きから再生される。 */

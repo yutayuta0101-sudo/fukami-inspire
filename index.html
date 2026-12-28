@@ -29,7 +29,7 @@
          ロゴは全アセット先読みの先頭で取得され、タイトル表示までに間に合う -->
     <title>フカミインスパイア</title>
     <script>
-    /* 「他のアプリの音楽を優先」設定（タイトル画面で切り替え、端末内に保存）が
+    /* 「他のアプリの音楽を優先」設定（あそびかた画面で切り替え、端末内に保存）が
        ONのときは、音声要素を作る前にオーディオセッションを ambient にしておく。
        ambient では他アプリの音楽が止まらずに流れ続け、ゲーム側は効果音だけを
        重ねる（BGM・タイトルボイス・ジングルは本体側で鳴らさず、それらの
@@ -110,7 +110,6 @@
       .stage-list{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
       .logbox, .detail-stats, .overlay .box{ max-width:100%; min-width:0; overflow-wrap:anywhere; }
       .k, .st-cell .k, .stage-chip span, .detail-stats .k, .tchip{ white-space:nowrap; }
-      .hazard{ height:6px; border-radius:2px; background:repeating-linear-gradient(90deg, var(--brick) 0 18px, var(--panel) 18px 22px, var(--teal) 22px 40px, var(--panel) 40px 44px); opacity:.9; }
       .panel{ background:linear-gradient(180deg, #202a40, var(--panel) 55%); border:1px solid var(--line); border-radius:6px; box-shadow:var(--shadow); }
       .hidden{ display:none !important; }
       /* 語の途中で改行させない（カタカナ語・複合語の途中切断防止） */
@@ -153,10 +152,15 @@
       .mode-desc{ margin:10px 0 0; font-size:.8rem; line-height:1.7; color:var(--ink-dim); }
       .hard-badge{ display:inline-block; font-size:.66rem; font-weight:900; color:#fff; background:var(--brick); border-radius:999px; padding:1px 8px; line-height:1.6; white-space:nowrap; vertical-align:1px; }
       /* ランキングのモード切替 */
-      .rank-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
-      .rank-tab{ font:inherit; cursor:pointer; border:1.5px solid var(--line-strong); background:var(--panel2); color:var(--ink); border-radius:6px; padding:10px 8px; min-height:48px; font-weight:900; font-size:.95rem; }
+      .rank-tabs{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:10px; }
+      .rank-tab{ font:inherit; cursor:pointer; border:1.5px solid var(--line-strong); background:var(--panel2); color:var(--ink); border-radius:6px; padding:10px 4px; min-height:48px; font-weight:900; font-size:.95rem; white-space:nowrap; }
       .rank-tab.selected{ border-color:var(--gold-bright); background:var(--gold-soft); box-shadow:0 0 0 1px var(--gold-bright) inset; }
       .rank-tab.hard.selected{ border-color:var(--brick); box-shadow:0 0 0 1px var(--brick) inset; }
+      .rank-tab.pvp.selected{ border-color:var(--teal); box-shadow:0 0 0 1px var(--teal) inset; }
+      .rank-empty{ padding:18px 14px; text-align:center; color:var(--ink-dim); font-weight:700; line-height:1.7; }
+      .rank-rate{ flex:0 0 auto; margin-left:auto; text-align:right; line-height:1.25; }
+      .rank-rate .rr-lab{ display:block; font-size:.62rem; font-weight:900; letter-spacing:.12em; color:var(--ink-dim); }
+      .rank-rate .rr-val{ display:block; font-size:1.3rem; font-weight:900; color:var(--gold-bright); font-variant-numeric:tabular-nums; }
       .ph-mode{ font-size:.62rem; font-weight:900; color:#fff; background:var(--brick); border-radius:999px; padding:0 6px; line-height:1.7; white-space:nowrap; }
       .best-line{ text-align:center; margin-top:12px; color:var(--ink-dim); font-size:.9rem; }
       .best-line b{ color:var(--brick); font-size:1.1rem; }
@@ -1778,8 +1782,9 @@
          進行中・完全クリア後の記録が増えた状態でも最下部のメニューまで
          1画面に入るようにする。余った高さはロゴ領域の上下に振り分け、
          下部メニューは画面下端に揃える。
-         下部の共通操作行（bgm-row）はタイトルでは出さず、音声トグルは
-         「最初から やり直す」の横に置く（showScreen 側で bgm-row を隠す）。
+         下部の共通操作行（bgm-row）はタイトルでは出さず、音声トグルと
+         更新ボタンは「最初からやり直す」と同じ行の両端に置く
+         （showScreen 側で bgm-row を隠す）。
          下余白はセーフエリア分だけ残し、ブラウザ下部バーに隠れないようにする。 */
       html:has(> body > .wrap > #screen-title:not(.hidden)),
       body:has(> .wrap > #screen-title:not(.hidden)){ height:100%; overflow:hidden; }
@@ -1801,139 +1806,223 @@
       /* ロゴは本来の比率のまま表示する：幅だけを表示高さに連動させ、
          高さは aspect-ratio から決まる。flex で縦だけ縮めないので潰れない。
          サブタイトルはロゴの下に1行で置き、ロゴと重ねない */
-      #screen-title .title-logo{ flex:0 1 auto; min-height:0; width:min(100%,338px); width:min(100%,338px,46cqh);
+      #screen-title .title-logo{ flex:0 1 auto; min-height:0; width:min(100%,356px); width:min(100%,356px,50cqh);
         height:auto; aspect-ratio:1206/679; object-fit:contain;
         /* 記録文が増えて場所が足りないときは、サブタイトル分（約30px）を
            残してロゴ側だけが縮む。object-fit:contain なので絵は潰れず、
            サブタイトルが隠れることはない */
         max-height:calc(100% - 30px); }
-      @container title-screen (max-height:840px){ #screen-title .title-logo{ width:min(100%,42cqh); } }
-      @container title-screen (max-height:760px){ #screen-title .title-logo{ width:min(94%,37cqh); } }
+      @container title-screen (max-height:840px){ #screen-title .title-logo{ width:min(100%,45cqh); } }
+      @container title-screen (max-height:760px){ #screen-title .title-logo{ width:min(94%,40cqh); } }
       /* 背の高い画面ではロゴを少し大きくして、上下の余白を詰める */
       @container title-screen (min-height:900px){ #screen-title .title-logo{ width:min(100%,380px); } }
       @container title-screen (min-height:1040px){ #screen-title .title-logo{ width:min(100%,420px); } }
       #screen-title #title-subtitle{ flex:0 0 auto; margin:4px 0 0 !important; padding:0 6px; font-size:clamp(.68rem,3.6vw,.82rem); line-height:1.4; white-space:nowrap; }
       #screen-title .player-line{ margin-top:4px; padding:5px 12px; }
-      #screen-title .player-line .pl-btn{ min-height:36px; padding:5px 12px; }
+      #screen-title .player-line .pl-btn{ min-height:34px; padding:4px 12px; }
       #screen-title .mode-select{ margin-top:6px; padding:6px 10px; }
       /* 「モード」見出し行はボタン自体（通常／ハード）で分かるため出さず、
          その分の高さをロゴに回す。解禁状態はハードボタンの表示で示す */
       #screen-title .mode-head{ display:none; }
       #screen-title .mode-btns{ margin-top:0; }
-      #screen-title .mode-btn{ min-height:46px; padding:5px 8px; }
+      #screen-title .mode-btn{ min-height:44px; padding:4px 8px; }
       #screen-title .mode-desc{ margin-top:6px; font-size:.74rem; line-height:1.5; }
       #screen-title .mode-desc:empty{ display:none; }
-      #screen-title .title-actions{ gap:6px; margin-top:7px; }
-      #screen-title #btn-start{ padding:10px; font-size:1.18rem; }
-      .title-sub-actions{ display:flex; gap:8px; }
-      .title-sub-actions #btn-title-restart{ flex:1 1 auto; width:auto; min-width:0; min-height:42px; padding:9px 10px; font-size:.94rem; white-space:nowrap; }
-      .title-sub-actions #btn-title-update{ flex:0 0 auto; min-height:42px; padding:9px 12px; }
-      .title-sub-actions #btn-audio-title{ flex:0 0 auto; min-height:42px; padding:9px 16px; }
-      /* 「他のアプリの音楽を優先」設定行：音声ボタンのすぐ下に置く1行トグル。
+      /* ===== タイトル画面の整理（2026-12-29）=====
+         ランキング／図鑑／ギャラリー／挑戦記録／あそびかた／クラウド保存は
+         下部の小さいグリッド（3列×2行）にまとめ、「他のアプリの音楽を
+         優先」はあそびかた画面の最終ページへ移した。アップデート履歴の
+         入口はロゴの上の細い帯（.title-update-banner）に置き、あそびかた
+         最終ページの入口も残してある。
+         主ボタンは3行とも同じ幅・同じ高さ・同じ角丸で縦に等間隔に
+         並べ、左右の端を揃える（オーナー指摘 2026-12-29「大きさとか
+         幅が揃ってない感じ」）。3行目は「最初からやり直す」単体では
+         なく、音量＋最初からやり直す＋更新の3つを合わせた横幅が
+         上2行（塔を登る／塔のつづきから・たいせん）と同じになる
+         （オーナー指示 2026-12-29「最初からやり直すのとこは音量と
+         更新を合わせて同じサイズにしたい」）。音量と更新も丸ボタン
+         ではなく上と同じ高さのピル型にして、行の中で最初から
+         やり直すを挟む。差は色だけ：塔は金で一番目立たせ、たいせんは
+         橙枠の暗色、やり直すは橙文字の暗色、音量と更新は金の細枠の
+         暗色にする。進行中が無く「最初からやり直す」が出ないときも、
+         音量と更新はその行の両端に同じ高さで残り、行幅は上のボタンと
+         揃ったままになる。 */
+      #screen-title .title-actions{ --tb-h:54px; --tb-fs:1.14rem; --tb-side:68px;
+        gap:8px; margin-top:9px; justify-items:stretch; }
+      /* 音量・最初からやり直す・更新の行：3つ合わせて上2行と同じ幅・高さ */
+      #screen-title .title-sub-row{ width:100%; display:flex; align-items:stretch; justify-content:space-between; gap:8px; }
+      .title-sub-btn{ flex:0 0 var(--tb-side,68px); width:var(--tb-side,68px); min-height:var(--tb-h,54px); padding:0 6px; border-radius:999px;
+        border:2px solid rgba(247,215,116,.55); background:rgba(16,20,34,.78); color:#f4ecd9;
+        display:flex; flex-direction:row; align-items:center; justify-content:center; gap:5px;
+        font:inherit; font-size:.82rem; font-weight:900; white-space:nowrap;
+        cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.45);
+        -webkit-tap-highlight-color:transparent; }
+      .title-sub-btn:active{ transform:translateY(1px); }
+      /* .js-audio-toggle 側の共通サイズより優先させるため #screen-title を付ける */
+      #screen-title .title-sub-btn .audio-icon{ width:20px; height:20px; }
+      #screen-title .title-sub-btn .audio-state{ font-size:.78rem; line-height:1; letter-spacing:.08em; }
+      .title-sub-btn .corner-icon{ width:19px; height:19px; display:block; flex:0 0 auto; }
+      .title-sub-btn .title-sub-label{ line-height:1; }
+      #btn-title-update.is-updating .corner-icon{ animation:titleUpdateSpin .9s linear infinite; }
+      @keyframes titleUpdateSpin{ to{ transform:rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce){ #btn-title-update.is-updating .corner-icon{ animation:none; } }
+      /* 主ボタンの共通サイズ：高さ・角丸・文字サイズをここで一括指定し、
+         個別の指定では色だけを変える。上2行は全幅で、3行目は音量・
+         最初からやり直す・更新の3つ合わせて同じ全幅になる
+         （最初からやり直すは行の中で flex で残り幅を埋める） */
+      #screen-title #btn-start, #screen-title .pvp-open, #screen-title #btn-title-restart{
+        width:100%; min-height:var(--tb-h); padding:0 10px;
+        border-radius:999px; font-size:var(--tb-fs); font-weight:900; white-space:nowrap; }
+      /* 塔を登る（進行中は「塔のつづきから」）：金色で一番目立たせる */
+      #screen-title #btn-start{ letter-spacing:.04em; border:2px solid #f7d774;
+        box-shadow:0 6px 22px rgba(224,150,20,.45), inset 0 1px 0 rgba(255,246,200,.8), inset 0 -3px 8px rgba(146,96,4,.35); }
+      /* たいせん：橙の枠で対戦らしく */
+      #screen-title .pvp-open{ margin-top:0; border:2px solid var(--brick); justify-content:center; gap:12px;
+        background:linear-gradient(180deg, #3a2430, #2a1e2e 60%, var(--panel));
+        box-shadow:0 4px 16px rgba(0,0,0,.4); }
+      #screen-title .pvp-open .howto-open-ic{ font-size:1em; }
+      #screen-title .pvp-open b{ font-size:1em; font-weight:900; letter-spacing:.18em; }
+      /* 最初からやり直す：進行中の挑戦があるときだけ、音量と更新の間に
+         同じ高さで出す（無いときは音量と更新だけがこの行の両端に残る） */
+      #screen-title #btn-title-restart{ width:auto; flex:1 1 auto; min-width:0; letter-spacing:.04em;
+        color:var(--brick); background:rgba(23,30,46,.72); border:2px solid rgba(255,138,74,.55); }
+      /* 「他のアプリの音楽を優先」設定行：あそびかた最終ページの1行トグル。
          ONのときはゲームのBGM・タイトルボイス・ジングルを止めて効果音だけにし、
          他アプリの音楽が止まらずに流れ続ける（音声ON/OFFとは独立した設定） */
-      .music-priority-toggle{ width:100%; min-height:38px; padding:7px 14px; justify-content:space-between; font-size:.9rem; }
+      .music-priority-toggle{ width:100%; min-height:44px; padding:8px 14px; justify-content:space-between; font-size:.92rem; }
       .music-priority-toggle .mp-label{ display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
       .music-priority-toggle .mp-icon{ width:20px; height:20px; flex:0 0 auto; color:var(--ink-dim); }
       .music-priority-toggle .mp-state{ flex:0 0 auto; min-width:46px; padding:3px 10px; border-radius:999px; border:1.5px solid var(--line-strong); color:var(--ink-dim); font-size:.74rem; font-weight:900; letter-spacing:.08em; line-height:1.4; text-align:center; }
       .music-priority-toggle.is-on{ border-color:var(--teal); }
       .music-priority-toggle.is-on .mp-icon{ color:var(--teal); }
       .music-priority-toggle.is-on .mp-state{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal); }
-      #screen-title .cq-progress{ margin:6px 0 0; font-size:clamp(.72rem,3.4vw,.8rem); line-height:1.5; }
-      .title-menu{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
-      .title-menu .howto-open{ margin-top:0; min-height:42px; padding:8px 12px; gap:9px; }
-      /* たいせん入口：メニュー最上段の横長ボタン。対戦らしい橙の枠で目立たせる */
-      .title-menu .pvp-open{ border:1.5px solid var(--brick); background:linear-gradient(180deg, #3a2430, #2a1e2e 60%, var(--panel)); justify-content:center; }
-      .title-menu .pvp-open .howto-open-main{ flex:0 1 auto; }
-      .title-menu .pvp-open .howto-open-main > b{ font-size:1.08rem; letter-spacing:.14em; }
-      .pvp-open-sub{ font-size:.72rem; font-weight:700; color:var(--ink-dim); white-space:nowrap; }
-      @media (max-width:400px){ .pvp-open-sub{ display:none; } }
-      .title-menu .howto-open-ic{ font-size:1.18rem; }
-      .title-menu .howto-open-main > b{ font-size:.95rem; white-space:nowrap; }
-      .title-menu .title-menu-wide{ grid-column:1 / -1; }
-      /* ギャラリー・アップデート履歴は半分幅のため、NEWバッジは
-         ボタン右上に重ねて置き、ラベルが切れないようにする */
-      .title-menu .howto-open{ position:relative; }
+      /* あそびかた最終ページのアップデート履歴入口 */
+      .ht-changelog-open{ width:100%; margin-top:10px; min-height:48px; padding:10px 14px; gap:9px;
+        justify-content:center; font-size:.98rem; font-weight:800; }
+      #screen-title .cq-progress{ margin:7px 0 0; font-size:clamp(.72rem,3.4vw,.8rem); line-height:1.5; }
+      /* 下部グリッド：アイコン＋短い文字ラベルの小さい入口を3列×2行で */
+      .title-menu{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+      .title-menu .howto-open{ position:relative; margin-top:0; min-height:64px; padding:9px 4px 8px;
+        flex-direction:column; align-items:center; justify-content:center; gap:5px;
+        text-align:center; border-radius:12px; }
+      .title-menu .howto-open-ic{ font-size:1.42rem; line-height:1; }
+      .title-menu .howto-open-main{ flex:0 1 auto; align-items:center; }
+      .title-menu .howto-open-main > b{ font-size:.84rem; font-weight:800; line-height:1.3; white-space:nowrap; }
+      /* NEWバッジはセルの右上に重ねて置き、ラベルが切れないようにする */
       .title-menu .update-badge{ position:absolute; top:-8px; right:6px; margin:0; padding:1px 8px; font-size:.62rem; box-shadow:0 2px 8px rgba(0,0,0,.45); }
+      /* アップデート帯：ロゴの上（画面最上部）に横いっぱいの細い帯で、
+         最新アップデートの日付と内容を1行で出す（オーナー指示
+         2026-12-29「アプデ履歴はタイトルの上に細長く表示したい」）。
+         以前の装飾ストライプの場所を置き換える形で、
+         画面の左右端まで伸ばす。本文は省略せず、帯に収まらない分は
+         マーキー（電光掲示板のように右から左へ流れる表示）で全文を
+         流す。タップで履歴画面が開き、
+         未読のときだけ NEW バッジが帯の中に出る（既読になると消えて、
+         その分だけ本文が長く見える） */
+      #screen-title .title-update-banner{ display:flex; align-items:center; gap:7px;
+        margin:-8px -10px 4px; min-height:38px; padding:6px 12px;
+        border:0; border-bottom:1px solid rgba(247,215,116,.5);
+        background:linear-gradient(90deg, rgba(58,36,48,.94), rgba(23,30,46,.94) 55%, rgba(16,20,34,.94));
+        color:#f4ecd9; font:inherit; font-size:clamp(.64rem,2.9vw,.74rem); line-height:1.35;
+        letter-spacing:-.01em; text-align:left; cursor:pointer;
+        box-shadow:0 4px 14px rgba(0,0,0,.35); -webkit-tap-highlight-color:transparent; }
+      #screen-title .title-update-banner:active{ transform:translateY(1px); }
+      #screen-title .tub-text{ flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      #screen-title .tub-text b{ color:var(--gold-bright); font-weight:900; }
+      /* マーキー時：本文を2つ並べたトラックを左へ流し、2つ目が
+         1つ目の位置に来たところで継ぎ目なく繰り返す（JS側で
+         WAAPIアニメーションを付ける）。右端だけ薄くぼかして
+         「まだ続く」感じを出す。NEWバッジと›は帯側の固定表示で
+         流れない。収まる短文と動きを減らす設定では静止＋省略 */
+      #screen-title .tub-text.is-marquee{ text-overflow:clip;
+        -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+        mask-image:linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+      #screen-title .tub-track{ display:inline-flex; align-items:baseline; white-space:nowrap; will-change:transform; }
+      #screen-title .tub-copy{ flex:0 0 auto; white-space:nowrap; }
+      #screen-title .tub-gap{ flex:0 0 auto; padding:0 20px; color:var(--gold-bright); opacity:.65; font-size:.7em; }
+      #screen-title .tub-item-sep{ padding:0 .45em; color:var(--gold-bright); opacity:.8; font-size:.72em; }
+      #screen-title .title-update-banner .update-badge{ padding:1px 8px; font-size:.6rem; box-shadow:0 2px 8px rgba(0,0,0,.45); }
+      #screen-title .tub-chev{ flex:0 0 auto; color:var(--gold-bright); font-size:1.05rem; font-weight:900; line-height:1; }
+      /* 帯が最上部に入る分、ロゴ領域の上方向の引き上げはやめる */
+      #screen-title .title-block{ margin-top:0; }
       /* 表示高さが短い端末向けに段階的に詰める。ロゴは比率を保ったまま
          幅を小さくし、あわせて余白とボタンの高さを削っていく */
       @container title-screen (max-height:720px){
-        #screen-title .title-logo{ width:min(92%,35cqh); }
+        #screen-title .title-logo{ width:min(92%,38cqh); }
         #screen-title .player-line{ padding:4px 12px; }
         #screen-title .mode-select{ padding:5px 10px; }
-        #screen-title .mode-btn{ min-height:44px; }
-        #screen-title .title-actions{ gap:5px; margin-top:6px; }
-        #screen-title #btn-start{ padding:9px; }
-        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:40px; }
-        #screen-title .cq-progress{ margin-top:5px; font-size:.74rem; line-height:1.45; }
-        #screen-title .title-menu{ gap:5px; margin-top:5px; }
-        #screen-title .title-menu .howto-open{ min-height:40px; padding:7px 12px; }
-        .music-priority-toggle{ min-height:36px; padding:6px 14px; }
+        #screen-title .mode-btn{ min-height:42px; }
+        #screen-title .title-actions{ --tb-h:52px; gap:7px; margin-top:8px; }
+        #screen-title .cq-progress{ margin-top:6px; font-size:.74rem; line-height:1.45; }
+        #screen-title .title-menu{ gap:7px; margin-top:7px; }
+        #screen-title .title-menu .howto-open{ min-height:60px; padding:8px 4px 7px; }
       }
       @container title-screen (max-height:680px){
-        #screen-title .title-logo{ width:min(88%,32cqh); }
-        #screen-title #btn-start{ padding:8px; }
-        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:38px; }
-        .music-priority-toggle{ min-height:34px; padding:5px 14px; }
-        #screen-title .title-menu .howto-open{ min-height:38px; padding:6px 12px; }
+        #screen-title .title-logo{ width:min(88%,35cqh); }
+        #screen-title .title-actions{ --tb-h:50px; --tb-fs:1.1rem; }
+        #screen-title .title-menu .howto-open{ min-height:57px; }
+        #screen-title .title-menu .howto-open-ic{ font-size:1.3rem; }
       }
       @container title-screen (max-height:640px){
-        #screen-title .title-logo{ width:min(84%,29cqh); }
+        #screen-title .title-update-banner{ min-height:34px; padding:4px 12px; }
+        #screen-title .title-logo{ width:min(84%,32cqh); }
         #screen-title #title-subtitle{ font-size:.68rem; margin-top:2px !important; }
-        #screen-title .player-line{ padding:4px 12px; }
-        #screen-title .player-line .pl-btn{ min-height:34px; padding:5px 12px; }
-        #screen-title .mode-select{ margin-top:6px; padding:6px 10px; }
+        #screen-title .player-line{ padding:3px 12px; }
+        #screen-title .player-line .pl-btn{ min-height:32px; padding:4px 12px; }
+        #screen-title .mode-select{ margin-top:5px; padding:5px 10px; }
         #screen-title .mode-btns{ margin-top:0; }
-        #screen-title .mode-btn{ min-height:42px; padding:5px 8px; }
+        #screen-title .mode-btn{ min-height:40px; padding:4px 8px; }
         #screen-title .mode-desc{ margin-top:4px; font-size:.72rem; line-height:1.45; }
-        #screen-title .title-actions{ gap:6px; margin-top:7px; }
-        #screen-title #btn-start{ min-height:44px; padding:9px; font-size:1.1rem; }
-        .title-sub-actions{ gap:6px; }
-        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:40px; padding:8px 10px; }
-        .music-priority-toggle{ min-height:35px; padding:5px 12px; font-size:.86rem; }
-        #screen-title .cq-progress{ margin-top:4px; font-size:.74rem; line-height:1.4; }
+        #screen-title .title-actions{ --tb-h:48px; --tb-fs:1.06rem; gap:6px; margin-top:7px; }
+        #screen-title .cq-progress{ margin-top:5px; font-size:.74rem; line-height:1.42; }
         #screen-title .title-menu{ gap:6px; margin-top:6px; }
-        #screen-title .title-menu .howto-open{ min-height:38px; padding:6px 10px; gap:7px; }
-        #screen-title .title-menu .howto-open-ic{ font-size:1.05rem; }
-        #screen-title .title-menu .howto-open-main > b{ font-size:.9rem; }
+        #screen-title .title-menu .howto-open{ min-height:54px; padding:7px 3px 6px; gap:4px; }
+        #screen-title .title-menu .howto-open-ic{ font-size:1.22rem; }
+        #screen-title .title-menu .howto-open-main > b{ font-size:.8rem; }
       }
-      /* 横向き・分割表示など極端に低い画面：入口メニューを3列にして
-         記録の行を畳み、操作ボタンはすべて画面内に残す */
+      /* 短い画面では進行中固定の説明文を畳み、ロゴの大きさを確保する
+         （固定されていることは無効化されたモードボタンと
+         「塔のつづきから」の表示でも分かる） */
+      @container title-screen (max-height:600px){
+        #screen-title .mode-desc{ display:none; }
+        #screen-title .cq-progress{ font-size:.7rem; line-height:1.35; }
+        /* アップデート帯の分をここで取り返し、ロゴが小さくなりすぎないようにする */
+        #screen-title .player-line .pl-btn{ min-height:30px; }
+        #screen-title .mode-btn{ min-height:38px; }
+        #screen-title .title-actions{ --tb-h:46px; }
+        #screen-title .title-menu .howto-open{ min-height:50px; }
+      }
+      /* 横向き・分割表示など極端に低い画面：記録の行を畳み、
+         操作ボタンはすべて画面内に残す */
       @container title-screen (max-height:500px){
         #screen-title .title-logo{ width:min(66%,26cqh); }
         #screen-title .player-line{ margin-top:4px; padding:3px 10px; }
-        #screen-title .player-line .pl-btn{ min-height:32px; padding:4px 10px; }
+        #screen-title .player-line .pl-btn{ min-height:30px; padding:4px 10px; }
         #screen-title .mode-select{ margin-top:5px; padding:5px 8px; }
-        #screen-title .mode-btn{ min-height:38px; padding:4px 8px; font-size:.92rem; }
+        #screen-title .mode-btn{ min-height:36px; padding:4px 8px; font-size:.92rem; }
         #screen-title .mode-desc{ display:none; }
-        #screen-title .title-actions{ gap:5px; margin-top:6px; }
-        #screen-title #btn-start{ min-height:42px; padding:8px; font-size:1.05rem; }
-        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:36px; padding:6px 10px; }
-        .music-priority-toggle{ min-height:32px; padding:4px 12px; font-size:.84rem; }
+        #screen-title .title-actions{ --tb-h:44px; --tb-fs:1rem; gap:5px; margin-top:6px; }
         #screen-title .cq-progress{ display:none; }
-        #screen-title .title-menu{ grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px; }
-        #screen-title .title-menu .howto-open{ min-height:36px; padding:5px 6px; gap:5px; justify-content:center; }
-        #screen-title .title-menu .howto-open-ic{ display:none; }
-        #screen-title .title-menu .howto-open-main{ flex:0 1 auto; }
+        #screen-title .title-menu{ gap:5px; margin-top:6px; }
+        #screen-title .title-menu .howto-open{ min-height:46px; padding:5px 3px; gap:3px; }
+        #screen-title .title-menu .howto-open-ic{ font-size:1.05rem; }
         #screen-title .title-menu .howto-open-main > b{ font-size:.74rem; }
       }
-      @container title-screen (max-height:500px) and (min-width:560px){
-        #screen-title .title-menu .howto-open-main > b{ font-size:.88rem; }
-      }
       @container title-screen (max-height:420px){
-        #screen-title .player-line .pl-btn{ min-height:30px; }
-        #screen-title .mode-btn{ min-height:34px; }
-        #screen-title #btn-start{ min-height:38px; padding:7px; font-size:1rem; }
-        .title-sub-actions #btn-title-restart, .title-sub-actions #btn-title-update, .title-sub-actions #btn-audio-title{ min-height:34px; }
-        .music-priority-toggle{ min-height:30px; }
-        #screen-title .title-menu .howto-open{ min-height:32px; }
-      }
-      /* 狭い画面では入口メニューのラベルが切れないようアイコンを畳む */
-      @media (max-width:340px){
-        #screen-title .title-menu .howto-open{ gap:0; padding:8px 8px; justify-content:center; }
+        #screen-title .player-line .pl-btn{ min-height:28px; }
+        #screen-title .mode-btn{ min-height:32px; }
+        #screen-title .title-actions{ --tb-h:40px; --tb-fs:.96rem; }
+        #screen-title .title-menu .howto-open{ min-height:40px; }
         #screen-title .title-menu .howto-open-ic{ display:none; }
-        #screen-title .title-menu .howto-open-main{ flex:0 1 auto; }
-        #screen-title .title-menu .howto-open-main > b{ font-size:.84rem; }
+      }
+      /* 横幅が狭い端末では3行目中央の「最初からやり直す」が狭くなるため、
+         文字を少し小さくし、音量と更新の幅も少し詰めて文字が
+         はみ出さないようにする（行全体の幅は上のボタンと揃ったまま） */
+      @container title-screen (max-width:355px){
+        #screen-title .title-actions{ --tb-fs:1.02rem; --tb-side:60px; }
+      }
+      @container title-screen (max-width:330px){
+        #screen-title .title-actions{ --tb-fs:.9rem; --tb-side:54px; }
       }
       /* 背景レイヤー：金の放射光・塔の炎・立ちのぼる火の粉 */
       .intro-fx{ position:absolute; inset:-8px -10px -8px; /* 下へ伸ばすと短い画面でタイトルが数十pxスクロールしてしまうため、余白分だけにする */ overflow:hidden; pointer-events:none; z-index:0;
@@ -2395,11 +2484,11 @@
         .move-btn .mm .pp{ font-size:.7rem; }
         .move-btn .mm .tchip{ padding:1px 5px; }
       }
-      /* 360px幅のタイトルメニュー：「アップデート履歴」等が右端に触れないよう詰める */
+      /* 狭い画面のタイトル下部グリッド：ラベルが切れないよう少し詰める */
       @media (max-width:380px){
-        .title-menu .howto-open{ gap:7px; padding:9px 10px; }
-        .title-menu .howto-open-ic{ font-size:1.05rem; }
-        .title-menu .howto-open-main > b{ font-size:.88rem; }
+        .title-menu .howto-open{ padding:8px 2px 7px; }
+        .title-menu .howto-open-ic{ font-size:1.3rem; }
+        .title-menu .howto-open-main > b{ font-size:.8rem; }
       }
       /* あそびかたの流れ図は360pxでも1行に収め、矢印だけ行末に残らないようにする */
       @media (max-width:430px){
@@ -2645,6 +2734,32 @@
       .pvp-room-code{ font-size:3rem; font-weight:900; letter-spacing:.3em; text-align:center; line-height:1.2;
         color:var(--gold-bright); text-shadow:0 2px 14px rgba(224,150,20,.35); margin:6px 0 2px; padding-left:.3em; }
       .pvp-status{ text-align:center; font-size:.92rem; font-weight:700; line-height:1.7; color:var(--ink); min-height:1.7em; }
+      /* たいせんロビー下部のランキング入口：部屋を作る／入るより一段控えめに、
+         橙の枠のピルで置く。押すとランキングのたいせんタブが直接開き、
+         戻るときはこのロビーへ帰ってくる */
+      .pvp-ranking-open{ width:100%; min-height:50px; margin-top:2px; padding:10px 18px;
+        border-radius:999px; border:1.5px solid var(--brick); gap:9px;
+        background:linear-gradient(180deg, #3a2430, #2a1e2e 60%, var(--panel));
+        font-size:1.02rem; font-weight:900; letter-spacing:.08em; white-space:nowrap;
+        box-shadow:0 4px 16px rgba(0,0,0,.4); }
+      /* 短い画面ではロビーの余白を詰めて、ランキング入口まで
+         できるだけスクロールなしで届くようにする */
+      #pvp-lobby-status{ margin:6px 0 2px; }
+      #pvp-lobby-status:empty{ min-height:0; margin:2px 0; }
+      @media (max-height:680px){
+        .pvp-panel{ padding:12px 14px; margin-top:8px; }
+        .pvp-panel p{ margin-bottom:9px; line-height:1.6; }
+        .pvp-ranking-open{ min-height:46px; padding:8px 18px; }
+      }
+      @media (max-height:600px){
+        #screen-pvp .sec-note{ font-size:.76rem; line-height:1.5; margin-bottom:4px; }
+        .pvp-panel{ padding:10px 12px; margin-top:7px; }
+        .pvp-panel h3{ font-size:.98rem; margin-bottom:3px; }
+        .pvp-panel p{ font-size:.84rem; line-height:1.5; margin-bottom:7px; }
+        #screen-pvp .btn-big{ min-height:46px; padding:9px 14px; font-size:1.04rem; }
+        .pvp-code-input{ min-height:48px; font-size:1.3rem; }
+        .pvp-ranking-open{ min-height:44px; }
+      }
       .pvp-status .nw{ white-space:nowrap; }
       .pvp-wait-dots::after{ content:'…'; animation:pvpDots 1.2s steps(4) infinite; }
       @keyframes pvpDots{ 0%{ opacity:.25; } 50%{ opacity:1; } 100%{ opacity:.25; } }
@@ -2680,6 +2795,28 @@
       .pvp-score-line:empty{ display:none; }
       #pvp-draft .pvp-score-line{ margin:0 0 6px; }
       #overlay-pvp-result .pvp-score-line{ margin:6px 0 0; }
+      /* レート表示（待機画面の参加者・決着画面） */
+      .pvp-member-rating{ font-size:.78rem; font-weight:900; color:var(--gold-bright); font-variant-numeric:tabular-nums; }
+      .pvp-rating-line{ text-align:center; font-weight:900; font-size:1.05rem; line-height:1.6;
+        margin:8px 0 0; color:var(--ink); font-variant-numeric:tabular-nums; }
+      .pvp-rating-line:empty{ display:none; }
+      .pvp-rating-line .pr-up{ color:var(--teal); }
+      .pvp-rating-line .pr-down{ color:var(--brick); }
+      .pvp-rating-note{ display:block; font-size:.76rem; font-weight:700; color:var(--ink-dim); line-height:1.5; }
+      /* クラウド保存フォーム */
+      .cloud-field{ margin-top:14px; }
+      .cloud-field label{ display:block; font-size:.78rem; font-weight:800; letter-spacing:.1em; color:var(--ink-dim); margin-bottom:6px; }
+      .cloud-pass-row{ display:flex; gap:8px; align-items:stretch; }
+      .cloud-pass-row .name-input{ flex:1 1 auto; min-width:0; }
+      .cloud-pass-row .btn{ flex:0 0 auto; min-height:52px; }
+      .cloud-warn{ margin:14px 0 0; padding:10px 12px; border:1.5px solid var(--brick); border-radius:6px;
+        background:var(--panel-deep); font-size:.86rem; line-height:1.75; font-weight:700; }
+      .cloud-auto-status{ margin:12px 0 0; font-size:.88rem; line-height:1.75; color:var(--teal); font-weight:700; }
+      .cloud-auto-status:empty{ display:none; }
+      .cloud-confirm{ margin-top:14px; padding:14px; border:1.5px solid var(--gold-bright); border-radius:8px; background:var(--gold-soft); }
+      .cloud-confirm p{ margin:0; font-weight:800; line-height:1.75; }
+      .cloud-msg{ margin:12px 0 0; font-size:.9rem; line-height:1.75; font-weight:700; }
+      .cloud-msg:empty{ display:none; }
       /* 決着画面の再戦方法（選び直し／同じモンスター）：選択中を金枠で示す */
       .pvp-rematch-choice{ flex-direction:column; gap:2px; }
       .pvp-rematch-sub{ font-size:.78rem; font-weight:700; color:var(--ink-dim); line-height:1.4; }
@@ -2794,7 +2931,10 @@
           <div class="intro-flames"></div>
           <div class="intro-particles" id="intro-particles"></div>
         </div>
-        <div class="hazard"></div>
+        <!-- アップデート履歴への入口：ロゴの上に横いっぱいの細い帯で、
+             最新アップデートの全文をマーキーで流す（中身は
+             UPDATE_HISTORY の最新項目から自動で入る）。タップで履歴画面へ -->
+        <button class="title-update-banner" id="btn-title-changelog" type="button" aria-label="アップデート履歴を開く"><span class="tub-text" id="title-update-text"></span><span class="update-badge hidden" id="update-new-badge-banner">NEW</span><span class="tub-chev" aria-hidden="true">›</span></button>
         <div class="title-block intro-logo-wrap">
           <img class="title-logo" src="assets/title-logo.jpg?v=20261211-2" alt="フカミインスパイア" fetchpriority="high" decoding="async" onerror="if(!this.dataset.qfb){this.dataset.qfb='1';this.src=this.src.split('?')[0];}" />
           <p class="subtitle" id="title-subtitle">レンタルモンスターで挑むローグライクバトル</p>
@@ -2814,22 +2954,21 @@
         </div>
         <div class="title-actions">
           <button class="btn btn-gold btn-big" id="btn-start" disabled>▶ 塔を 登る</button>
-          <div class="title-sub-actions">
-          <button class="btn btn-big" id="btn-title-restart" disabled style="color:var(--brick);">最初から やり直す</button>
-          <button class="btn rank-refresh" id="btn-title-update" type="button" title="最新版を確認して読み直します">🔄 更新</button>
-          <button class="btn js-audio-toggle" id="btn-audio-title" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button>
+          <button class="panel howto-open pvp-open" id="btn-pvp-open" type="button"><span class="howto-open-ic" aria-hidden="true">⚔️</span><b>決闘</b><span class="howto-open-ic" aria-hidden="true">⚔️</span></button>
+          <div class="title-sub-row">
+            <button class="title-sub-btn js-audio-toggle" id="btn-audio-title" type="button" aria-label="音声をオフにする" aria-pressed="false"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.8 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.2 6.8c2.2 3 2.2 7.4 0 10.4"/></svg><span class="audio-state">ON</span></button>
+            <button class="btn hidden" id="btn-title-restart" disabled type="button">最初から やり直す</button>
+            <button class="title-sub-btn" id="btn-title-update" type="button" title="最新版を確認して読み直します" aria-label="更新（最新版を確認して読み直します）"><svg class="corner-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5v4h-4"/></svg><span class="title-sub-label">更新</span></button>
           </div>
-          <button class="btn music-priority-toggle js-music-priority-toggle" id="btn-music-priority" type="button" aria-pressed="false" aria-label="他のアプリの音楽を優先する設定をオンにする。ONにするとBGMを止めて効果音だけになり、他のアプリの音楽を止めません"><span class="mp-label"><svg class="mp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="nw">他のアプリの音楽を優先</span></span><span class="mp-state">OFF</span></button>
         </div>
         <p class="cq-progress" id="cq-title-progress"><span class="nw">負けたらステージ1から</span>。<span class="nw">36Fのボス</span>を倒せば<span class="nw">完全クリア</span></p>
         <div class="title-menu">
-          <button class="panel howto-open title-menu-wide pvp-open" id="btn-pvp-open" type="button"><span class="howto-open-ic" aria-hidden="true">⚔️</span><span class="howto-open-main"><b>たいせん</b></span><span class="pvp-open-sub">部屋コードで友達とリアルタイム対戦</span></button>
-          <button class="panel howto-open" id="btn-howto-open" type="button"><span class="howto-open-ic" aria-hidden="true">📖</span><span class="howto-open-main"><b>あそびかた</b></span></button>
           <button class="panel howto-open" id="btn-ranking-open" type="button"><span class="howto-open-ic" aria-hidden="true">🏆</span><span class="howto-open-main"><b>ランキング</b></span></button>
-          <button class="panel howto-open" id="btn-dex-open" type="button"><span class="howto-open-ic" aria-hidden="true">🔍</span><span class="howto-open-main"><b><span class="nw">モンスター図鑑</span></b></span></button>
-          <button class="panel howto-open" id="btn-history-open" type="button"><span class="howto-open-ic" aria-hidden="true">📒</span><span class="howto-open-main"><b><span class="nw">あなたの挑戦記録</span></b></span></button>
+          <button class="panel howto-open" id="btn-dex-open" type="button" aria-label="モンスター図鑑を開く"><span class="howto-open-ic" aria-hidden="true">🔍</span><span class="howto-open-main"><b>図鑑</b></span></button>
           <button class="panel howto-open" id="btn-gallery-open" type="button"><span class="howto-open-ic" aria-hidden="true">🖼️</span><span class="howto-open-main"><b>ギャラリー</b></span><span class="update-badge hidden" id="gallery-new-badge">NEW</span></button>
-          <button class="panel howto-open" id="btn-changelog-open" type="button"><span class="howto-open-ic" aria-hidden="true">📜</span><span class="howto-open-main"><b><span class="nw">アップデート履歴</span></b></span><span class="update-badge hidden" id="update-new-badge">NEW</span></button>
+          <button class="panel howto-open" id="btn-history-open" type="button" aria-label="あなたの挑戦記録を開く"><span class="howto-open-ic" aria-hidden="true">📒</span><span class="howto-open-main"><b>挑戦記録</b></span></button>
+          <button class="panel howto-open" id="btn-howto-open" type="button"><span class="howto-open-ic" aria-hidden="true">📖</span><span class="howto-open-main"><b>あそびかた</b></span></button>
+          <button class="panel howto-open" id="btn-cloud-open" type="button"><span class="howto-open-ic" aria-hidden="true">☁️</span><span class="howto-open-main"><b>クラウド保存</b></span></button>
         </div>
         <!-- ハードボス戦テストの入口は一時非表示（hiddenを外せば復帰） -->
         <button class="panel howto-open hidden" id="btn-bosstest-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">👑</span><span class="howto-open-main"><b><span class="hard-badge">ハード</span> ボス戦テスト</b><span>ハードモードのボス戦を<span class="nw">ステージ1・2・3</span>で対戦できる<span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
@@ -2850,6 +2989,7 @@
           <label for="profile-name-input" style="display:block; font-size:.78rem; font-weight:800; letter-spacing:.1em; color:var(--ink-dim); margin-bottom:6px;"><span class="nw">ニックネーム（12文字まで）</span></label>
           <input class="name-input" id="profile-name-input" type="text" maxlength="12" placeholder="ニックネームを入力" autocomplete="off" />
           <button class="btn btn-gold btn-big" id="btn-profile-save" type="button" style="width:100%; margin-top:12px;">このニックネームで 登録する</button>
+          <button class="btn btn-big" id="btn-profile-cloud" type="button" style="width:100%; margin-top:10px;">☁️ クラウド保存から復元する</button>
           <p id="profile-msg" style="margin:10px 0 0; font-size:.86rem; line-height:1.7; color:var(--teal); font-weight:700;"></p>
         </div>
       </section>
@@ -2861,14 +3001,52 @@
           <button class="btn rank-refresh" id="btn-ranking-refresh" type="button">🔄 更新</button>
           <button class="head-title-btn" id="btn-ranking-title" type="button">タイトルへ もどる</button>
         </div>
-        <p class="sec-note" id="ranking-note"><span class="nw">みんなのランキングです</span>。<span class="nw">通常とハードは</span><span class="nw">分けて集計されます</span>。<span class="nw">ニックネーム・最高到達・</span><span class="nw">完全クリア回数と、</span><span class="nw">最高到達時の</span><span class="nw">最終パーティが</span><span class="nw">オンラインランキングに送信され</span>、<span class="nw">URLから遊んだ人同士で</span><span class="nw">比べられます</span>。</p>
+        <p class="sec-note" id="ranking-note"><span class="nw">みんなのランキングです</span>。<span class="nw">通常とハードと決闘は</span><span class="nw">分けて集計されます</span>。<span class="nw">ニックネーム・最高到達・</span><span class="nw">完全クリア回数と、</span><span class="nw">最高到達時の</span><span class="nw">最終パーティが</span><span class="nw">オンラインランキングに送信され</span>、<span class="nw">URLから遊んだ人同士で</span><span class="nw">比べられます</span>。</p>
         <div class="rank-tabs" role="group" aria-label="ランキングのモード">
-          <button class="rank-tab selected" id="btn-rank-normal" type="button" aria-pressed="true">通常ランキング</button>
-          <button class="rank-tab hard" id="btn-rank-hard" type="button" aria-pressed="false">ハードランキング</button>
+          <button class="rank-tab selected" id="btn-rank-normal" type="button" aria-pressed="true" aria-label="通常ランキング">通常</button>
+          <button class="rank-tab hard" id="btn-rank-hard" type="button" aria-pressed="false" aria-label="ハードランキング">ハード</button>
+          <button class="rank-tab pvp" id="btn-rank-pvp" type="button" aria-pressed="false" aria-label="決闘ランキング">決闘</button>
         </div>
         <div class="rank-list" id="ranking-list"></div>
         <p class="rank-status" id="ranking-status"></p>
         <button class="btn btn-big" id="btn-ranking-name" type="button" style="width:100%; margin-top:12px;">👤 ニックネームを 登録・変更する</button>
+      </section>
+
+      <!-- ======== CLOUD SAVE（クラウド保存：ニックネームと合言葉でセーブデータを保存・復元） ======== -->
+      <section id="screen-cloud" class="hidden">
+        <div class="ht-head">
+          <h2>☁️ クラウド保存</h2>
+        </div>
+        <div class="panel" style="padding:16px;">
+          <p style="margin:0; font-size:.9rem; line-height:1.8;"><span class="nw">セーブデータは</span><span class="nw">この端末の中にあります</span>。<span class="nw">ブラウザの履歴や</span><span class="nw">サイトデータを消すと</span>、<span class="nw">セーブデータも</span><span class="nw">一緒に消えてしまいます</span>。<span class="nw">ここで保存しておくと</span>、<span class="nw">ニックネームと合言葉で</span><span class="nw">戻せます</span>。</p>
+          <p class="cloud-auto-status" id="cloud-auto-status" role="status"></p>
+          <div class="cloud-field">
+            <label for="cloud-name-input">ニックネーム</label>
+            <input class="name-input" id="cloud-name-input" type="text" maxlength="12" placeholder="ニックネームを入力" autocomplete="off" />
+          </div>
+          <div class="cloud-field">
+            <label for="cloud-pass-input">合言葉（4文字以上）</label>
+            <div class="cloud-pass-row">
+              <input class="name-input" id="cloud-pass-input" type="password" placeholder="合言葉を入力" autocomplete="off" />
+              <button class="btn" id="btn-cloud-pass-toggle" type="button" aria-pressed="false">表示する</button>
+            </div>
+          </div>
+          <div class="cloud-field">
+            <label for="cloud-pass2-input">合言葉の確認（保存するときだけ使います）</label>
+            <input class="name-input" id="cloud-pass2-input" type="password" placeholder="もう一度入力" autocomplete="off" />
+          </div>
+          <p class="cloud-warn">他のサービスで使っているパスワードは使わないでください。合言葉を知っている人は、あなたのデータを上書きできます。合言葉を忘れると戻せなくなるので、メモしておいてください。</p>
+          <button class="btn btn-gold btn-big" id="btn-cloud-save" type="button" style="width:100%; margin-top:14px;">☁️ 保存する</button>
+          <button class="btn btn-big" id="btn-cloud-restore" type="button" style="width:100%; margin-top:10px;">復元する</button>
+          <div class="cloud-confirm hidden" id="cloud-confirm">
+            <p id="cloud-confirm-text"></p>
+            <button class="btn btn-gold btn-big" id="btn-cloud-confirm-yes" type="button" style="width:100%; margin-top:12px;">上書きする</button>
+            <button class="btn btn-big" id="btn-cloud-confirm-no" type="button" style="width:100%; margin-top:10px;">やめる</button>
+          </div>
+          <p class="cloud-msg" id="cloud-msg" role="status"></p>
+          <button class="btn btn-big hidden" id="btn-cloud-stop-auto" type="button" style="width:100%; margin-top:12px;">自動保存を止める</button>
+          <button class="btn btn-big" id="btn-cloud-back" type="button" style="width:100%; margin-top:10px;">タイトルへ もどる</button>
+        </div>
       </section>
 
       <!-- ======== PERSONAL HISTORY（タイトルから開く個人の挑戦記録） ======== -->
@@ -3210,11 +3388,34 @@
             </div>
             <button class="btn ht-rules-link" id="btn-howto-rules" type="button">📘 くわしい仕様を みる</button>
           </div>
+          <div class="ht-page" data-ht-page>
+            <div class="ht-fig"><div class="ht-fig-art" style="font-size:4.5rem; line-height:1.4;" aria-hidden="true">☁️</div></div>
+            <h3 class="ht-title">⑤ セーブとクラウド保存</h3>
+            <div class="ht-body">
+              <p>セーブデータは<b>この端末の中</b>に保存されます。</p>
+              <p>ブラウザの履歴やサイトデータを消すと、セーブデータも<b>一緒に消えてしまいます</b>。</p>
+              <p>タイトル画面の<b>クラウド保存</b>でニックネームと合言葉を決めて保存しておくと、消えた後でも同じニックネームと合言葉で戻せます。</p>
+              <p>データが消えた後は、まずニックネームを登録してタイトル画面へ進み、クラウド保存から戻してください。</p>
+              <p>合言葉は忘れないようにメモしておいてください。他のサービスで使っているパスワードは使わないでください。</p>
+            </div>
+          </div>
+          <div class="ht-page" data-ht-page>
+            <div class="ht-fig"><div class="ht-fig-art" style="font-size:4.5rem; line-height:1.4;" aria-hidden="true">🎵</div></div>
+            <h3 class="ht-title">⑥ 音楽とアップデート</h3>
+            <div class="ht-body">
+              <p>他のアプリで音楽を聴きながら遊ぶときは、<b>他のアプリの音楽を優先</b>をONにしてください。ゲームのBGMを止めて効果音だけになり、他のアプリの音楽が止まりません。</p>
+            </div>
+            <button class="btn music-priority-toggle js-music-priority-toggle" id="btn-music-priority" type="button" aria-pressed="false" aria-label="他のアプリの音楽を優先する設定をオンにする。ONにするとBGMを止めて効果音だけになり、他のアプリの音楽を止めません"><span class="mp-label"><svg class="mp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="nw">他のアプリの音楽を優先</span></span><span class="mp-state">OFF</span></button>
+            <div class="ht-body" style="margin-top:12px;">
+              <p>公開ごとの更新内容は、<b>アップデート履歴</b>で確認できます。</p>
+            </div>
+            <button class="btn ht-changelog-open" id="btn-changelog-open" type="button"><span aria-hidden="true">📜</span><span class="nw">アップデート履歴を みる</span><span class="update-badge hidden" id="update-new-badge">NEW</span></button>
+          </div>
         </div>
         <div class="ht-nav">
           <button class="btn ht-arrow" id="btn-ht-prev" type="button">‹ 前へ</button>
           <div class="ht-mid">
-            <div class="ht-count mono" id="ht-count">1 / 4</div>
+            <div class="ht-count mono" id="ht-count">1 / 6</div>
             <div class="ht-dots" id="ht-dots"></div>
           </div>
           <button class="btn ht-arrow" id="btn-ht-next" type="button">次へ ›</button>
@@ -3450,10 +3651,10 @@
       <!-- ======== PVP（たいせん：部屋コードで友達とリアルタイム対戦） ======== -->
       <section id="screen-pvp" class="hidden">
         <div class="ht-head">
-          <h2>⚔️ たいせん</h2>
+          <h2>⚔️ 決闘</h2>
         </div>
         <div id="pvp-lobby">
-          <p class="sec-note"><span class="nw">部屋コード4桁</span>で友達と<span class="nw">リアルタイム対戦</span>できます。それぞれ別の<span class="nw">レンタル候補6匹</span>から<b>3匹</b>を選んで戦います。候補はどちらも<span class="nw">強めの構成</span>でそろっています。入室後は<span class="nw">待機画面</span>でルールを確認し、<span class="nw">両者が準備OK</span>になるとレンタル選択に進みます。</p>
+          <p class="sec-note"><span class="nw">部屋コード4桁</span>で友達と<span class="nw">リアルタイム対戦</span>できます。それぞれ別の<span class="nw">レンタル候補6匹</span>から<b>3匹</b>を選んで戦います。候補はどちらも<span class="nw">強めの構成</span>でそろっています。入室後は<span class="nw">待機画面</span>でルールを確認し、<span class="nw">両者が準備OK</span>になるとレンタル選択に進みます。<span class="nw">勝ち負けでレートが動き</span>、<span class="nw">ランキングの決闘部門に</span><span class="nw">載ります</span>。</p>
           <div class="panel pvp-panel">
             <h3>部屋を作る</h3>
             <p>部屋コードが出ます。コードを友達に伝えて、入ってもらってください。</p>
@@ -3468,6 +3669,7 @@
             </div>
           </div>
           <p class="pvp-status" id="pvp-lobby-status" role="status"></p>
+          <button class="btn pvp-ranking-open" id="btn-pvp-ranking-open" type="button">🏆 決闘ランキング</button>
         </div>
         <div id="pvp-wait" class="hidden">
           <div class="panel pvp-panel" style="text-align:center;">
@@ -3487,12 +3689,12 @@
           <div class="panel pvp-panel">
             <h3>参加者</h3>
             <div class="pvp-member">
-              <span class="pvp-member-main"><b class="pvp-member-name" id="pvp-room-host-name"></b><span class="pvp-member-role">部屋を作った側</span></span>
+              <span class="pvp-member-main"><b class="pvp-member-name" id="pvp-room-host-name"></b><span class="pvp-member-role">部屋を作った側</span><span class="pvp-member-rating" id="pvp-room-host-rating"></span></span>
               <span class="pvp-ready-badge" id="pvp-room-host-ready">準備中…</span>
             </div>
             <div class="pvp-vs-line"><span class="pvp-vs">VS</span></div>
             <div class="pvp-member">
-              <span class="pvp-member-main"><b class="pvp-member-name" id="pvp-room-guest-name"></b><span class="pvp-member-role">入った側</span></span>
+              <span class="pvp-member-main"><b class="pvp-member-name" id="pvp-room-guest-name"></b><span class="pvp-member-role">入った側</span><span class="pvp-member-rating" id="pvp-room-guest-rating"></span></span>
               <span class="pvp-ready-badge" id="pvp-room-guest-ready">準備中…</span>
             </div>
             <p class="pvp-score-line" id="pvp-room-score" role="status"></p>
@@ -3703,6 +3905,7 @@
         <div id="pvp-result-icon" style="font-size:3rem;">🏆</div>
         <h2 id="pvp-result-title">勝利！</h2>
         <p id="pvp-result-text" style="text-align:center;"></p>
+        <p class="pvp-rating-line" id="pvp-result-rating" role="status"></p>
         <p class="pvp-score-line" id="pvp-result-score" role="status"></p>
         <p class="pvp-status" id="pvp-result-status" role="status"></p>
         <div style="display:grid;gap:8px;margin-top:10px;">
@@ -5967,7 +6170,7 @@
       if ((RUN.wins||0) > REC.best) REC.best = RUN.wins;
     }
     function saveRecordsLocal(){ if (G.testStage) return; /* テスト中は記録を保存しない */ try{ storeSet(REC_KEY, JSON.stringify(REC)); }catch(e){} }
-    function saveRecords(){ if (G.testStage) return; saveRecordsLocal(); scheduleOnlineRankingSync(); /* ランキング対象の記録更新（ラン終了・到達更新など）のたびにオンラインランキングへ送る。送信自体は遅延＋重複防止つき */ }
+    function saveRecords(){ if (G.testStage) return; saveRecordsLocal(); scheduleOnlineRankingSync(); scheduleCloudAutosave(); /* ランキング対象の記録更新（ラン終了・到達更新など）のたびにオンラインランキングへ送る。送信自体は遅延＋重複防止つき。クラウド自動保存も同じ節目で送る */ }
     /* ---- 個人の挑戦記録（端末内のみ） ----
        RUN.historyNo が現在のランに対応する履歴番号。レンタル選択前は 0 のままで、
        1戦目のバトル開始時に初めて履歴を作って数える。道具屋・イベントへ入った
@@ -6205,20 +6408,31 @@
       return !!(hasHistory || recBestTotal(m) > 0 || recFullClears(m) > 0);
     }
     function hasOnlineRecord(mode){ return !!(hasNickname() && hasRankingRecord(mode)); }
-    /* ランキングのモード分離：通常とハードは別行で送信する。
+    /* ランキングのモード分離：通常とハードとたいせんは別行で送信する。
        ハード行は client_id に '-hard' を付け、attempts 列に 1 を入れて判別する
        （通常行は attempts=0。個人の挑戦回数自体は従来どおり送らない）。
+       たいせん行は client_id に '-pvp' を付け、attempts 列に 2 を入れる。
+       クラウド保存行は attempts=3 で、ランキング一覧には出さない。
        一覧取得では attempts で絞り込むため、client_id を公開せずに分けられる。 */
     var rankingMode = 'normal';
+    /* ランキング画面の戻り先：タイトルから開いたら 'title'、
+       たいせんロビーから開いたら 'pvp'（戻るとロビーへ帰る）。
+       タブ切替・更新では変えない */
+    var rankingReturn = 'title';
     function rankingModeFilter(mode){
-      return mode === 'hard' ? '&attempts=eq.1' : '&or=' + encodeURIComponent('(attempts.eq.0,attempts.is.null)');
+      if (mode === 'hard') return '&attempts=eq.1';
+      if (mode === 'pvp') return '&attempts=eq.2';
+      return '&or=' + encodeURIComponent('(attempts.eq.0,attempts.is.null)');
     }
     function syncRankingTabs(){
-      var bn = $('btn-rank-normal'), bh = $('btn-rank-hard');
-      if (bn){ bn.classList.toggle('selected', rankingMode !== 'hard'); bn.setAttribute('aria-pressed', rankingMode !== 'hard' ? 'true' : 'false'); }
+      var bn = $('btn-rank-normal'), bh = $('btn-rank-hard'), bp = $('btn-rank-pvp');
+      if (bn){ bn.classList.toggle('selected', rankingMode === 'normal'); bn.setAttribute('aria-pressed', rankingMode === 'normal' ? 'true' : 'false'); }
       if (bh){ bh.classList.toggle('selected', rankingMode === 'hard'); bh.setAttribute('aria-pressed', rankingMode === 'hard' ? 'true' : 'false'); }
+      if (bp){ bp.classList.toggle('selected', rankingMode === 'pvp'); bp.setAttribute('aria-pressed', rankingMode === 'pvp' ? 'true' : 'false'); }
       var note = $('ranking-note');
-      if (note) note.innerHTML = rankingMode === 'hard'
+      if (note) note.innerHTML = rankingMode === 'pvp'
+        ? '<span class="nw">決闘の</span><span class="nw">ランキングです</span>。<span class="nw">勝つとレートが上がり</span>、<span class="nw">負けると下がります</span>。<span class="nw">強い相手に勝つほど</span><span class="nw">大きく上がります</span>。<span class="nw">ニックネームとレートと</span><span class="nw">勝ち数と負け数が</span><span class="nw">オンラインランキングに送信されます</span>。'
+        : rankingMode === 'hard'
         ? '<span class="nw">ハードモードの</span><span class="nw">ランキングです</span>。<span class="nw">通常モードの記録とは</span><span class="nw">分けて集計されます</span>。' + (hardUnlocked() ? '' : '<span class="nw">ハードモードは</span><span class="nw">完全クリアすると</span><span class="nw">解禁されます</span>。')
         : '<span class="nw">通常モードの</span><span class="nw">ランキングです</span>。<span class="nw">ハードモードの記録とは</span><span class="nw">分けて集計されます</span>。<span class="nw">ニックネーム・最高到達・</span><span class="nw">完全クリア回数と、</span><span class="nw">最高到達時の</span><span class="nw">最終パーティが</span><span class="nw">オンラインランキングに送信されます</span>。';
     }
@@ -6237,7 +6451,7 @@
       return fetch(url, o).then(function(r){ clearTimeout(timer); return r; }, function(e){ clearTimeout(timer); throw e; });
     }
     var _syncTimer = null;
-    var _syncState = { normal:{promise:null, sig:'', synced:''}, hard:{promise:null, sig:'', synced:''} };
+    var _syncState = { normal:{promise:null, sig:'', synced:''}, hard:{promise:null, sig:'', synced:''}, pvp:{promise:null, sig:'', synced:''} };
     var _partyColumnMissing = false; /* party 列が無い環境を一度検知したら、以後は party 無しで送る（再読み込みで再判定） */
     function postRankingPayload(payload){
       return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings', {
@@ -6344,7 +6558,571 @@
     function scheduleOnlineRankingSync(){
       if (typeof SUPABASE_URL === 'undefined') return;
       if (_syncTimer) clearTimeout(_syncTimer);
-      _syncTimer = setTimeout(function(){ _syncTimer = null; syncOnlineRanking(false, 'normal'); syncOnlineRanking(false, 'hard'); }, 800); /* 変わっていないモードは署名判定で送らない */
+      _syncTimer = setTimeout(function(){ _syncTimer = null; syncOnlineRanking(false, 'normal'); syncOnlineRanking(false, 'hard'); syncPvpRanking(false); }, 800); /* 変わっていないモードは署名判定で送らない */
+    }
+    /* ================= たいせんレート =================
+       Elo方式。初期値1500、K=32。同レート同士なら勝ち+16／負け-16で、
+       強い相手に勝つほど大きく上がり、弱い相手に負けるほど大きく下がる。
+       レート・勝ち数・負け数は端末内に保存し、rankings テーブルへも送る。
+       たいせん行は client_id に '-pvp' を付け、attempts=2 で判別する。
+       best_floor 列には上限があるためレートは入れず、party 列に
+       {"rating":1516,"wins":3,"losses":1} のJSON文字列で保存する。
+       clears 列には勝ち数を入れる。降参・切断も負けとして下がる。 */
+    var PVP_RATING_KEY = 'bf_pvp_rating_v1';
+    var PVP_RATING_INITIAL = 1500;
+    var PVP_RATING_K = 32;
+    function cleanPvpRating(v){
+      var n = Math.round(Number(v));
+      if (!isFinite(n)) return null;
+      return Math.max(100, Math.min(4000, n));
+    }
+    function loadPvpRatingRecord(){
+      var o = null;
+      try{ o = JSON.parse(storeGet(PVP_RATING_KEY) || 'null'); }catch(e){}
+      if (!o || typeof o !== 'object') o = {};
+      var rating = cleanPvpRating(o.rating);
+      return {
+        rating: rating === null ? PVP_RATING_INITIAL : rating,
+        wins: Math.max(0, Math.min(999999, Math.floor(Number(o.wins) || 0))),
+        losses: Math.max(0, Math.min(999999, Math.floor(Number(o.losses) || 0)))
+      };
+    }
+    function savePvpRatingRecord(rec){
+      try{ storeSet(PVP_RATING_KEY, JSON.stringify(rec)); }catch(e){}
+    }
+    function hasPvpRecord(){
+      var rec = loadPvpRatingRecord();
+      return rec.wins + rec.losses > 0;
+    }
+    function pvpEloDelta(myRating, oppRating, won){
+      var expected = 1 / (1 + Math.pow(10, (oppRating - myRating) / 400));
+      var delta = Math.round(PVP_RATING_K * ((won ? 1 : 0) - expected));
+      if (won && delta < 1) delta = 1; /* 格下に勝っても最低1は上がる */
+      if (!won && delta > -1) delta = -1; /* 格上に負けても最低1は下がる */
+      return delta;
+    }
+    function parsePvpRatingParty(input){
+      var o = input;
+      if (typeof o === 'string'){
+        if (!o) return null;
+        try{ o = JSON.parse(o); }catch(e){ return null; }
+      }
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+      var rating = cleanPvpRating(o.rating);
+      if (rating === null) return null;
+      return {
+        rating: rating,
+        wins: Math.max(0, Math.min(999999, Math.floor(Number(o.wins) || 0))),
+        losses: Math.max(0, Math.min(999999, Math.floor(Number(o.losses) || 0)))
+      };
+    }
+    function syncPvpRanking(force){
+      if (G.testStage) return Promise.resolve(false); /* テストモードの結果は送信しない */
+      if (!hasNickname() || !hasPvpRecord()) return Promise.resolve(false); /* ニックネーム未登録・未対戦なら送らない */
+      var rec = loadPvpRatingRecord();
+      var payload = {
+        client_id: CLIENT_ID + '-pvp',
+        name: PLAYER_NAME.slice(0, 12),
+        best_floor: 0,
+        clears: rec.wins,
+        attempts: 2, /* たいせん行の判別用 */
+        party: JSON.stringify({ rating:rec.rating, wins:rec.wins, losses:rec.losses }),
+        updated_at: new Date().toISOString()
+      };
+      var sig = [payload.client_id, payload.name, payload.clears, payload.party].join('|');
+      var st = _syncState.pvp;
+      if (st.promise && st.sig === sig) return st.promise;
+      if (!force && st.synced === sig) return Promise.resolve(true);
+      st.sig = sig;
+      st.promise = postRankingPayload(payload).then(function(r){
+        st.promise = null;
+        if (r && r.ok){ st.synced = sig; return true; }
+        return false; /* party列が無い環境ではレートを保存できないため、party無しでは送り直さない */
+      }).catch(function(){ st.promise = null; return false; });
+      return st.promise;
+    }
+    function localPvpRankingRow(){
+      var rec = loadPvpRatingRecord();
+      return { name:playerDisplayName(), rating:rec.rating, wins:rec.wins, losses:rec.losses, me:true, updatedAt:null };
+    }
+    function renderPvpRankingRows(rows){
+      var wrap = $('ranking-list'); if (!wrap) return;
+      if (!rows.length){
+        wrap.innerHTML = '<div class="panel rank-empty">まだ記録がありません。</div>';
+        return;
+      }
+      var prevRating = null, prevRankNo = 0;
+      wrap.innerHTML = rows.map(function(r, i){
+        var rating = cleanPvpRating(r.rating) || PVP_RATING_INITIAL;
+        var wins = Math.max(0, Math.floor(Number(r.wins) || 0));
+        var losses = Math.max(0, Math.floor(Number(r.losses) || 0));
+        var explicitRankNo = Math.floor(Number(r.rankNo) || 0);
+        var rankNo = explicitRankNo >= 1 ? explicitRankNo
+          : (prevRankNo >= 1 && rating === prevRating ? prevRankNo : (i + 1));
+        prevRating = rating; prevRankNo = rankNo;
+        return (r.dividerBefore ? '<div class="rank-divider">あなたの記録</div>' : '')
+          + '<div class="panel rank-row' + (r.me ? ' me' : '') + '">'
+          + '<div class="rank-top"><span class="rank-no mono">' + rankNo + '</span>'
+          + '<span class="rank-main"><span class="rank-name">' + escapeHtml(r.name) + (r.me ? ' <span class="rank-you">あなた</span>' : '') + '</span>'
+          + '<span class="rank-sub"><span class="nw">' + wins + '勝</span> ／ <span class="nw">' + losses + '敗</span></span></span>'
+          + '<span class="rank-rate"><span class="rr-lab">レート</span><span class="rr-val">' + rating + '</span></span>'
+          + '</div></div>';
+      }).join('');
+    }
+    function renderPvpRankingLocal(){
+      if (hasPvpRecord()) renderPvpRankingRows([localPvpRankingRow()]);
+      else renderPvpRankingRows([]);
+    }
+    /* 同名のたいせん記録はレートが一番高い行だけを表示する。
+       同レートなら勝ち数が多い行、それも同じなら自分の行を優先する */
+    function dedupePvpRankingRows(rows){
+      var byName = {}, order = [];
+      rows.forEach(function(r, i){
+        var key = r.unnamed ? ('__unnamed_' + i) : r.name.replace(/^\s+|\s+$/g, '');
+        var cur = byName[key];
+        if (!cur){ byName[key] = r; order.push(key); return; }
+        var better = (r.rating !== cur.rating) ? r.rating > cur.rating
+          : (r.wins !== cur.wins) ? r.wins > cur.wins
+          : (r.losses !== cur.losses) ? r.losses < cur.losses
+          : (r.me && !cur.me);
+        if (better){
+          r.updatedAt = earlierUpdatedAt(r.updatedAt, cur.updatedAt);
+          byName[key] = r;
+        } else {
+          cur.updatedAt = earlierUpdatedAt(cur.updatedAt, r.updatedAt);
+        }
+      });
+      return order.map(function(k){ return byName[k]; });
+    }
+    function openPvpRanking(refresh){
+      rankingMode = 'pvp';
+      syncRankingTabs();
+      if (!refresh) renderPvpRankingLocal();
+      setRankingStatus(refresh
+        ? '<span class="nw">ランキングを</span><span class="nw">更新しています…</span>'
+        : '<span class="nw">みんなのランキングを</span><span class="nw">読み込んでいます…</span>');
+      setRankingRefreshLoading(true);
+      showScreen('ranking');
+      var seq = ++_rankingSeq;
+      syncPvpRanking(true).then(function(){
+        return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=name,clears,party,updated_at,attempts&client_id=neq.connection-test&updated_at=gte.' + encodeURIComponent(RANKING_RESET_AT) + rankingModeFilter('pvp') + '&order=updated_at.asc&limit=1000', {
+          method: 'GET',
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        });
+      }).then(function(r){
+        if (!r || !r.ok) throw new Error('pvp ranking fetch failed');
+        return r.json();
+      }).then(function(data){
+        if (seq !== _rankingSeq) return;
+        var rows = (Array.isArray(data) ? data : [])
+          .filter(function(r){ return !!r && r.attempts === 2; })
+          .map(function(r){
+            var rec = parsePvpRatingParty(r.party);
+            if (!rec) return null;
+            return {
+              name: String(r.name || '（未登録）').slice(0, 12),
+              unnamed: !String(r.name || '').replace(/^\s+|\s+$/g, ''),
+              rating: rec.rating,
+              wins: rec.wins || Math.max(0, Math.floor(Number(r.clears) || 0)),
+              losses: rec.losses,
+              updatedAt: (typeof r.updated_at === 'string' ? r.updated_at : null),
+              me: false
+            };
+          })
+          .filter(function(r){ return !!r; });
+        if (hasNickname() && hasPvpRecord()) rows.push(localPvpRankingRow());
+        rows = dedupePvpRankingRows(rows);
+        rows.sort(function(a, b){
+          var d = (b.rating - a.rating) || (b.wins - a.wins) || (a.losses - b.losses);
+          if (d) return d;
+          var ta = a.updatedAt ? Date.parse(a.updatedAt) : NaN;
+          var tb = b.updatedAt ? Date.parse(b.updatedAt) : NaN;
+          if (isNaN(ta) && isNaN(tb)) return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+          if (isNaN(ta)) return 1;
+          if (isNaN(tb)) return -1;
+          return (ta - tb) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0));
+        });
+        var myName = hasNickname() ? PLAYER_NAME.replace(/^\s+|\s+$/g, '').slice(0, 12) : '';
+        var myRow = null, myIndex = -1;
+        if (myName){
+          for (var ri = 0; ri < rows.length; ri++){
+            if (!rows[ri].unnamed && rows[ri].name.replace(/^\s+|\s+$/g, '') === myName){
+              myRow = rows[ri]; myIndex = ri; break;
+            }
+          }
+          if (myRow) myRow.me = true;
+        }
+        if (!rows.length){
+          renderPvpRankingRows([]);
+          setRankingStatus(hasNickname()
+            ? '<span class="nw">決闘をすると、</span><span class="nw">ここに記録が載ります。</span>'
+            : '<span class="nw">ニックネームを登録して</span><span class="nw">決闘をすると、</span><span class="nw">ここに記録が載ります。</span>');
+          setRankingRefreshLoading(false);
+          return;
+        }
+        var cut = Math.min(50, rows.length);
+        while (cut < rows.length && cut < 100 && rows[cut].rating === rows[cut - 1].rating) cut++;
+        var shown = rows.slice(0, cut);
+        if (myRow && myIndex >= cut){
+          myRow.dividerBefore = true;
+          myRow.rankNo = rows.filter(function(r){ return r.rating > myRow.rating; }).length + 1;
+          shown.push(myRow);
+        } else if (!myRow && hasPvpRecord()){
+          var mine = localPvpRankingRow();
+          mine.dividerBefore = true;
+          mine.rankNo = rows.filter(function(r){ return r.rating > mine.rating; }).length + 1;
+          shown.push(mine);
+        }
+        renderPvpRankingRows(shown);
+        setRankingStatus(hasNickname() ? '' : '<span class="nw">ニックネームを登録すると、</span><span class="nw">あなたの記録も</span><span class="nw">ランキングに載ります。</span>');
+        setRankingRefreshLoading(false);
+      }).catch(function(){
+        if (seq !== _rankingSeq) return;
+        renderPvpRankingLocal();
+        setRankingStatus(hasPvpRecord()
+          ? '<span class="nw">通信できないため、</span><span class="nw">この端末の記録だけを</span><span class="nw">表示しています。</span>'
+          : '<span class="nw">通信できないため、</span><span class="nw">みんなの記録を</span><span class="nw">表示できません。</span>');
+        setRankingRefreshLoading(false);
+      });
+    }
+
+    /* ================= クラウド保存 =================
+       rankings テーブルを流用し、attempts=3 の行にセーブデータ全体を保存する。
+       client_id はニックネームと合言葉からSHA-256で導出した文字列で、
+       合言葉そのものはサーバーへ送らない。party 列に、ゲームが使う
+       localStorageキー（bf_ と neziki_ で始まるもの全部）のJSONを入れる。
+       本人IDも含めて復元するので、ランキングの同一人物として引き継げる。
+       一度保存したら導出キーだけを端末内に保持し、節目で自動保存する。
+       導出キー自体は保存データに含めない。復元時は入力された
+       ニックネームと合言葉から導出したキーを端末内だけに保存し、
+       自動保存を有効にする。
+       合言葉を知る人は上書きできるため、他のサービスのパスワードは使わない。 */
+    var CLOUD_META_KEY = 'bf_cloud_save_v1';
+    var _cloudTimer = null;
+    var _cloudLastSig = '';
+    var _cloudBusy = false;
+    var _cloudPending = null; /* {type:'save', key, nickname} / {type:'restore', data} */
+    function cloudLoadMeta(){
+      var o = null;
+      try{ o = JSON.parse(storeGet(CLOUD_META_KEY) || 'null'); }catch(e){}
+      if (!o || typeof o !== 'object') return null;
+      if (typeof o.key !== 'string' || !/^cloud-[0-9a-f]{64}$/.test(o.key)) return null;
+      return { key:o.key, nickname:String(o.nickname || '').slice(0, 12) };
+    }
+    function cloudSaveMeta(meta){
+      try{ storeSet(CLOUD_META_KEY, JSON.stringify(meta)); }catch(e){}
+    }
+    function cloudIsGameKey(k){
+      return typeof k === 'string' && (k.indexOf('bf_') === 0 || k.indexOf('neziki_') === 0);
+    }
+    function cloudCollectData(){
+      var data = {}, keys = [];
+      try{
+        for (var i = 0; i < localStorage.length; i++){
+          var k = localStorage.key(i);
+          if (cloudIsGameKey(k) && k !== CLOUD_META_KEY) keys.push(k); /* 導出キーは保存データに含めない */
+        }
+      }catch(e){}
+      keys.sort();
+      keys.forEach(function(k){
+        var v = storeGet(k);
+        if (typeof v === 'string') data[k] = v;
+      });
+      return data;
+    }
+    function cloudBuildPayload(key, nickname){
+      var data = cloudCollectData();
+      var sig = JSON.stringify(data);
+      return {
+        sig: sig,
+        payload: {
+          client_id: key,
+          name: nickname.slice(0, 12),
+          best_floor: 0,
+          clears: 0,
+          attempts: 3, /* クラウド保存行の判別用 */
+          party: JSON.stringify({ v:1, savedAt:new Date().toISOString(), data:data }),
+          updated_at: new Date().toISOString()
+        }
+      };
+    }
+    function cloudParseSaveData(party){
+      var o = party;
+      if (typeof o === 'string'){
+        if (!o) return null;
+        try{ o = JSON.parse(o); }catch(e){ return null; }
+      }
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+      var data = (o.data && typeof o.data === 'object' && !Array.isArray(o.data)) ? o.data : o;
+      var out = {}, count = 0, total = 0;
+      for (var k in data){
+        if (!cloudIsGameKey(k) || k === CLOUD_META_KEY) continue; /* 導出キーは復元データから取り込まない */
+        var v = data[k];
+        if (typeof v !== 'string') continue;
+        count++; total += k.length + v.length;
+        if (count > 200 || total > 2000000) return null;
+        out[k] = v;
+      }
+      return count ? out : null;
+    }
+    function cloudApplySaveData(data){
+      var remove = [];
+      try{
+        for (var i = 0; i < localStorage.length; i++){
+          var k = localStorage.key(i);
+          if (cloudIsGameKey(k)) remove.push(k);
+        }
+      }catch(e){}
+      remove.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+      for (var key in data) localStorage.setItem(key, data[key]);
+    }
+    /* SHA-256（crypto.subtle が使えない環境向けのフォールバック） */
+    function cloudSha256HexSync(text){
+      var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+      var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      var bytes;
+      if (typeof TextEncoder !== 'undefined') bytes = Array.prototype.slice.call(new TextEncoder().encode(text));
+      else {
+        var enc = unescape(encodeURIComponent(text));
+        bytes = [];
+        for (var i = 0; i < enc.length; i++) bytes.push(enc.charCodeAt(i) & 0xff);
+      }
+      var bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while (bytes.length % 64 !== 56) bytes.push(0);
+      for (var s = 7; s >= 0; s--) bytes.push(Math.floor(bitLen / Math.pow(2, s * 8)) & 0xff);
+      function rotr(x, n){ return (x >>> n) | (x << (32 - n)); }
+      var w = new Array(64);
+      for (var off = 0; off < bytes.length; off += 64){
+        var t;
+        for (t = 0; t < 16; t++){
+          w[t] = ((bytes[off + t * 4] << 24) | (bytes[off + t * 4 + 1] << 16) | (bytes[off + t * 4 + 2] << 8) | bytes[off + t * 4 + 3]) >>> 0;
+        }
+        for (t = 16; t < 64; t++){
+          var s0 = (rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3)) >>> 0;
+          var s1 = (rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10)) >>> 0;
+          w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+        }
+        var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (t = 0; t < 64; t++){
+          var S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+          var ch = ((e & f) ^ (~e & g)) >>> 0;
+          var temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+          var S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+          var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+          var temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+      }
+      return H.map(function(x){ return ('0000000' + x.toString(16)).slice(-8); }).join('');
+    }
+    function cloudDeriveKey(nickname, passphrase){
+      var text = 'fukami-inspire-cloud-v1\n' + nickname + '\n' + passphrase;
+      if (window.crypto && crypto.subtle && typeof crypto.subtle.digest === 'function' && typeof TextEncoder !== 'undefined'){
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function(buf){
+          var hex = Array.prototype.map.call(new Uint8Array(buf), function(b){
+            return ('0' + b.toString(16)).slice(-2);
+          }).join('');
+          return 'cloud-' + hex;
+        }).catch(function(){ return 'cloud-' + cloudSha256HexSync(text); });
+      }
+      return Promise.resolve('cloud-' + cloudSha256HexSync(text));
+    }
+    function cloudFetchRow(key){
+      return fetchWithTimeout(SUPABASE_URL + '/rest/v1/rankings?select=name,party,updated_at,attempts&client_id=eq.' + encodeURIComponent(key) + '&attempts=eq.3&limit=1', {
+        method: 'GET',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+      }).then(function(r){
+        if (!r || !r.ok) throw new Error('cloud fetch failed');
+        return r.json();
+      }).then(function(data){
+        if (!Array.isArray(data) || !data.length) return null;
+        return data[0];
+      });
+    }
+    function cloudPostSave(key, nickname){
+      var built = cloudBuildPayload(key, nickname);
+      return postRankingPayload(built.payload).then(function(r){
+        if (!r || !r.ok) throw new Error('cloud save failed');
+        _cloudLastSig = built.sig;
+        return true;
+      });
+    }
+    /* 節目での自動保存：導出キーが端末内にあり、保存先のニックネームと
+       今のニックネームが同じ時だけ送る。失敗してもゲームは止めない */
+    function scheduleCloudAutosave(){
+      if (G.testStage) return;
+      var meta = cloudLoadMeta();
+      if (!meta) return;
+      if (!hasNickname() || PLAYER_NAME.replace(/^\s+|\s+$/g, '') !== meta.nickname) return;
+      if (_cloudTimer) clearTimeout(_cloudTimer);
+      _cloudTimer = setTimeout(function(){
+        _cloudTimer = null;
+        if (G.testStage) return;
+        var m = cloudLoadMeta();
+        if (!m || !hasNickname() || PLAYER_NAME.replace(/^\s+|\s+$/g, '') !== m.nickname) return;
+        var built = cloudBuildPayload(m.key, m.nickname);
+        if (built.sig === _cloudLastSig) return; /* 変わっていなければ送らない */
+        postRankingPayload(built.payload).then(function(r){
+          if (r && r.ok) _cloudLastSig = built.sig;
+        }).catch(function(){});
+      }, 1200);
+    }
+    function cloudSetMsg(msg, isError){
+      var el = $('cloud-msg'); if (!el) return;
+      el.textContent = msg || '';
+      el.style.color = isError ? 'var(--brick)' : 'var(--teal)';
+    }
+    function cloudSyncAutoUI(){
+      var meta = cloudLoadMeta();
+      var el = $('cloud-auto-status');
+      var stopBtn = $('btn-cloud-stop-auto');
+      if (stopBtn) stopBtn.classList.toggle('hidden', !meta);
+      if (!el) return;
+      if (!meta){ el.textContent = ''; return; }
+      if (hasNickname() && PLAYER_NAME.replace(/^\s+|\s+$/g, '') !== meta.nickname){
+        el.textContent = '自動保存の保存先は「' + meta.nickname + '」です。今のニックネームと違うため、自動保存は止まっています。新しいニックネームで保存し直してください。';
+      } else {
+        el.textContent = '自動保存が有効です。保存先のニックネームは「' + meta.nickname + '」です。節目ごとに自動で上書き保存します。';
+      }
+    }
+    function cloudSetBusy(busy){
+      _cloudBusy = !!busy;
+      ['btn-cloud-save','btn-cloud-restore','btn-cloud-confirm-yes','btn-cloud-confirm-no'].forEach(function(id){
+        var el = $(id); if (el) el.disabled = !!busy;
+      });
+    }
+    function cloudHideConfirm(){
+      _cloudPending = null;
+      var box = $('cloud-confirm'); if (box) box.classList.add('hidden');
+    }
+    function cloudShowConfirm(text, yesLabel, pending){
+      _cloudPending = pending;
+      var box = $('cloud-confirm'), tx = $('cloud-confirm-text'), yes = $('btn-cloud-confirm-yes');
+      if (tx) tx.textContent = text;
+      if (yes) yes.textContent = yesLabel;
+      if (box) box.classList.remove('hidden');
+    }
+    function openCloud(){
+      var meta = cloudLoadMeta();
+      var nameInp = $('cloud-name-input');
+      if (nameInp) nameInp.value = hasNickname() ? PLAYER_NAME : (meta ? meta.nickname : '');
+      var p1 = $('cloud-pass-input'), p2 = $('cloud-pass2-input');
+      if (p1){ p1.value = ''; p1.type = 'password'; }
+      if (p2){ p2.value = ''; p2.type = 'password'; }
+      var tg = $('btn-cloud-pass-toggle');
+      if (tg){ tg.textContent = '表示する'; tg.setAttribute('aria-pressed', 'false'); }
+      cloudHideConfirm();
+      cloudSetMsg('', false);
+      cloudSyncAutoUI();
+      var back = $('btn-cloud-back');
+      if (back) back.textContent = nicknameGate ? 'ニックネーム登録へ もどる' : 'タイトルへ もどる';
+      showScreen('cloud');
+    }
+    function cloudReadForm(forSave){
+      var nickname = String(($('cloud-name-input') || {}).value || '').replace(/^\s+|\s+$/g, '').slice(0, 12);
+      var pass = String(($('cloud-pass-input') || {}).value || '');
+      var pass2 = String(($('cloud-pass2-input') || {}).value || '');
+      if (!nickname){ cloudSetMsg('ニックネームを入力してください。', true); return null; }
+      if (Array.from(pass).length < 4){ cloudSetMsg('合言葉は4文字以上にしてください。', true); return null; }
+      if (forSave && pass !== pass2){ cloudSetMsg('合言葉の確認が一致しません。もう一度入力してください。', true); return null; }
+      return { nickname:nickname, passphrase:pass };
+    }
+    function cloudDoSave(key, nickname){
+      cloudSetBusy(true);
+      cloudSetMsg('保存しています…', false);
+      return cloudPostSave(key, nickname).then(function(){
+        cloudSaveMeta({ key:key, nickname:nickname });
+        cloudHideConfirm();
+        cloudSyncAutoUI();
+        cloudSetMsg('保存しました。次からは節目ごとに自動で上書き保存します。', false);
+        seConfirm();
+      }).catch(function(){
+        cloudSetMsg('通信できないため、保存できませんでした。時間をおいてもう一度お試しください。', true);
+      }).then(function(){ cloudSetBusy(false); });
+    }
+    function cloudPressSave(){
+      if (_cloudBusy) return;
+      var form = cloudReadForm(true);
+      if (!form) return;
+      cloudHideConfirm();
+      cloudSetBusy(true);
+      cloudSetMsg('確認しています…', false);
+      cloudDeriveKey(form.nickname, form.passphrase).then(function(key){
+        var meta = cloudLoadMeta();
+        if (meta && meta.key === key){
+          cloudSetBusy(false);
+          return cloudDoSave(key, form.nickname);
+        }
+        return cloudFetchRow(key).then(function(row){
+          cloudSetBusy(false);
+          if (row){
+            cloudSetMsg('', false);
+            cloudShowConfirm('同じニックネームと合言葉の保存データが既にあります。今のデータで上書きしますか？', '上書きして保存する',
+              { type:'save', key:key, nickname:form.nickname });
+          } else {
+            return cloudDoSave(key, form.nickname);
+          }
+        });
+      }).catch(function(){
+        cloudSetBusy(false);
+        cloudSetMsg('通信できないため、保存できませんでした。時間をおいてもう一度お試しください。', true);
+      });
+    }
+    function cloudPressRestore(){
+      if (_cloudBusy) return;
+      var form = cloudReadForm(false);
+      if (!form) return;
+      cloudHideConfirm();
+      cloudSetBusy(true);
+      cloudSetMsg('探しています…', false);
+      var derivedKey = '';
+      cloudDeriveKey(form.nickname, form.passphrase).then(function(key){
+        derivedKey = key;
+        return cloudFetchRow(key);
+      }).then(function(row){
+        cloudSetBusy(false);
+        if (!row){
+          cloudSetMsg('見つかりませんでした。ニックネームと合言葉を確認してください。', true);
+          return;
+        }
+        var data = cloudParseSaveData(row.party);
+        if (!data){
+          cloudSetMsg('保存データが壊れているため、復元できませんでした。', true);
+          return;
+        }
+        cloudSetMsg('', false);
+        cloudShowConfirm('今のデータは上書きされます。よろしいですか？', '上書きして復元する',
+          { type:'restore', data:data, key:derivedKey, nickname:form.nickname });
+      }).catch(function(){
+        cloudSetBusy(false);
+        cloudSetMsg('通信できないため、復元できませんでした。時間をおいてもう一度お試しください。', true);
+      });
+    }
+    function cloudPressConfirmYes(){
+      if (_cloudBusy || !_cloudPending) return;
+      var pending = _cloudPending;
+      if (pending.type === 'save'){
+        cloudDoSave(pending.key, pending.nickname);
+        return;
+      }
+      if (pending.type === 'restore'){
+        cloudSetBusy(true);
+        cloudSetMsg('復元しています…', false);
+        try{
+          cloudApplySaveData(pending.data);
+          if (pending.key && pending.nickname) cloudSaveMeta({ key:pending.key, nickname:pending.nickname }); /* 復元後も自動保存を続ける。キーは端末内だけに置く */
+        }catch(e){
+          cloudSetBusy(false);
+          cloudSetMsg('復元できませんでした。端末の空き容量を確認してください。', true);
+          return;
+        }
+        cloudHideConfirm();
+        location.reload();
+      }
     }
     function savePlayerName(){
       var inp = $('profile-name-input');
@@ -6359,7 +7137,8 @@
       PLAYER_NAME = v;
       try{ storeSet(NAME_KEY, v); }catch(e){}
       refreshTitle(); renderRanking(rankingMode);
-      syncOnlineRanking(false, 'normal'); syncOnlineRanking(false, 'hard'); /* 既存の記録があれば新しいニックネームで上書き送信する（通常・ハード両方） */
+      syncOnlineRanking(false, 'normal'); syncOnlineRanking(false, 'hard'); syncPvpRanking(false); /* 既存の記録があれば新しいニックネームで上書き送信する（通常・ハード・たいせん） */
+      scheduleCloudAutosave(); /* ニックネーム変更も節目としてクラウドへ反映する（保存先と名前が違う場合は送らない） */
       if (nicknameGate){
         nicknameGate = false;
         refreshTitle();
@@ -6537,7 +7316,7 @@
       }).then(function(data){
         if (!Array.isArray(data)) return null;
         var seen = {}, count = 0;
-        data = data.filter(function(r){ return m === 'hard' ? (r && r.attempts === 1) : !(r && r.attempts === 1); });
+        data = data.filter(function(r){ return m === 'hard' ? (r && r.attempts === 1) : (r && (r.attempts === 0 || r.attempts === null || typeof r.attempts !== 'number')); }); /* たいせん行とクラウド保存行は通常一覧に混ぜない */
         data.forEach(function(r, i){
           var nm = String((r && r.name) || '').replace(/^\s+|\s+$/g, '');
           var key = nm ? nm : ('__unnamed_' + i);
@@ -6552,9 +7331,10 @@
     }
     function setRankingStatus(html){ var el = $('ranking-status'); if (el) el.innerHTML = html || ''; }
     function renderRanking(mode){
-      if (mode === 'hard' || mode === 'normal') rankingMode = mode;
+      if (mode === 'hard' || mode === 'normal' || mode === 'pvp') rankingMode = mode;
       syncRankingTabs();
-      renderRankingRows([localRankingRow(rankingMode)]);
+      if (rankingMode === 'pvp') renderPvpRankingLocal();
+      else renderRankingRows([localRankingRow(rankingMode)]);
       renderPersonalHistory();
     }
     var _rankingSeq = 0;
@@ -6563,9 +7343,13 @@
       btn.disabled = !!loading;
       btn.innerHTML = loading ? '🔄 更新中…' : '🔄 更新';
     }
-    /* refresh＝更新ボタンからの再取得。今の表示を残したまま取り直す */
-    function openRanking(refresh, mode){
-      if (mode === 'hard' || mode === 'normal') rankingMode = mode;
+    /* refresh＝更新ボタンからの再取得。今の表示を残したまま取り直す。
+       from＝開いた場所（'title'／'pvp'）。省略時（タブ切替・更新）は
+       戻り先をそのままにする */
+    function openRanking(refresh, mode, from){
+      if (from === 'pvp' || from === 'title') rankingReturn = from;
+      if (mode === 'hard' || mode === 'normal' || mode === 'pvp') rankingMode = mode;
+      if (rankingMode === 'pvp'){ openPvpRanking(refresh); return; }
       var modeAtOpen = rankingMode;
       syncRankingTabs();
       if (!refresh) renderRanking(modeAtOpen);
@@ -6601,7 +7385,7 @@
       }).then(function(data){
         if (seq !== _rankingSeq) return;
         var rows = (Array.isArray(data) ? data : [])
-          .filter(function(r){ return !!r && (typeof r.attempts !== 'number' || (modeAtOpen === 'hard' ? r.attempts === 1 : r.attempts !== 1)); })
+          .filter(function(r){ return !!r && (modeAtOpen === 'hard' ? r.attempts === 1 : (r.attempts === 0 || r.attempts === null || typeof r.attempts !== 'number')); }) /* たいせん行とクラウド保存行は通常・ハード一覧に混ぜない */
           .map(function(r){
             return {
               name: String(r.name || '（未登録）').slice(0, 12),
@@ -6710,6 +7494,12 @@
        末尾へ連番を付けて、直前の id と重ならないようにすること。
        tag は任意：付けると日付の横にバッジとして表示される（例：'大型アプデ'）。 */
     var UPDATE_HISTORY = [
+      { id: '2026-12-29', date: '2026年12月29日', items: [
+        '決闘にレート制ランキングを追加しました。勝ち負けでレートが動き、ランキングの決闘部門に載ります',
+        'クラウド保存を追加しました。タイトル画面からニックネームと合言葉で保存でき、ブラウザのデータを消しても復元できます',
+        'タイトル画面を整理しました。最新アップデートは画面上部の帯に表示されます',
+        'たいせんの名前を「決闘」に変更しました'
+      ] },
       { id: '2026-12-27', date: '2026年12月27日', items: [
         'イベント「鍛錬する兄弟子」で鍛え直しても、特性が変わらなくなりました',
         '交代画面に、手持ち3体を横に並べた表示を追加しました'
@@ -6763,11 +7553,98 @@
     ];
     var UPDATE_SEEN_KEY = 'bf_update_seen_v1';
     function latestUpdateId(){ return UPDATE_HISTORY.length ? String(UPDATE_HISTORY[0].id || UPDATE_HISTORY[0].date || '') : ''; }
+    /* タイトル最上部のアップデート帯：最新項目の日付と全項目を
+       「12月27日 アップデート：…◆…」の形で出す。帯に収まらない
+       ときはマーキー（電光掲示板式）で右から左へゆっくり流して
+       全文が読めるようにし、流し終わったら少し止まって繰り返す。
+       継ぎ目は本文を2つ並べて2つ目が1つ目の位置に来た瞬間に
+       戻すことで消す。収まる短文・動きを減らす設定・タイトルが
+       非表示のときは静止表示（入り切らない分は「…」で省略）。
+       全文は aria-label にも入れて読み上げで欠けないようにする。
+       履歴が空なら帯自体を出さない */
+    var _tubAnim = null, _tubSig = '', _tubWired = false;
+    function syncTitleUpdateBanner(){
+      var banner = $('btn-title-changelog'), text = $('title-update-text');
+      if (!banner || !text) return;
+      var entry = UPDATE_HISTORY[0];
+      if (!entry){ banner.classList.add('hidden'); return; }
+      banner.classList.remove('hidden');
+      var dateShort = String(entry.date || '').replace(/^\d+年/, '');
+      var items = (entry.items || []).map(function(it){
+        return String(it).replace(/\n/g, '');
+      }).filter(function(it){ return !!it; });
+      if (!items.length) items = [''];
+      var label = dateShort + ' アップデート：' + items.join(' ');
+      banner.setAttribute('aria-label', 'アップデート履歴を開く。' + label);
+      banner.title = label;
+      if (!_tubWired){
+        _tubWired = true;
+        /* タイトルが表示された・回転した・NEWの有無で幅が変わった
+           ときに測り直す（同じ幅なら下の署名チェックで何もしない） */
+        if (window.ResizeObserver){
+          new ResizeObserver(function(){ syncTitleUpdateBanner(); }).observe(text);
+        }
+        /* 読んでいる間は止められるよう、ホバー／フォーカスで一時停止 */
+        banner.addEventListener('mouseenter', function(){ if (_tubAnim) _tubAnim.pause(); });
+        banner.addEventListener('mouseleave', function(){ if (_tubAnim) _tubAnim.play(); });
+        banner.addEventListener('focus', function(){ if (_tubAnim) _tubAnim.pause(); });
+        banner.addEventListener('blur', function(){ if (_tubAnim) _tubAnim.play(); });
+        /* フォント読み込みで文字幅が変わったら1回だけ測り直す */
+        if (document.fonts && document.fonts.ready){
+          document.fonts.ready.then(function(){ _tubSig = ''; syncTitleUpdateBanner(); });
+        }
+      }
+      var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var boxW = text.clientWidth || 0;
+      /* 同じ内容・同じ幅で呼ばれたら流れている途中を止めない
+         （refreshTitle はモード切替などでも呼ばれる） */
+      var sig = label + '|' + boxW + '|' + (reduced ? 'r' : 'm');
+      if (sig === _tubSig) return;
+      _tubSig = sig;
+      if (_tubAnim){ _tubAnim.cancel(); _tubAnim = null; }
+      var copyHtml = '<b>' + escapeHtml(dateShort) + ' アップデート</b>：'
+        + items.map(escapeHtml).join('<span class="tub-item-sep" aria-hidden="true">◆</span>');
+      text.classList.remove('is-marquee');
+      text.innerHTML = copyHtml;
+      if (reduced || !boxW || !text.animate) return;
+      /* 複製入りの形で組んで実幅を測り、収まるなら静止のままにする */
+      text.innerHTML = '<span class="tub-track"><span class="tub-copy">' + copyHtml + '</span>'
+        + '<span class="tub-gap" aria-hidden="true">◆</span>'
+        + '<span class="tub-copy" aria-hidden="true">' + copyHtml + '</span></span>';
+      var track = text.firstChild;
+      var copy1 = track.children[0], copy2 = track.children[2];
+      if (!copy1.offsetWidth || copy1.offsetWidth <= boxW + 1){
+        text.innerHTML = copyHtml;
+        return;
+      }
+      text.classList.add('is-marquee');
+      /* 2つ目の本文が1つ目の位置に来るまでの距離だけ流すと、
+         ループの瞬間に見た目が一致して継ぎ目が出ない。
+         速度は1文字あたり約0.28秒、終わったら1.6秒止まって
+         （＝冒頭で止まって）から次が始まる */
+      var dist = copy2.offsetLeft - copy1.offsetLeft;
+      var holdMs = 1600;
+      var scrollMs = Math.max(5000, Math.round((label.length + 4) * 280));
+      var totalMs = holdMs + scrollMs;
+      _tubAnim = track.animate([
+        { transform: 'translateX(0px)', offset: 0 },
+        { transform: 'translateX(0px)', offset: holdMs / totalMs },
+        { transform: 'translateX(' + (-dist) + 'px)', offset: 1 }
+      ], { duration: totalMs, iterations: Infinity, easing: 'linear' });
+    }
     function syncUpdateBadge(){
-      var badge = $('update-new-badge'); if (!badge) return;
+      /* 未読のNEWはタイトル最上部のアップデート帯と、あそびかた最終
+         ページの履歴ボタンの両方に出す。履歴を開くと両方消える。
+         NEWの有無で帯本文の幅が変わるので、バッジを確定させてから
+         帯を測る */
       var seen = '';
       try{ seen = storeGet(UPDATE_SEEN_KEY) || ''; }catch(e){}
-      badge.classList.toggle('hidden', !latestUpdateId() || seen === latestUpdateId());
+      var hide = !latestUpdateId() || seen === latestUpdateId();
+      ['update-new-badge', 'update-new-badge-banner'].forEach(function(id){
+        var badge = $(id);
+        if (badge) badge.classList.toggle('hidden', hide);
+      });
+      syncTitleUpdateBanner();
     }
     function renderChangelog(){
       var wrap = $('changelog-list'); if (!wrap) return;
@@ -8734,7 +9611,7 @@
       }
       if (name === 'event' || name === 'itemshop') return 'event'; /* イベント・道具屋は同じレクイエム調トラック（導入の語り〜解決まで） */
       if (name === 'map' || name === 'swap' || name === 'rental' || name === 'showcase' || name === 'teamchoice') return 'map'; /* マップ・レンタル・博士・交換・ステージ2/3のチーム選び直しはマップ曲 */
-      if (name === 'title' || name === 'dex' || name === 'howto' || name === 'profile' || name === 'ranking' || name === 'history' || name === 'changelog' || name === 'gallery' || name === 'dexdetail' || name === 'rules' || name === 'bosstest' || name === 'pvp') return 'title'; /* タイトル・図鑑・あそびかた・プロフィール・ランキング・図鑑詳細・くわしい仕様はタイトル曲（エレクトロ・スウィング） */
+      if (name === 'title' || name === 'dex' || name === 'howto' || name === 'profile' || name === 'ranking' || name === 'history' || name === 'changelog' || name === 'gallery' || name === 'dexdetail' || name === 'rules' || name === 'bosstest' || name === 'pvp' || name === 'cloud') return 'title'; /* タイトル・図鑑・あそびかた・プロフィール・ランキング・図鑑詳細・くわしい仕様はタイトル曲（エレクトロ・スウィング） */
       return null; /* over（ゲームオーバー）はBGMなし：遷移時にジングルを1回鳴らして無音 */
     }
     /* BGMのない場面へ移ったとき：再生中の曲をクロスフェードで止め、無音にする */
@@ -8861,7 +9738,7 @@
         } else bgmStartTrack(BGM.track);
       }
     }
-    /* 「他のアプリの音楽を優先」トグルの表示同期（タイトル画面の1か所のみ） */
+    /* 「他のアプリの音楽を優先」トグルの表示同期（あそびかた最終ページの1か所のみ） */
     function refreshMusicPriorityBtn(){
       var btn = $('btn-music-priority'); if (!btn) return;
       btn.classList.toggle('is-on', BGM.musicPriority);
@@ -9510,7 +10387,7 @@
         /* ランが無くても、参照画面・ゲームオーバー等から再読み込みされた
            場合はその画面へ直接戻るのでOPは挟まない */
         if (raw && raw.v===2 && raw.screen && !raw.atTitle
-            && ['howto','profile','ranking','history','changelog','dex','dexdetail','rules','over','bosstest'].indexOf(raw.screen)>=0) return false;
+            && ['howto','profile','ranking','history','changelog','dex','dexdetail','rules','over','bosstest','cloud'].indexOf(raw.screen)>=0) return false;
         if (raw && raw.v===2 && raw.overlay==='ending' && RUN.done) return false;
         return true; /* 行き先はタイトル画面 */
       }
@@ -9864,7 +10741,7 @@
       if (name === 'title' && typeof playTitleVoice === 'function') playTitleVoice();
       bgmSyncScreen(name); /* 場面に合わせてBGMを切り替える */
       if (name !== 'op' && bgmTrackForScreen(name) !== 'title') voiceStop(); /* タイトル曲以外の場面へ離れたらボイスロゴを止める（図鑑等の参照画面では言い切らせる） */
-      ['op','title','map','rental','teamchoice','showcase','swap','battle','over','itemshop','event','howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','bosstest','pvp'].forEach(function(s){
+      ['op','title','map','rental','teamchoice','showcase','swap','battle','over','itemshop','event','howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','bosstest','pvp','cloud'].forEach(function(s){
         $('screen-'+s).classList.toggle('hidden', s!==name);
       });
       /* 最下部の共通操作行（タイトルへ もどる／音声）：読み込み・OP・タイトルでは行ごと出さない
@@ -9875,13 +10752,20 @@
       var _gtb = $('btn-to-title-global');
       if (_gtb){
         /* ニックネーム必須登録中は「タイトルへ もどる」で登録を回避できないようにする */
-        _gtb.classList.toggle('hidden', name==='title' || name==='loading' || name==='op' || (nicknameGate && name==='profile'));
+        _gtb.classList.toggle('hidden', name==='title' || name==='loading' || name==='op' || (nicknameGate && (name==='profile' || name==='cloud')));
         if (!G.wantTitle){ _gtb.classList.remove('is-pending'); _gtb.textContent = 'タイトルへ もどる'; }
       }
       /* 図鑑詳細では「タイトルへ もどる」の横に「図鑑へ もどる」も出す（上部の同ボタンと同動作） */
       var _gdb = $('btn-dex-back-global');
       if (_gdb) _gdb.classList.toggle('hidden', name!=='dexdetail');
       if (_brow) _brow.classList.toggle('has-dex-back', name==='dexdetail');
+      /* ランキングをたいせんロビーから開いたときは、戻るボタンの表示も
+         「たいせんへ もどる」にそろえる（見出し行・最下部の両方） */
+      var _rankBackLabel = (typeof rankingReturn !== 'undefined' && rankingReturn === 'pvp')
+        ? '決闘へ もどる' : 'タイトルへ もどる';
+      var _rbt = $('btn-ranking-title');
+      if (_rbt) _rbt.textContent = _rankBackLabel;
+      if (_gtb && name==='ranking' && !G.wantTitle) _gtb.textContent = _rankBackLabel;
       window.scrollTo(0,0);
       fitAllNames(); /* 表示された画面の長い名前を1行に収める */
       saveSession(); /* 画面遷移のたびに「今いる画面」を保存し、再読み込み時にそのまま復帰できるようにする */
@@ -10078,7 +10962,7 @@
             return;
           }
         }
-        if (['howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','bosstest'].indexOf(G.screen)>=0){
+        if (['howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','bosstest','cloud'].indexOf(G.screen)>=0){
           /* タイトルから寄り道で開く参照系画面（あそびかた・プロフィール・ランキング・
              図鑑・図鑑詳細・くわしい仕様）は復帰先を上書きしない：進行中のゲーム画面
              （バトル・マップ等）の保存があれば atTitle のまま保持し、タイトルに戻って
@@ -10161,6 +11045,12 @@
        保存されるタイミング（saveSession 内）で自動的にタイトルへ移る。 */
     function goToTitle(){
       if (nicknameGate) return; /* ニックネーム登録が済むまでタイトルへ進めない */
+      /* ランキングをたいせんロビーから開いた場合は、部屋を出ずにロビーへ戻る
+         （PVP.active の離脱処理より前に判定する） */
+      if (G.screen==='ranking' && typeof rankingReturn !== 'undefined' && rankingReturn==='pvp'){
+        showScreen('pvp');
+        return;
+      }
       if (typeof PVP !== 'undefined' && PVP.active){ pvpGoTitle(); return; } /* たいせん中：バトル中は降参、それ以外は部屋を出てタイトルへ */
       if (G.screen==='title' || G.screen==='intro' || G.screen==='loading' || G.screen==='op') return;
       if (G.testStage){
@@ -10185,6 +11075,7 @@
       saveSession(); /* 今の画面・選択状態を保存してから戻る */
       refreshTitle();
       showScreen('title');
+      scheduleCloudAutosave(); /* タイトルへ戻った節目でクラウドへ自動保存する */
     }
     /* プルリフレッシュ抑止（JS側）：ページ最上部で下方向へ引っ張るジェスチャだけを
        受け止める。通常のスクロール（上方向へのフリック）や、内部スクロール要素が
@@ -10469,6 +11360,7 @@
         else if (raw.screen==='howto'){ openHowto(); if (raw.htPage) showHt(raw.htPage); done = true; }
         else if (raw.screen==='profile'){ openProfile(); done = true; }
         else if (raw.screen==='ranking'){ openRanking(); done = true; }
+        else if (raw.screen==='cloud'){ openCloud(); done = true; }
         else if (raw.screen==='history'){ openPersonalHistory(); done = true; }
         else if (raw.screen==='changelog'){ openChangelog(); done = true; }
         else if (raw.screen==='gallery'){ openGallery(); done = true; }
@@ -10489,7 +11381,7 @@
       if (!RUN.active || !RUN.nodes.length || RUN.done){
         /* ランが無くても、参照系画面・ゲームオーバー・完全クリア表示中だった場合はその画面へ戻る */
         if (raw && raw.v===2 && raw.screen && !raw.atTitle
-            && ['howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','over','bosstest'].indexOf(raw.screen)>=0){
+            && ['howto','profile','ranking','history','changelog','gallery','dex','dexdetail','rules','over','bosstest','cloud'].indexOf(raw.screen)>=0){
           if (dispatchSessionRestore(raw)) return;
         }
         if (raw && raw.v===2 && raw.overlay==='ending' && RUN.done){
@@ -15066,8 +15958,11 @@
        ゲストは選択を送って、ログ・演出・戦況スナップショットを受け取って
        自分の視点（自軍が下）で表示する。候補はそれぞれ別の6匹（重複なし、
        相手とはかぶってよい）から3匹選び、構成は強めの帯でそろえる。
-       対戦結果はランキング・挑戦記録・進行中ランに一切影響しない：
+       対戦結果は挑戦記録・進行中ランに影響しない：
        入る前の G の状態を退避し、出るときに戻す。セッション保存も止める。
+       ただし勝ち負けでレートが動き、ランキングのたいせん部門に載る。
+       レートは入室・ドラフト・開始・再戦の各メッセージで交換し、
+       バトル開始時点の両者のレートで決着時に変動を計算する。
        入室後は待機画面（phase:'room'）で、部屋を作った側がルールを選び、
        両者が準備OKになったらレンタル選択（draft）へ進む。
        同じ部屋にいる間はお互いの勝利数を数えて表示する（降参・切断勝ちも1勝。
@@ -15092,6 +15987,8 @@
       readyResolver:null, rematchMine:null, rematchTheirs:null, /* 'redraft'（選び直し）／'same'（同じモンスター） */
       rematchBlocked:false, rematchStarting:false,
       hostWins:0, guestWins:0, scoreCounted:false, /* 同じ部屋での勝利数（ホスト／ゲスト別） */
+      oppRating:null, myRatingAtStart:null, oppRatingAtStart:null, /* レート交換と試合開始時点の控え */
+      oppRatingFallback:false, ratingCounted:false, ratingChange:null,
       oppGoneTimer:null, reconnecting:false, joinDeadline:null, collisionRetry:0,
       ruleId:'rental6to3', myReady:false, oppReady:false,
       roomWelcomed:false, roomTimer:null, roomWaitSince:0
@@ -15149,6 +16046,76 @@
       PVP.hostWins = 0; PVP.guestWins = 0; PVP.scoreCounted = false;
       pvpSyncScoreUI();
     }
+    /* ---- レート交換・表示・決着反映 ----
+       自分の現在レートは各メッセージの rating に載せて相手へ伝える。
+       変動計算はバトル開始時点に控えた両者のレートで行うので、
+       試合中に相手の表示用レートが更新されても計算はぶれない。
+       相手のレートを受け取れなかった試合は、相手レート1500として計算する。 */
+    function pvpMyRating(){ return loadPvpRatingRecord().rating; }
+    function pvpRatingText(rating){
+      return 'レート ' + (rating === null || rating === undefined ? '―' : rating);
+    }
+    function pvpSyncRatingUI(){
+      var my = pvpMyRating(), opp = PVP.oppRating;
+      var hostRating = PVP.isHost ? my : opp;
+      var guestRating = PVP.isHost ? opp : my;
+      var hr = $('pvp-room-host-rating'), gr = $('pvp-room-guest-rating');
+      if (hr) hr.textContent = pvpRatingText(hostRating);
+      if (gr) gr.textContent = pvpRatingText(guestRating);
+      var dm = $('pvp-draft-me'), df = $('pvp-draft-foe');
+      if (dm) dm.textContent = PVP.myName + ' ' + pvpRatingText(my);
+      if (df) df.textContent = (PVP.oppName || '相手') + ' ' + pvpRatingText(opp);
+    }
+    function pvpAdoptOppRating(msg){
+      if (!msg) return false;
+      var rating = cleanPvpRating(msg.rating);
+      if (rating === null) return false;
+      PVP.oppRating = rating;
+      pvpSyncRatingUI();
+      return true;
+    }
+    function pvpCaptureRatingSnapshot(){
+      PVP.myRatingAtStart = pvpMyRating();
+      PVP.oppRatingFallback = (PVP.oppRating === null || PVP.oppRating === undefined);
+      PVP.oppRatingAtStart = PVP.oppRatingFallback ? PVP_RATING_INITIAL : PVP.oppRating;
+      PVP.ratingCounted = false;
+      PVP.ratingChange = null;
+    }
+    function pvpApplyRatingResult(winner){
+      if (PVP.ratingCounted) return PVP.ratingChange;
+      PVP.ratingCounted = true;
+      if (G.testStage){
+        PVP.ratingChange = { skipped:true };
+        return PVP.ratingChange;
+      }
+      var iWon = (winner === 'host') === PVP.isHost;
+      var rec = loadPvpRatingRecord();
+      var before = (PVP.myRatingAtStart === null || PVP.myRatingAtStart === undefined)
+        ? rec.rating : PVP.myRatingAtStart;
+      var opp = (PVP.oppRatingAtStart === null || PVP.oppRatingAtStart === undefined)
+        ? PVP_RATING_INITIAL : PVP.oppRatingAtStart;
+      var delta = pvpEloDelta(before, opp, iWon);
+      rec.rating = cleanPvpRating(before + delta) || before;
+      if (iWon) rec.wins++; else rec.losses++;
+      savePvpRatingRecord(rec);
+      PVP.ratingChange = {
+        before:before, after:rec.rating, delta:rec.rating - before,
+        oppRating:opp, fallback:!!PVP.oppRatingFallback, won:iWon
+      };
+      syncPvpRanking(false); /* ニックネーム未登録なら送らない */
+      scheduleCloudAutosave();
+      pvpSyncRatingUI();
+      return PVP.ratingChange;
+    }
+    function pvpRenderRatingResult(){
+      var el = $('pvp-result-rating'); if (!el) return;
+      var ch = PVP.ratingChange;
+      if (!ch || ch.skipped){ el.textContent = ''; return; }
+      var sign = ch.delta > 0 ? '+' + ch.delta : String(ch.delta);
+      el.innerHTML = 'レート ' + ch.before + ' → ' + ch.after
+        + ' <span class="' + (ch.delta >= 0 ? 'pr-up' : 'pr-down') + '">（' + sign + '）</span>'
+        + (ch.fallback ? '<span class="pvp-rating-note">相手のレートを受け取れなかったため、相手レート1500として計算しました。</span>' : '');
+    }
 
     /* ---- 入退室：本編の状態を退避してから入り、出るときに戻す ---- */
     function pvpEnter(){
@@ -15162,7 +16129,7 @@
         logHtml: ($('logbox') ? $('logbox').innerHTML : '') };
       PVP.active = true; PVP.phase = 'lobby'; PVP.isHost = false;
       PVP.myId = pvpNewId(); PVP.myName = pvpMyName();
-      PVP.oppId = ''; PVP.oppName = ''; PVP.peers = {}; PVP.result = null;
+      PVP.oppId = ''; PVP.oppName = ''; PVP.oppRating = null; PVP.myRatingAtStart = null; PVP.oppRatingAtStart = null; PVP.ratingChange = null; PVP.peers = {}; PVP.result = null;
       PVP.streaming = false; PVP.executing = false; PVP.collisionRetry = 0;
       PVP.ruleId = PVP_RULES[0].id; PVP.myReady = false; PVP.oppReady = false; PVP.roomWelcomed = false;
       PVP.rematchMine = null; PVP.rematchTheirs = null; PVP.rematchBlocked = false; PVP.rematchStarting = false;
@@ -15198,7 +16165,7 @@
       if (PVP.joinDeadline){ clearTimeout(PVP.joinDeadline); PVP.joinDeadline = null; }
       pvpStopRoomTimer();
       PVP.active = false; PVP.phase = 'lobby'; PVP.streaming = false; PVP.executing = false;
-      PVP.result = null; PVP.oppId = ''; PVP.oppName = '';
+      PVP.result = null; PVP.oppId = ''; PVP.oppName = ''; PVP.oppRating = null; PVP.myRatingAtStart = null; PVP.oppRatingAtStart = null; PVP.ratingChange = null;
       PVP.myReady = false; PVP.oppReady = false; PVP.roomWelcomed = false;
       PVP.rematchMine = null; PVP.rematchTheirs = null; PVP.rematchBlocked = false; PVP.rematchStarting = false;
       pvpResetScore(); /* 部屋を出たら勝利数はリセット */
@@ -15208,6 +16175,7 @@
       pvpRestoreStash();
       refreshTitle();
       showScreen('title');
+      scheduleCloudAutosave(); /* 部屋を出てタイトルへ戻った節目で自動保存する */
     }
     function pvpGoTitle(){
       if (PVP.phase === 'battle' && !PVP.result){ pvpSurrender(); return; } /* バトル中の離脱は降参扱い */
@@ -15233,7 +16201,7 @@
     function pvpTrack(){
       pvpWsSend({ topic:pvpTopic(), event:'presence',
         payload:{ type:'presence', event:'track',
-          payload:{ id:PVP.myId, role:(PVP.isHost ? 'host' : 'guest'), name:PVP.myName } },
+          payload:{ id:PVP.myId, role:(PVP.isHost ? 'host' : 'guest'), name:PVP.myName, rating:pvpMyRating() } },
         ref:String(++PVP.refSeq) });
     }
     function pvpConnect(){
@@ -15294,7 +16262,7 @@
       PVP.peers = {};
       for (var key in state){
         var metas = state[key] && state[key].metas;
-        if (metas && metas[0] && metas[0].id) PVP.peers[metas[0].id] = { id:metas[0].id, role:metas[0].role, name:metas[0].name };
+        if (metas && metas[0] && metas[0].id) PVP.peers[metas[0].id] = { id:metas[0].id, role:metas[0].role, name:metas[0].name, rating:metas[0].rating };
       }
       var joined = [], left = [];
       for (var id in PVP.peers) if (!before[id]) joined.push(id);
@@ -15308,7 +16276,7 @@
         var metas = joins[key] && joins[key].metas;
         if (metas && metas[0] && metas[0].id){
           if (!PVP.peers[metas[0].id]) joined.push(metas[0].id);
-          PVP.peers[metas[0].id] = { id:metas[0].id, role:metas[0].role, name:metas[0].name };
+          PVP.peers[metas[0].id] = { id:metas[0].id, role:metas[0].role, name:metas[0].name, rating:metas[0].rating };
         }
       }
       for (var key2 in leaves){
@@ -15343,7 +16311,7 @@
       PVP.intentionalClose = true;
       pvpCloseSocket();
       pvpStopRoomTimer();
-      PVP.phase = 'lobby'; PVP.oppId = ''; PVP.oppName = '';
+      PVP.phase = 'lobby'; PVP.oppId = ''; PVP.oppName = ''; PVP.oppRating = null; PVP.myRatingAtStart = null; PVP.oppRatingAtStart = null; PVP.ratingChange = null;
       PVP.myReady = false; PVP.oppReady = false; PVP.roomWelcomed = false;
       PVP.rematchMine = null; PVP.rematchTheirs = null; PVP.rematchBlocked = false; PVP.rematchStarting = false;
       pvpResetScore(); /* 部屋が解散したら勝利数はリセット */
@@ -15387,8 +16355,8 @@
           pvpLobbyError('部屋に入れませんでした。満員の可能性があります。コードを確認してください。');
           return;
         }
-        pvpSend({ t:'hello', name:PVP.myName }); /* welcome取りこぼし対策の再送 */
-      } else if (PVP.myReady) pvpSend({ t:'room-ready' });
+        pvpSend({ t:'hello', name:PVP.myName, rating:pvpMyRating() }); /* welcome取りこぼし対策の再送 */
+      } else if (PVP.myReady) pvpSend({ t:'room-ready', rating:pvpMyRating() });
     }
     function pvpRenderRoomRules(){
       var box = $('pvp-room-rules'); if (!box) return;
@@ -15440,10 +16408,11 @@
       btn.disabled = PVP.myReady || (!PVP.isHost && !PVP.roomWelcomed);
       btn.textContent = PVP.myReady ? '準備OK！ 相手を待っています…' : '準備OK！';
       pvpSyncScoreUI();
+      pvpSyncRatingUI();
     }
     function pvpSendRoomState(){
       if (!PVP.isHost) return;
-      pvpSend({ t:'room-state', name:PVP.myName, rule:PVP.ruleId,
+      pvpSend({ t:'room-state', name:PVP.myName, rule:PVP.ruleId, rating:pvpMyRating(),
         hostReady:PVP.myReady, guestReady:PVP.oppReady,
         hostWins:PVP.hostWins, guestWins:PVP.guestWins });
     }
@@ -15460,7 +16429,7 @@
       seConfirm();
       pvpSyncRoomUI();
       if (PVP.isHost){ pvpSendRoomState(); pvpMaybeStartDraft(); }
-      else pvpSend({ t:'room-ready' });
+      else pvpSend({ t:'room-ready', rating:pvpMyRating() });
     }
 
     /* ---- 部屋を作る／入る ---- */
@@ -15500,10 +16469,11 @@
       if (!host) return; /* 期限まで待つ */
       if (PVP.joinDeadline){ clearTimeout(PVP.joinDeadline); PVP.joinDeadline = null; }
       PVP.oppId = host.id; PVP.oppName = pvpCleanName(host.name);
+      pvpAdoptOppRating(host);
       PVP.roomWelcomed = false;
       pvpLobbyStatus('');
       pvpEnterRoom(); /* welcome（ルール）到着までは準備OKできない */
-      pvpSend({ t:'hello', name:PVP.myName });
+      pvpSend({ t:'hello', name:PVP.myName, rating:pvpMyRating() });
     }
 
     /* ---- 候補生成とドラフト ---- */
@@ -15524,6 +16494,8 @@
       PVP.rematchMine = null; PVP.rematchTheirs = null;
       PVP.rematchBlocked = false; PVP.rematchStarting = false;
       PVP.scoreCounted = false; /* 次の決着を新たに数える（勝利数の累計は保持） */
+      PVP.ratingCounted = false; PVP.ratingChange = null;
+      PVP.myRatingAtStart = null; PVP.oppRatingAtStart = null; PVP.oppRatingFallback = false;
       PVP.myReady = false; PVP.oppReady = false;
     }
     function pvpStartDraftHost(){
@@ -15533,15 +16505,14 @@
       PVP.hostCandidates = pvpMakeCandidates();
       PVP.guestCandidates = pvpMakeCandidates(); /* 相手とはかぶってよい */
       preloadMonsters(PVP.hostCandidates.concat(PVP.guestCandidates), true);
-      pvpSend({ t:'draft', name:PVP.myName,
+      pvpSend({ t:'draft', name:PVP.myName, rating:pvpMyRating(),
         hostWins:PVP.hostWins, guestWins:PVP.guestWins,
         candidates:PVP.guestCandidates.map(function(b){ return serializeBattleMon(b); }) });
       PVP.candidates = PVP.hostCandidates;
       pvpShowDraft();
     }
     function pvpShowDraft(){
-      $('pvp-draft-me').textContent = PVP.myName;
-      $('pvp-draft-foe').textContent = PVP.oppName || '相手';
+      pvpSyncRatingUI();
       pvpSyncScoreUI();
       PVP.picks = []; PVP.draftDone = false;
       var grid = $('pvp-draft-grid');
@@ -15582,14 +16553,14 @@
       PVP.draftDone = true;
       seConfirm();
       pvpSyncDraftUI();
-      pvpSend({ t:'opp-picked' });
+      pvpSend({ t:'opp-picked', rating:pvpMyRating() });
       if (PVP.isHost){
         PVP.hostPicks = PVP.picks.slice();
         pvpDraftStatus('相手の選択を待っています…');
         pvpMaybeStartBattle();
       } else {
         pvpDraftStatus('相手の選択を待っています…');
-        pvpSend({ t:'picks', picks:PVP.picks.slice() });
+        pvpSend({ t:'picks', picks:PVP.picks.slice(), rating:pvpMyRating() });
       }
     }
     function pvpValidPicks(picks){
@@ -15614,13 +16585,13 @@
       if (cb){
         cb.textContent = '';
         var _s1 = document.createElement('span'); _s1.className = 'nw';
-        _s1.textContent = (PVP.oppName || '相手') + ' との';
+        _s1.textContent = (PVP.oppName || '相手') + ' ' + pvpRatingText(PVP.oppRating) + ' との';
         var _s2 = document.createElement('span'); _s2.className = 'nw';
         _s2.textContent = 'リアルタイム対戦です';
         var _s3 = document.createElement('span'); _s3.className = 'nw';
         _s3.textContent = '同時に進行します';
         cb.appendChild(_s1); cb.appendChild(_s2);
-        cb.appendChild(document.createTextNode('。両者が技・交代を選ぶと'));
+        cb.appendChild(document.createTextNode('。あなたの' + pvpRatingText(PVP.myRatingAtStart) + 'です。両者が技・交代を選ぶと'));
         cb.appendChild(_s3); cb.appendChild(document.createTextNode('。'));
       }
       $('battle-main').classList.remove('boss-mode');
@@ -15671,6 +16642,7 @@
       pvpBeginBattleHost();
     }
     function pvpBeginBattleHost(){
+      pvpCaptureRatingSnapshot(); /* 決着時の変動は開始時点の両者のレートで計算する */
       PVP.bg = 1 + Math.floor(Math.random() * 3);
       G.team.concat(G.enemyTeam).forEach(pvpResetBattler);
       PVP.hostAppeared = [true]; PVP.guestAppeared = [true];
@@ -15684,7 +16656,7 @@
       G.busy = true; renderMoves(); setBusy(true);
       pvpCmdTitle('対戦の準備をしています…');
       var readyPromise = new Promise(function(res){ PVP.readyResolver = res; });
-      pvpSend({ t:'start', bg:PVP.bg, hostWins:PVP.hostWins, guestWins:PVP.guestWins, snapshot:pvpSnapshot() });
+      pvpSend({ t:'start', bg:PVP.bg, rating:pvpMyRating(), hostWins:PVP.hostWins, guestWins:PVP.guestWins, snapshot:pvpSnapshot() });
       var timeout = new Promise(function(res){ setTimeout(res, 6000); });
       Promise.race([readyPromise, timeout]).then(function(){
         if (!PVP.active || PVP.phase !== 'battle' || PVP.result) return;
@@ -15756,7 +16728,9 @@
     }
     function pvpGuestStart(msg){
       PVP.bg = msg.bg || 1;
+      pvpAdoptOppRating(msg);
       pvpResetMatch(); /* 同じモンスター再戦（決着画面から直接開始）でも前試合の結果・再戦選択を残さない */
+      pvpCaptureRatingSnapshot(); /* 決着時の変動は開始時点の両者のレートで計算する */
       pvpAdoptScore(msg);
       G.team = []; G.enemyTeam = [];
       pvpApplySnapshot(msg.snapshot);
@@ -16145,6 +17119,7 @@
       if (PVP.phase === 'ended') return; /* 決着は1試合に1回だけ表示・集計する */
       PVP.phase = 'ended';
       pvpCountWin(winner); /* 降参・切断勝ちも1勝に数える */
+      pvpApplyRatingResult(winner); /* 降参・切断も負けとしてレートが下がる */
       PVP.rematchMine = null; PVP.rematchTheirs = null;
       PVP.rematchBlocked = (reason === 'disconnect'); /* 切断決着は相手が戻るまで再戦できない */
       PVP.rematchStarting = false;
@@ -16161,6 +17136,7 @@
       $('pvp-result-icon').textContent = iWon ? '🏆' : '💀';
       $('pvp-result-title').textContent = iWon ? '勝利！' : '敗北…';
       $('pvp-result-text').textContent = text;
+      pvpRenderRatingResult();
       pvpSyncScoreUI();
       pvpSyncRematchUI();
       if (PVP.rematchBlocked) $('pvp-result-status').textContent = '接続が切れているため、再戦できません。';
@@ -16218,7 +17194,7 @@
         /* 決着画面で相手が戻ってきたら再戦できるようにし、自分の希望を送り直す */
         PVP.rematchBlocked = false;
         pvpSyncRematchUI();
-        if (PVP.rematchMine) pvpSend({ t:'rematch', choice:PVP.rematchMine,
+        if (PVP.rematchMine) pvpSend({ t:'rematch', choice:PVP.rematchMine, rating:pvpMyRating(),
           hostWins:PVP.hostWins, guestWins:PVP.guestWins });
         return;
       }
@@ -16233,8 +17209,8 @@
       if (PVP.phase === 'room'){
         pvpRoomStatus('');
         if (PVP.isHost) pvpSendRoomState();
-        else if (!PVP.roomWelcomed) pvpSend({ t:'hello', name:PVP.myName });
-        else if (PVP.myReady) pvpSend({ t:'room-ready' });
+        else if (!PVP.roomWelcomed) pvpSend({ t:'hello', name:PVP.myName, rating:pvpMyRating() });
+        else if (PVP.myReady) pvpSend({ t:'room-ready', rating:pvpMyRating() });
       }
     }
     function pvpOnSocketClose(){
@@ -16266,8 +17242,8 @@
           if (PVP.phase === 'room'){
             pvpRoomStatus('');
             if (PVP.isHost) pvpSendRoomState();
-            else if (!PVP.roomWelcomed) pvpSend({ t:'hello', name:PVP.myName });
-            else if (PVP.myReady) pvpSend({ t:'room-ready' });
+            else if (!PVP.roomWelcomed) pvpSend({ t:'hello', name:PVP.myName, rating:pvpMyRating() });
+            else if (PVP.myReady) pvpSend({ t:'room-ready', rating:pvpMyRating() });
           }
         }).catch(function(){
           if (tries < 6) setTimeout(attempt, 2000);
@@ -16330,7 +17306,7 @@
       if (PVP.rematchMine === choice) return;
       PVP.rematchMine = choice;
       seConfirm();
-      pvpSend({ t:'rematch', choice:choice, hostWins:PVP.hostWins, guestWins:PVP.guestWins });
+      pvpSend({ t:'rematch', choice:choice, rating:pvpMyRating(), hostWins:PVP.hostWins, guestWins:PVP.guestWins });
       pvpSyncRematchUI();
       pvpMaybeStartRematch();
     }
@@ -16344,14 +17320,16 @@
           if (!PVP.isHost) return;
           if (PVP.phase === 'waiting'){
             PVP.oppId = msg.from; PVP.oppName = pvpCleanName(msg.name);
+            pvpAdoptOppRating(msg);
             PVP.myReady = false; PVP.oppReady = false;
-            pvpSend({ t:'welcome', name:PVP.myName, rule:PVP.ruleId,
+            pvpSend({ t:'welcome', name:PVP.myName, rule:PVP.ruleId, rating:pvpMyRating(),
               hostWins:PVP.hostWins, guestWins:PVP.guestWins });
             pvpEnterRoom();
             pvpSendRoomState();
           } else if (PVP.phase === 'room' && msg.from === PVP.oppId){
+            pvpAdoptOppRating(msg);
             /* ゲストの再送（welcome取りこぼし・再接続）：現在の状態を送り直す */
-            pvpSend({ t:'welcome', name:PVP.myName, rule:PVP.ruleId,
+            pvpSend({ t:'welcome', name:PVP.myName, rule:PVP.ruleId, rating:pvpMyRating(),
               hostWins:PVP.hostWins, guestWins:PVP.guestWins });
             pvpSendRoomState();
           }
@@ -16359,6 +17337,7 @@
         case 'welcome': /* ゲスト：ホスト名とルール確定 → 待機画面で準備OKできる */
           if (PVP.isHost || PVP.phase !== 'room') return;
           if (msg.name) PVP.oppName = pvpCleanName(msg.name);
+          pvpAdoptOppRating(msg);
           if (msg.rule) PVP.ruleId = pvpRuleById(msg.rule).id;
           pvpAdoptScore(msg);
           PVP.roomWelcomed = true;
@@ -16368,6 +17347,7 @@
         case 'room-state': /* ゲスト：ホストのルール・準備状態 */
           if (PVP.isHost || PVP.phase !== 'room') return;
           if (msg.name) PVP.oppName = pvpCleanName(msg.name);
+          pvpAdoptOppRating(msg);
           var _wasWelcomed = PVP.roomWelcomed;
           if (msg.rule) PVP.ruleId = pvpRuleById(msg.rule).id;
           pvpAdoptScore(msg);
@@ -16378,6 +17358,7 @@
           break;
         case 'room-ready': /* ホスト：ゲスト準備OK */
           if (!PVP.isHost || PVP.phase !== 'room') return;
+          pvpAdoptOppRating(msg);
           PVP.oppReady = true;
           pvpSyncRoomUI();
           pvpSendRoomState();
@@ -16387,6 +17368,7 @@
           if (PVP.isHost) return;
           pvpStopRoomTimer();
           if (msg.name) PVP.oppName = pvpCleanName(msg.name);
+          pvpAdoptOppRating(msg);
           pvpResetMatch();
           pvpAdoptScore(msg);
           PVP.phase = 'draft';
@@ -16395,11 +17377,13 @@
           pvpShowDraft();
           break;
         case 'opp-picked':
+          pvpAdoptOppRating(msg);
           if (PVP.phase === 'draft' && !PVP.draftDone) pvpDraftStatus('相手は選び終わりました。');
           break;
         case 'picks': /* ホスト：ゲストの選択 */
           if (!PVP.isHost || PVP.phase !== 'draft') return;
           if (!pvpValidPicks(msg.picks)) return;
+          pvpAdoptOppRating(msg);
           PVP.guestPicks = msg.picks.slice();
           pvpMaybeStartBattle();
           break;
@@ -16506,6 +17490,7 @@
         case 'rematch':
           if (PVP.phase !== 'ended') return;
           PVP.rematchTheirs = (msg.choice === 'same') ? 'same' : 'redraft'; /* 旧版からの希望は選び直し扱い */
+          pvpAdoptOppRating(msg); /* 再戦は決着後の新しいレートで計算する */
           if (!PVP.isHost) pvpAdoptScore(msg); /* ホストの集計を正とする */
           pvpSyncRematchUI();
           pvpMaybeStartRematch();
@@ -16585,7 +17570,11 @@
       }
       /* 続きデータが無いときは「最初から やり直す」を選べないようにする（先読み完了前も無効のまま） */
       var restartBtn = $('btn-title-restart');
-      if (restartBtn) restartBtn.disabled = !hasContinue || !(typeof PRELOAD_ALL !== 'undefined' && PRELOAD_ALL.done);
+      if (restartBtn){
+        /* 進行中の挑戦があるときだけ出す（無いときは場所を取らない） */
+        restartBtn.classList.toggle('hidden', !hasContinue);
+        restartBtn.disabled = !hasContinue || !(typeof PRELOAD_ALL !== 'undefined' && PRELOAD_ALL.done);
+      }
       if (hasContinue){
         if (el) el.innerHTML = '進行中（'+modeLabel(effMode)+'）：ステージ'+runStage()+'・現在 <b>'+totalProgress()+' / 36</b> フロア踏破<br />'+recTxt;
         if (btn) btn.textContent = '▶ 塔の つづきから' + (effMode === 'hard' ? '（ハード）' : '');
@@ -16725,14 +17714,21 @@
       var btn = this;
       if (btn.disabled) return;
       btn.disabled = true;
-      btn.textContent = '🔄 更新中…';
+      btn.classList.add('is-updating');
+      btn.setAttribute('aria-label', '更新中…');
+      btn.title = '更新中…';
       try{ saveSession(); }catch(e){}
       var _done = false;
       function _reload(){
         if (_done) return;
         _done = true;
         try{ location.reload(); }
-        catch(e){ btn.disabled = false; btn.textContent = '🔄 更新'; }
+        catch(e){
+          btn.disabled = false;
+          btn.classList.remove('is-updating');
+          btn.setAttribute('aria-label', '更新（最新版を確認して読み直します）');
+          btn.title = '最新版を確認して読み直します';
+        }
       }
       try{
         var _p = fetch(location.href, {cache:'reload', credentials:'same-origin'});
@@ -16814,12 +17810,42 @@
     $('btn-howto-open').addEventListener('click', openHowto);
     $('btn-name-open').addEventListener('click', openProfile);
     $('btn-profile-save').addEventListener('click', savePlayerName);
-    $('btn-ranking-open').addEventListener('click', function(){ openRanking(false); });
+    $('btn-ranking-open').addEventListener('click', function(){ openRanking(false, undefined, 'title'); });
+    /* たいせんロビーから：ランキングのたいせんタブを直接開き、戻り先はロビーにする */
+    $('btn-pvp-ranking-open').addEventListener('click', function(){ seSelect(); openRanking(false, 'pvp', 'pvp'); });
     $('btn-rank-normal').addEventListener('click', function(){ seSelect(); openRanking(false, 'normal'); });
     $('btn-rank-hard').addEventListener('click', function(){ seSelect(); openRanking(false, 'hard'); });
+    $('btn-rank-pvp').addEventListener('click', function(){ seSelect(); openRanking(false, 'pvp'); });
+    $('btn-cloud-open').addEventListener('click', function(){ seSelect(); openCloud(); });
+    $('btn-profile-cloud').addEventListener('click', function(){ seSelect(); openCloud(); });
+    $('btn-cloud-save').addEventListener('click', function(){ cloudPressSave(); });
+    $('btn-cloud-restore').addEventListener('click', function(){ cloudPressRestore(); });
+    $('btn-cloud-confirm-yes').addEventListener('click', function(){ cloudPressConfirmYes(); });
+    $('btn-cloud-confirm-no').addEventListener('click', function(){ seCancel(); cloudHideConfirm(); cloudSetMsg('', false); });
+    $('btn-cloud-pass-toggle').addEventListener('click', function(){
+      var p1 = $('cloud-pass-input'), p2 = $('cloud-pass2-input');
+      var show = p1 && p1.type === 'password';
+      if (p1) p1.type = show ? 'text' : 'password';
+      if (p2) p2.type = show ? 'text' : 'password';
+      this.textContent = show ? '隠す' : '表示する';
+      this.setAttribute('aria-pressed', show ? 'true' : 'false');
+    });
+    $('btn-cloud-stop-auto').addEventListener('click', function(){
+      try{ localStorage.removeItem(CLOUD_META_KEY); }catch(e){}
+      _cloudLastSig = '';
+      cloudSyncAutoUI();
+      cloudSetMsg('自動保存を止めました。保存済みのデータはそのまま残ります。', false);
+      seCancel();
+    });
+    $('btn-cloud-back').addEventListener('click', function(){
+      seCancel();
+      if (nicknameGate){ openProfile(true); return; }
+      goToTitle();
+    });
     $('btn-ranking-refresh').addEventListener('click', function(){ openRanking(true); });
     $('btn-history-open').addEventListener('click', openPersonalHistory);
     $('btn-changelog-open').addEventListener('click', openChangelog);
+    $('btn-title-changelog').addEventListener('click', openChangelog);
     $('btn-gallery-open').addEventListener('click', openGallery);
     syncUpdateBadge();
     syncGalleryBadge();

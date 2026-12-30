@@ -2734,6 +2734,14 @@
       .pvp-room-code{ font-size:3rem; font-weight:900; letter-spacing:.3em; text-align:center; line-height:1.2;
         color:var(--gold-bright); text-shadow:0 2px 14px rgba(224,150,20,.35); margin:6px 0 2px; padding-left:.3em; }
       .pvp-status{ text-align:center; font-size:.92rem; font-weight:700; line-height:1.7; color:var(--ink); min-height:1.7em; }
+      /* 招待URL（部屋を作った側の待機画面）：URL表示＋コピー／共有ボタン */
+      .pvp-invite-url{ width:100%; font:inherit; font-size:.82rem; text-align:center; color:var(--ink);
+        background:var(--panel-deep); border:1.5px solid var(--line-strong); border-radius:6px;
+        padding:10px 8px; margin:2px 0 10px; }
+      .pvp-invite-row{ display:flex; gap:8px; }
+      .pvp-invite-row .btn{ flex:1 1 0; min-width:0; min-height:52px; white-space:nowrap; }
+      #pvp-invite-msg{ margin:8px 0 0; }
+      #pvp-invite-msg:empty{ min-height:0; margin:0; }
       /* たいせんロビー下部のランキング入口：部屋を作る／入るより一段控えめに、
          橙の枠のピルで置く。押すとランキングのたいせんタブが直接開き、
          戻るときはこのロビーへ帰ってくる */
@@ -3400,8 +3408,17 @@
             </div>
           </div>
           <div class="ht-page" data-ht-page>
+            <div class="ht-fig"><div class="ht-fig-art" style="font-size:4.5rem; line-height:1.4;" aria-hidden="true">⚔️</div></div>
+            <h3 class="ht-title">⑥ 決闘</h3>
+            <div class="ht-body">
+              <p>タイトル画面の<b>決闘</b>で、友達とリアルタイム対戦できます。</p>
+              <p>それぞれ別のレンタル候補<b>6匹から3匹</b>を選んで戦います。勝ち負けでレートが動き、ランキングの決闘部門に載ります。</p>
+              <p>部屋を作ると<b>招待URL</b>が出ます。友達に送ると、開いた友達がそのまま部屋に入れます。部屋コード4桁を伝えて入ってもらうこともできます。</p>
+            </div>
+          </div>
+          <div class="ht-page" data-ht-page>
             <div class="ht-fig"><div class="ht-fig-art" style="font-size:4.5rem; line-height:1.4;" aria-hidden="true">🎵</div></div>
-            <h3 class="ht-title">⑥ 音楽とアップデート</h3>
+            <h3 class="ht-title">⑦ 音楽とアップデート</h3>
             <div class="ht-body">
               <p>他のアプリで音楽を聴きながら遊ぶときは、<b>他のアプリの音楽を優先</b>をONにしてください。ゲームのBGMを止めて効果音だけになり、他のアプリの音楽が止まりません。</p>
             </div>
@@ -3415,7 +3432,7 @@
         <div class="ht-nav">
           <button class="btn ht-arrow" id="btn-ht-prev" type="button">‹ 前へ</button>
           <div class="ht-mid">
-            <div class="ht-count mono" id="ht-count">1 / 6</div>
+            <div class="ht-count mono" id="ht-count">1 / 7</div>
             <div class="ht-dots" id="ht-dots"></div>
           </div>
           <button class="btn ht-arrow" id="btn-ht-next" type="button">次へ ›</button>
@@ -3657,12 +3674,12 @@
           <p class="sec-note"><span class="nw">部屋コード4桁</span>で友達と<span class="nw">リアルタイム対戦</span>できます。それぞれ別の<span class="nw">レンタル候補6匹</span>から<b>3匹</b>を選んで戦います。候補はどちらも<span class="nw">強めの構成</span>でそろっています。入室後は<span class="nw">待機画面</span>でルールを確認し、<span class="nw">両者が準備OK</span>になるとレンタル選択に進みます。<span class="nw">勝ち負けでレートが動き</span>、<span class="nw">ランキングの決闘部門に</span><span class="nw">載ります</span>。</p>
           <div class="panel pvp-panel">
             <h3>部屋を作る</h3>
-            <p>部屋コードが出ます。コードを友達に伝えて、入ってもらってください。</p>
+            <p>部屋コードと<span class="nw">招待URL</span>が出ます。<span class="nw">招待URL</span>を友達に送ると、開いた友達が<span class="nw">そのまま部屋に入れます</span>。</p>
             <button class="btn btn-gold btn-big" id="btn-pvp-create" type="button">部屋を作る</button>
           </div>
           <div class="panel pvp-panel">
             <h3>部屋に入る</h3>
-            <p>友達から聞いた<span class="nw">部屋コード4桁</span>を入力してください。</p>
+            <p>友達から聞いた<span class="nw">部屋コード4桁</span>を入力してください。<span class="nw">招待URL</span>を開いた場合は、<span class="nw">入力なしで</span>そのまま入れます。</p>
             <div class="pvp-code-row">
               <input class="pvp-code-input mono" id="pvp-code-input" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" aria-label="部屋コード4桁" />
               <button class="btn btn-gold" id="btn-pvp-join" type="button">入る</button>
@@ -3675,9 +3692,15 @@
           <div class="panel pvp-panel" style="text-align:center;">
             <p style="margin-bottom:0;">部屋コード</p>
             <div class="pvp-room-code mono" id="pvp-room-code">----</div>
-            <p>このコードを友達に伝えてください</p>
+            <p><span class="nw">招待URL</span>を友達に送ってください。開いた友達が<span class="nw">そのままこの部屋に</span>入れます。<span class="nw">部屋コード</span>を伝えて入ってもらうこともできます。</p>
+            <input class="pvp-invite-url mono" id="pvp-invite-url" type="text" readonly value="" aria-label="招待URL" />
+            <div class="pvp-invite-row">
+              <button class="btn btn-gold" id="btn-pvp-invite-copy" type="button">招待URLをコピー</button>
+              <button class="btn hidden" id="btn-pvp-invite-share" type="button">共有する</button>
+            </div>
+            <p class="pvp-status" id="pvp-invite-msg" role="status"></p>
             <p class="pvp-status pvp-wait-dots" id="pvp-wait-status" role="status">相手の入室を待っています</p>
-            <button class="btn btn-big" id="btn-pvp-cancel" type="button">やめる</button>
+            <button class="btn btn-big" id="btn-pvp-cancel" type="button" style="margin-top:10px;">やめる</button>
           </div>
         </div>
         <div id="pvp-room" class="hidden">
@@ -7142,6 +7165,10 @@
       if (nicknameGate){
         nicknameGate = false;
         refreshTitle();
+        if (typeof pvpInvitePendingCode !== 'undefined' && pvpInvitePendingCode){
+          pvpJoinByInvite(); /* 招待URLから来た新規登録者は、そのまま部屋へ進む */
+          return;
+        }
         showScreen('title'); /* 起動直後の必須登録が済んだらタイトルへ進む */
         return;
       }
@@ -10380,6 +10407,7 @@
     var OP = { shown:false, started:false, leaving:false };
     function bootNeedsOp(){
       if (OP.shown) return false;
+      if (typeof pvpInvitePendingCode !== 'undefined' && pvpInvitePendingCode) return true; /* 招待URL：OPを経てから部屋へ直行する */
       if (!hasNickname()) return true; /* OPの後にニックネーム登録画面へ */
       var raw = null;
       try { raw = JSON.parse(storeGet(SESSION_KEY)||'null'); } catch(e){ raw = null; }
@@ -10429,7 +10457,10 @@
     function proceedAfterLoading(){
       if (!hasNickname()){
         refreshTitle();
-        openProfile(true);
+        openProfile(true); /* 招待URLの場合も、登録後にそのまま部屋へ進む（savePlayerName 側） */
+      } else if (typeof pvpInvitePendingCode !== 'undefined' && pvpInvitePendingCode){
+        refreshTitle();
+        pvpJoinByInvite(); /* タイトル・セッション復帰を経由せず決闘の部屋へ直行する */
       } else {
         restoreSession();
         if (G.screen === 'loading' || G.screen === 'op') showScreen('title');
@@ -16005,6 +16036,75 @@
     }
     function pvpLobbyStatus(msg){ var el = $('pvp-lobby-status'); if (el) el.textContent = msg || ''; }
     function pvpDraftStatus(msg){ var el = $('pvp-draft-status'); if (el) el.textContent = msg || ''; }
+    /* ---- 招待URL ----
+       部屋を作った側の待機画面で、現在のページURLに ?room=部屋コード を付けた
+       招待URLをコピー／共有できる。招待URLで開かれた側は、起動フロー
+       （読み込み→OP→ニックネーム未登録なら登録）の後にタイトルを経由せず
+       その部屋へ自動で入室を試みる。入室処理の直前に room パラメータを
+       アドレスバーから消すので、再読み込みで勝手に再入室はしない。
+       ニックネーム登録前・クラウド復元での再読み込みではパラメータが残るため、
+       登録・復元の後もそのまま部屋へ進める。 */
+    var pvpInvitePendingCode = (function(){
+      try {
+        var m = /[?&]room=([0-9]{4})(?:&|$)/.exec(location.search || '');
+        return m ? m[1] : '';
+      } catch(e){ return ''; }
+    })();
+    function pvpInviteUrl(){
+      return location.origin + location.pathname + '?room=' + PVP.code;
+    }
+    function pvpInviteMsg(msg){ var el = $('pvp-invite-msg'); if (el) el.textContent = msg || ''; }
+    function pvpSyncInviteUI(){
+      var inp = $('pvp-invite-url'); if (inp) inp.value = PVP.code ? pvpInviteUrl() : '';
+      pvpInviteMsg('');
+      var share = $('btn-pvp-invite-share');
+      if (share) share.classList.toggle('hidden', !navigator.share);
+    }
+    function pvpCopyInvite(){
+      var url = pvpInviteUrl();
+      function done(){ pvpInviteMsg('コピーしました。友達に送ってください。'); }
+      function fallback(){
+        var inp = $('pvp-invite-url');
+        if (inp){
+          inp.focus(); inp.select();
+          try { inp.setSelectionRange(0, inp.value.length); } catch(e){}
+          try { if (document.execCommand('copy')){ done(); return; } } catch(e){}
+        }
+        pvpInviteMsg('URLを選択しました。長押し（右クリック）でコピーしてください。');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(done, fallback);
+      } else fallback();
+    }
+    function pvpShareInvite(){
+      if (!navigator.share){ pvpCopyInvite(); return; }
+      navigator.share({ title:'フカミインスパイア 決闘',
+        text:'決闘の部屋に招待します（部屋コード ' + PVP.code + '）。開くとそのまま部屋に入れます。',
+        url:pvpInviteUrl() }).then(function(){
+          pvpInviteMsg('共有しました。');
+        }, function(err){
+          if (err && err.name === 'AbortError') return; /* 共有シートを閉じただけ */
+          pvpCopyInvite(); /* 共有に失敗したらコピーに落とす */
+        });
+    }
+    function pvpStripInviteParam(){
+      try {
+        var u = new URL(location.href);
+        if (!u.searchParams.has('room')) return;
+        u.searchParams.delete('room');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch(e){}
+    }
+    function pvpJoinByInvite(){
+      var code = pvpInvitePendingCode;
+      if (!code) return false;
+      pvpInvitePendingCode = '';
+      pvpStripInviteParam(); /* 再読み込みで勝手に再入室しない */
+      if (!PVP.active) pvpEnter();
+      var inp = $('pvp-code-input'); if (inp) inp.value = code; /* 失敗時の再試行用に残す */
+      pvpJoinRoom(code);
+      return true;
+    }
     function pvpCmdTitle(msg){ var el = $('cmd-title-main'); if (el) el.textContent = msg; var n = $('cmd-note'); if (n) n.classList.add('hidden'); }
     /* ---- 同じ部屋での勝利数 ----
        集計はホスト／ゲスト別に持ち、表示は自分の視点（自分 ― 相手）で名前付きにする。
@@ -16299,6 +16399,8 @@
           pvpCloseSocket();
           PVP.code = String(1000 + Math.floor(Math.random() * 9000));
           $('pvp-room-code').textContent = PVP.code;
+          pvpSyncInviteUI();
+          pvpInviteMsg('部屋コードが変わりました。招待URLを送り直してください。');
           pvpConnect().catch(function(){ pvpLobbyError('接続できませんでした。もう一度お試しください。'); });
           return;
         }
@@ -16439,13 +16541,16 @@
       PVP.ruleId = PVP_RULES[0].id; PVP.myReady = false; PVP.oppReady = false; PVP.roomWelcomed = false;
       PVP.code = String(1000 + Math.floor(Math.random() * 9000));
       $('pvp-room-code').textContent = PVP.code;
+      pvpSyncInviteUI();
       $('pvp-wait-status').textContent = '相手の入室を待っています';
       pvpShow('pvp-wait');
       pvpConnect().catch(function(){ pvpLobbyError('接続できませんでした。通信環境を確認して、もう一度お試しください。'); });
     }
-    function pvpJoinRoom(){
+    function pvpJoinRoom(codeArg){
       var inp = $('pvp-code-input');
-      var code = inp ? String(inp.value || '').replace(/[^0-9]/g, '') : '';
+      var code = (typeof codeArg === 'string' && codeArg)
+        ? codeArg.replace(/[^0-9]/g, '')
+        : (inp ? String(inp.value || '').replace(/[^0-9]/g, '') : '');
       if (code.length !== 4){ pvpLobbyStatus('部屋コード4桁を入力してください。'); return; }
       PVP.isHost = false; PVP.phase = 'joining'; PVP.code = code;
       pvpResetScore();
@@ -17516,6 +17621,8 @@
     $('btn-pvp-open').addEventListener('click', function(){ seSelect(); pvpEnter(); });
     $('btn-pvp-create').addEventListener('click', function(){ seConfirm(); pvpCreateRoom(); });
     $('btn-pvp-join').addEventListener('click', function(){ seConfirm(); pvpJoinRoom(); });
+    $('btn-pvp-invite-copy').addEventListener('click', function(){ seSelect(); pvpCopyInvite(); });
+    $('btn-pvp-invite-share').addEventListener('click', function(){ seSelect(); pvpShareInvite(); });
     $('pvp-code-input').addEventListener('input', function(){
       this.value = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 4);
     });

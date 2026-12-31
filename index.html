@@ -1910,6 +1910,14 @@
       .title-menu .howto-open-main > b{ font-size:.84rem; font-weight:800; line-height:1.3; white-space:nowrap; }
       /* NEWバッジはセルの右上に重ねて置き、ラベルが切れないようにする */
       .title-menu .update-badge{ position:absolute; top:-8px; right:6px; margin:0; padding:1px 8px; font-size:.62rem; box-shadow:0 2px 8px rgba(0,0,0,.45); }
+      /* FKM GAMES トップへの戻り導線：タイトル画面の最下部に小さく置く。
+         進行中ランや決闘の部屋からは出さず、誤タップで離脱しないようにする */
+      #screen-title .title-portal-link{ align-self:center; display:inline-flex; align-items:center; gap:5px;
+        margin-top:6px; min-height:36px; padding:6px 14px; border-radius:999px;
+        color:var(--ink-dim); font-size:.78rem; font-weight:700; line-height:1.3;
+        text-decoration:none; white-space:nowrap; -webkit-tap-highlight-color:transparent; }
+      #screen-title .title-portal-link:active{ transform:translateY(1px); color:var(--ink); }
+      #screen-title .title-portal-link .tpl-chev{ color:var(--gold-bright); font-weight:900; }
       /* アップデート帯：ロゴの上（画面最上部）に横いっぱいの細い帯で、
          最新アップデートの日付と内容を1行で出す（オーナー指示
          2026-12-29「アプデ履歴はタイトルの上に細長く表示したい」）。
@@ -1979,6 +1987,7 @@
         #screen-title .title-menu .howto-open{ min-height:54px; padding:7px 3px 6px; gap:4px; }
         #screen-title .title-menu .howto-open-ic{ font-size:1.22rem; }
         #screen-title .title-menu .howto-open-main > b{ font-size:.8rem; }
+        #screen-title .title-portal-link{ margin-top:4px; min-height:32px; padding:4px 12px; font-size:.74rem; }
       }
       /* 短い画面では進行中固定の説明文を畳み、ロゴの大きさを確保する
          （固定されていることは無効化されたモードボタンと
@@ -2007,6 +2016,7 @@
         #screen-title .title-menu .howto-open{ min-height:46px; padding:5px 3px; gap:3px; }
         #screen-title .title-menu .howto-open-ic{ font-size:1.05rem; }
         #screen-title .title-menu .howto-open-main > b{ font-size:.74rem; }
+        #screen-title .title-portal-link{ margin-top:2px; min-height:28px; padding:3px 10px; font-size:.7rem; }
       }
       @container title-screen (max-height:420px){
         #screen-title .player-line .pl-btn{ min-height:28px; }
@@ -2978,6 +2988,8 @@
           <button class="panel howto-open" id="btn-howto-open" type="button"><span class="howto-open-ic" aria-hidden="true">📖</span><span class="howto-open-main"><b>あそびかた</b></span></button>
           <button class="panel howto-open" id="btn-cloud-open" type="button"><span class="howto-open-ic" aria-hidden="true">☁️</span><span class="howto-open-main"><b>クラウド保存</b></span></button>
         </div>
+        <!-- FKM GAMES トップへ戻る導線（タイトル画面のみ。同じタブで移動する） -->
+        <a class="title-portal-link" href="https://yutayuta0101-sudo.github.io/"><span class="tpl-chev" aria-hidden="true">‹</span>FKM GAMES トップへ</a>
         <!-- ハードボス戦テストの入口は一時非表示（hiddenを外せば復帰） -->
         <button class="panel howto-open hidden" id="btn-bosstest-open" disabled type="button"><span class="howto-open-ic" aria-hidden="true">👑</span><span class="howto-open-main"><b><span class="hard-badge">ハード</span> ボス戦テスト</b><span>ハードモードのボス戦を<span class="nw">ステージ1・2・3</span>で対戦できる<span class="nw">テストモード</span>です。進行中の挑戦や記録には<span class="nw">影響しません</span></span></span></button>
         <!-- ステージ3／エンディングのテスト入口は一時非表示（hiddenを外せば復帰） -->

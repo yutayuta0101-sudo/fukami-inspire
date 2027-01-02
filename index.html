@@ -3039,6 +3039,7 @@
         </div>
         <div class="panel" style="padding:16px;">
           <p style="margin:0; font-size:.9rem; line-height:1.8;"><span class="nw">セーブデータは</span><span class="nw">この端末の中にあります</span>。<span class="nw">ブラウザの履歴や</span><span class="nw">サイトデータを消すと</span>、<span class="nw">セーブデータも</span><span class="nw">一緒に消えてしまいます</span>。<span class="nw">ここで保存しておくと</span>、<span class="nw">ニックネームと合言葉で</span><span class="nw">戻せます</span>。</p>
+          <p style="margin:10px 0 0; font-size:.9rem; line-height:1.8;"><span class="nw">決闘の達人と</span><span class="nw">共通の保存先です</span>。<span class="nw">同じニックネームと合言葉で</span><span class="nw">両方のデータを保存でき</span>、<span class="nw">こちらを保存しても</span><span class="nw">決闘の達人のデータは</span><span class="nw">消えません</span>。</p>
           <p class="cloud-auto-status" id="cloud-auto-status" role="status"></p>
           <div class="cloud-field">
             <label for="cloud-name-input">ニックネーム</label>
@@ -3415,6 +3416,7 @@
               <p>セーブデータは<b>この端末の中</b>に保存されます。</p>
               <p>ブラウザの履歴やサイトデータを消すと、セーブデータも<b>一緒に消えてしまいます</b>。</p>
               <p>タイトル画面の<b>クラウド保存</b>でニックネームと合言葉を決めて保存しておくと、消えた後でも同じニックネームと合言葉で戻せます。</p>
+              <p>保存先は<b>決闘の達人と共通</b>です。同じニックネームと合言葉で両方のデータを保存でき、片方を保存してももう片方は消えません。</p>
               <p>データが消えた後は、まずニックネームを登録してタイトル画面へ進み、クラウド保存から戻してください。</p>
               <p>合言葉は忘れないようにメモしておいてください。他のサービスで使っているパスワードは使わないでください。</p>
             </div>
@@ -6823,28 +6825,47 @@
       });
     }
 
-    /* ================= クラウド保存 =================
-       rankings テーブルを流用し、attempts=3 の行にセーブデータ全体を保存する。
+    /* ================= クラウド保存（決闘の達人と共通） =================
+       rankings テーブルを流用し、attempts=3 の行にセーブデータを保存する。
        client_id はニックネームと合言葉からSHA-256で導出した文字列で、
-       合言葉そのものはサーバーへ送らない。party 列に、ゲームが使う
-       localStorageキー（bf_ と neziki_ で始まるもの全部）のJSONを入れる。
-       本人IDも含めて復元するので、ランキングの同一人物として引き継げる。
+       合言葉そのものはサーバーへ送らない。party 列には両ゲームの
+       localStorageデータをまとめて入れる（フカミインスパイアは bf_ と
+       neziki_ で始まるキー、決闘の達人は duema-proto: で始まるキー）。
+       保存時は必ず今の行を読んでから、フカミインスパイアのキーだけを
+       差し替えて書き戻すので、決闘の達人側のデータは消えない。
+       読めない時・保存データが壊れている時は上書きせず失敗にする。
+       復元もフカミインスパイアのキーだけを取り込むので、端末内の
+       決闘の達人のデータには触れない。本人IDも含めて復元するので、
+       ランキングの同一人物として引き継げる。
        一度保存したら導出キーだけを端末内に保持し、節目で自動保存する。
+       同じ端末で決闘の達人の自動保存が有効なら、その設定を引き継ぐ
+       （同じ保存先なので）。自動保存を止めた時は {disabled:true} を
+       残し、決闘側の設定で勝手に再開しないようにする。
        導出キー自体は保存データに含めない。復元時は入力された
        ニックネームと合言葉から導出したキーを端末内だけに保存し、
        自動保存を有効にする。
        合言葉を知る人は上書きできるため、他のサービスのパスワードは使わない。 */
     var CLOUD_META_KEY = 'bf_cloud_save_v1';
+    var DUEMA_CLOUD_META_KEY = 'duema-proto:cloud-save:v1';
     var _cloudTimer = null;
     var _cloudLastSig = '';
     var _cloudBusy = false;
     var _cloudPending = null; /* {type:'save', key, nickname} / {type:'restore', data} */
-    function cloudLoadMeta(){
+    var _cloudSaveQueue = Promise.resolve(); /* 保存同士が重なって読み書きが交錯しないよう直列化する */
+    function cloudParseMeta(raw){
       var o = null;
-      try{ o = JSON.parse(storeGet(CLOUD_META_KEY) || 'null'); }catch(e){}
+      try{ o = JSON.parse(raw || 'null'); }catch(e){}
       if (!o || typeof o !== 'object') return null;
+      if (o.disabled) return 'disabled';
       if (typeof o.key !== 'string' || !/^cloud-[0-9a-f]{64}$/.test(o.key)) return null;
       return { key:o.key, nickname:String(o.nickname || '').slice(0, 12) };
+    }
+    function cloudLoadMeta(){
+      var mine = cloudParseMeta(storeGet(CLOUD_META_KEY));
+      if (mine === 'disabled') return null; /* このゲームで止めたら決闘側の設定では再開しない */
+      if (mine) return mine;
+      var duema = cloudParseMeta(storeGet(DUEMA_CLOUD_META_KEY));
+      return (duema && duema !== 'disabled') ? duema : null;
     }
     function cloudSaveMeta(meta){
       try{ storeSet(CLOUD_META_KEY, JSON.stringify(meta)); }catch(e){}
@@ -6867,23 +6888,24 @@
       });
       return data;
     }
-    function cloudBuildPayload(key, nickname){
-      var data = cloudCollectData();
-      var sig = JSON.stringify(data);
+    function cloudBuildPayload(key, nickname, mergedData, localSig){
+      var now = new Date().toISOString();
       return {
-        sig: sig,
+        sig: localSig,
         payload: {
           client_id: key,
           name: nickname.slice(0, 12),
           best_floor: 0,
           clears: 0,
           attempts: 3, /* クラウド保存行の判別用 */
-          party: JSON.stringify({ v:1, savedAt:new Date().toISOString(), data:data }),
-          updated_at: new Date().toISOString()
+          party: JSON.stringify({ v:1, savedAt:now, data:mergedData }),
+          updated_at: now
         }
       };
     }
-    function cloudParseSaveData(party){
+    /* 保存行の全キーを読む（決闘の達人のキーも含む）。壊れている・
+       大きすぎる時は null を返し、呼び出し側は上書きしない */
+    function cloudParseAllData(party){
       var o = party;
       if (typeof o === 'string'){
         if (!o) return null;
@@ -6893,12 +6915,23 @@
       var data = (o.data && typeof o.data === 'object' && !Array.isArray(o.data)) ? o.data : o;
       var out = {}, count = 0, total = 0;
       for (var k in data){
-        if (!cloudIsGameKey(k) || k === CLOUD_META_KEY) continue; /* 導出キーは復元データから取り込まない */
+        if (k === CLOUD_META_KEY || k === DUEMA_CLOUD_META_KEY) continue; /* 導出キーは取り込まない */
         var v = data[k];
         if (typeof v !== 'string') continue;
         count++; total += k.length + v.length;
-        if (count > 200 || total > 2000000) return null;
+        if (count > 300 || total > 3000000) return null;
         out[k] = v;
+      }
+      return out;
+    }
+    /* 復元用：フカミインスパイアのキーだけを取り出す */
+    function cloudParseSaveData(party){
+      var all = cloudParseAllData(party);
+      if (!all) return null;
+      var out = {}, count = 0;
+      for (var k in all){
+        if (!cloudIsGameKey(k)) continue;
+        out[k] = all[k]; count++;
       }
       return count ? out : null;
     }
@@ -6980,13 +7013,32 @@
         return data[0];
       });
     }
-    function cloudPostSave(key, nickname){
-      var built = cloudBuildPayload(key, nickname);
-      return postRankingPayload(built.payload).then(function(r){
-        if (!r || !r.ok) throw new Error('cloud save failed');
-        _cloudLastSig = built.sig;
-        return true;
+    /* 今の行を読んでからフカミインスパイアのキーだけ差し替えて書き戻す。
+       決闘の達人側のキーはそのまま残る。読めない・壊れている時は
+       上書きせず失敗にする（相手のデータを消さないため） */
+    function cloudPostSaveNow(key, nickname){
+      var local = cloudCollectData();
+      var sig = JSON.stringify(local);
+      return cloudFetchRow(key).then(function(row){
+        var merged = row ? cloudParseAllData(row.party) : {};
+        if (row && !merged) throw new Error('cloud data broken');
+        Object.keys(merged).forEach(function(k){
+          if (cloudIsGameKey(k)) delete merged[k];
+        });
+        Object.keys(local).forEach(function(k){ merged[k] = local[k]; });
+        var built = cloudBuildPayload(key, nickname, merged, sig);
+        return postRankingPayload(built.payload).then(function(r){
+          if (!r || !r.ok) throw new Error('cloud save failed');
+          _cloudLastSig = built.sig;
+          return true;
+        });
       });
+    }
+    function cloudPostSave(key, nickname){
+      var run = function(){ return cloudPostSaveNow(key, nickname); };
+      var p = _cloudSaveQueue.then(run, run);
+      _cloudSaveQueue = p.then(function(){}, function(){});
+      return p;
     }
     /* 節目での自動保存：導出キーが端末内にあり、保存先のニックネームと
        今のニックネームが同じ時だけ送る。失敗してもゲームは止めない */
@@ -7001,11 +7053,8 @@
         if (G.testStage) return;
         var m = cloudLoadMeta();
         if (!m || !hasNickname() || PLAYER_NAME.replace(/^\s+|\s+$/g, '') !== m.nickname) return;
-        var built = cloudBuildPayload(m.key, m.nickname);
-        if (built.sig === _cloudLastSig) return; /* 変わっていなければ送らない */
-        postRankingPayload(built.payload).then(function(r){
-          if (r && r.ok) _cloudLastSig = built.sig;
-        }).catch(function(){});
+        if (JSON.stringify(cloudCollectData()) === _cloudLastSig) return; /* 変わっていなければ送らない */
+        cloudPostSave(m.key, m.nickname).catch(function(){}); /* 失敗したら次の節目で再試行する */
       }, 1200);
     }
     function cloudSetMsg(msg, isError){
@@ -7075,7 +7124,7 @@
         cloudSaveMeta({ key:key, nickname:nickname });
         cloudHideConfirm();
         cloudSyncAutoUI();
-        cloudSetMsg('保存しました。次からは節目ごとに自動で上書き保存します。', false);
+        cloudSetMsg('保存しました。決闘の達人のデータはそのまま残っています。次からは節目ごとに自動で上書き保存します。', false);
         seConfirm();
       }).catch(function(){
         cloudSetMsg('通信できないため、保存できませんでした。時間をおいてもう一度お試しください。', true);
@@ -7098,7 +7147,7 @@
           cloudSetBusy(false);
           if (row){
             cloudSetMsg('', false);
-            cloudShowConfirm('同じニックネームと合言葉の保存データが既にあります。今のデータで上書きしますか？', '上書きして保存する',
+            cloudShowConfirm('同じニックネームと合言葉の保存データが既にあります。フカミインスパイアのデータを今のデータで上書きしますか？決闘の達人のデータは消えません。', '上書きして保存する',
               { type:'save', key:key, nickname:form.nickname });
           } else {
             return cloudDoSave(key, form.nickname);
@@ -7126,13 +7175,18 @@
           cloudSetMsg('見つかりませんでした。ニックネームと合言葉を確認してください。', true);
           return;
         }
-        var data = cloudParseSaveData(row.party);
-        if (!data){
+        var all = cloudParseAllData(row.party);
+        if (!all){
           cloudSetMsg('保存データが壊れているため、復元できませんでした。', true);
           return;
         }
+        var data = cloudParseSaveData(row.party);
+        if (!data){
+          cloudSetMsg('フカミインスパイアの保存データが見つかりませんでした。決闘の達人だけ保存されている可能性があります。', true);
+          return;
+        }
         cloudSetMsg('', false);
-        cloudShowConfirm('今のデータは上書きされます。よろしいですか？', '上書きして復元する',
+        cloudShowConfirm('今のフカミインスパイアのデータは上書きされます。決闘の達人のデータは消えません。よろしいですか？', '上書きして復元する',
           { type:'restore', data:data, key:derivedKey, nickname:form.nickname });
       }).catch(function(){
         cloudSetBusy(false);
@@ -7535,6 +7589,9 @@
        末尾へ連番を付けて、直前の id と重ならないようにすること。
        tag は任意：付けると日付の横にバッジとして表示される（例：'大型アプデ'）。 */
     var UPDATE_HISTORY = [
+      { id: '2027-01-01', date: '2027年1月1日', items: [
+        'クラウド保存を決闘の達人と共通にしました。同じニックネームと合言葉で両方のデータを保存でき、片方を保存してももう片方は消えません'
+      ] },
       { id: '2026-12-29', date: '2026年12月29日', items: [
         '決闘にレート制ランキングを追加しました。勝ち負けでレートが動き、ランキングの決闘部門に載ります',
         'クラウド保存を追加しました。タイトル画面からニックネームと合言葉で保存でき、ブラウザのデータを消しても復元できます',
@@ -18638,7 +18695,7 @@
       this.setAttribute('aria-pressed', show ? 'true' : 'false');
     });
     $('btn-cloud-stop-auto').addEventListener('click', function(){
-      try{ localStorage.removeItem(CLOUD_META_KEY); }catch(e){}
+      cloudSaveMeta({ disabled:true }); /* 決闘側の設定で勝手に再開しないよう、止めたことを残す */
       _cloudLastSig = '';
       cloudSyncAutoUI();
       cloudSetMsg('自動保存を止めました。保存済みのデータはそのまま残ります。', false);
